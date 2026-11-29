@@ -12,6 +12,7 @@ public:
     Sandbox() {
         //pushLayer(new TestLayer());
         pushLayer(new Sandbox2D);
+        getWindow().setVSync(false);
     }
 
     ~Sandbox() override = default;

@@ -7,10 +7,9 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         BN_CORE_INFO("Initialization of OpenGL Render API");
-        // can enable blend if needed
-        // glEnable(GL_BLEND);
-        // can set blending function
-        // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
         glEnable(GL_DEPTH_TEST);
         //glDepthFunc(GL_LEQUAL);
     }
@@ -31,6 +30,5 @@ namespace Bottleneck {
     void OpenGLRendererAPI::drawIndexed(const Ref<VertexArray>& vertexArray, const uint32_t indexCount) {
         const uint32_t count = indexCount ? vertexArray->getIndexBuffer()->getCount() : indexCount;
         glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, nullptr);
-        glBindTexture(GL_TEXTURE_2D, 0);
     }
 }
