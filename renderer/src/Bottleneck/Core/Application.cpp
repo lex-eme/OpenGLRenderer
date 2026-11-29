@@ -12,13 +12,13 @@
 namespace Bottleneck {
     Application* Application::s_instance = nullptr;
 
-    Application::Application() {
+    Application::Application(const std::string& name) {
         BN_PROFILE_FUNCTION();
 
         assert(s_instance == nullptr);
         s_instance = this;
 
-        const WindowProps props("The new name", 720, 720);
+        const WindowProps props(name, 720, 720);
         m_window = Window::Create(props);
         m_window->setEventCallback(BN_BIND_EVENT_FN(Application::onEvent));
 

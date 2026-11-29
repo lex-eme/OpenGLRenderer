@@ -9,7 +9,6 @@ class Sandbox2D final : public Bottleneck::Layer {
     // Temp
     Bottleneck::Ref<Bottleneck::VertexArray> m_vertexArray;
     Bottleneck::Ref<Bottleneck::Texture2D> m_texture;
-    Bottleneck::Ref<Bottleneck::Framebuffer> m_framebuffer;
 
     glm::vec4 m_color{0.8f, 0.2f, 0.3f, 1.0f};
 

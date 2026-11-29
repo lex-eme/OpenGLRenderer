@@ -1,12 +1,12 @@
 add_executable(Sandbox
         Sandbox.cpp
-        Sandbox.h
         TestLayer.cpp
         TestLayer.h
         Sandbox2D.cpp
-        Sandbox2D.h)
+        Sandbox2D.h
+        Sandbox.cpp)
 
-target_link_libraries(Sandbox PRIVATE App spdlog::spdlog glm::glm imgui-glfw)
+target_link_libraries(Sandbox PRIVATE Bottleneck spdlog::spdlog glm::glm imgui-glfw)
 target_include_directories(Sandbox PRIVATE ../renderer/src)
 
 if (APPLE)

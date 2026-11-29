@@ -17,12 +17,12 @@ namespace Bottleneck {
         bool m_running = true;
         bool m_minimized = false;
         ImGuiLayer* m_imGuiLayer;
-        float m_lastFrameTime;
+        float m_lastFrameTime{};
 
         static Application* s_instance;
 
     public:
-        Application();
+        Application(const std::string& name = "Bottleneck App");
         virtual ~Application();
 
         void run();

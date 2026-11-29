@@ -130,22 +130,22 @@ if (WIN32 AND MINGW)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
 endif ()
 
-add_library(App STATIC)
-target_sources(App PRIVATE ${SOURCES})
+add_library(Bottleneck STATIC)
+target_sources(Bottleneck PRIVATE ${SOURCES})
 
-target_include_directories(App PRIVATE ../dependencies ./src)
-target_link_libraries(App PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog)
+target_include_directories(Bottleneck PRIVATE ../dependencies ./src)
+target_link_libraries(Bottleneck PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog)
 
 if (APPLE)
-    target_link_libraries(App PRIVATE OpenGL::GL)
-    target_compile_definitions(App PRIVATE BN_PLATFORM_APPLE)
+    target_link_libraries(Bottleneck PRIVATE OpenGL::GL)
+    target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_APPLE)
 elseif (WIN32)
-    target_compile_definitions(App PRIVATE BN_PLATFORM_WINDOWS BN_BUILD_DLL)
-    target_link_libraries(App PRIVATE opengl32)
-    add_custom_command(TARGET App POST_BUILD
+    target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_WINDOWS BN_BUILD_DLL)
+    target_link_libraries(Bottleneck PRIVATE opengl32)
+    add_custom_command(TARGET Bottleneck POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:App>
-            $<TARGET_FILE_DIR:App>
+            $<TARGET_RUNTIME_DLLS:Bottleneck>
+            $<TARGET_FILE_DIR:Bottleneck>
             COMMAND_EXPAND_LISTS
     )
 endif ()
