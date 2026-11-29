@@ -98,8 +98,12 @@ namespace Bottleneck {
         layer->onAttach();
     }
 
-    bool Application::onWindowClose(WindowCloseEvent& event) {
+    void Application::close() {
         m_running = false;
+    }
+
+    bool Application::onWindowClose(WindowCloseEvent& event) {
+        close();
         return true;
     }
 

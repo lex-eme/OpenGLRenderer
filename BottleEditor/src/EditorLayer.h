@@ -7,10 +7,10 @@ namespace Bottleneck {
     class EditorLayer final : public Layer {
         OrthographicCameraController m_cameraController;
 
-        // Temp
-        Ref<VertexArray> m_vertexArray;
         Ref<Texture2D> m_texture;
         Ref<Framebuffer> m_framebuffer;
+
+        glm::vec2 m_ViewportSize = {0.0f, 0.0f};
 
         glm::vec4 m_color{0.8f, 0.2f, 0.3f, 1.0f};
 

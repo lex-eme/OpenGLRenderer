@@ -23,8 +23,10 @@ namespace Bottleneck {
         void onUpdate(Timestep timestep);
         void onEvent(Event& event);
 
+        void onResize(float width, float height);
+
         OrthographicCamera& getCamera() { return m_camera; }
-        const OrthographicCamera& getCamera() const { return m_camera; }
+        [[nodiscard]] const OrthographicCamera& getCamera() const { return m_camera; }
 
     private:
         bool onMouseScrolled(const MouseScrolledEvent& event);

@@ -12,6 +12,8 @@ namespace Bottleneck {
 
     OpenGLFramebuffer::~OpenGLFramebuffer() {
         glDeleteFramebuffers(1, &m_rendererID);
+        glDeleteTextures(1, &m_colorAttachment);
+        glDeleteRenderbuffers(1, &m_depthAttachment);
     }
 
     void OpenGLFramebuffer::Invalidate() {
@@ -96,5 +98,21 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glViewport(0, 0, m_specification.Width, m_specification.Height);
+    }
+
+    void OpenGLFramebuffer::resize(const uint32_t width, const uint32_t height) {
+        BN_PROFILE_FUNCTION();
+
+        m_specification.Width = width;
+        m_specification.Height = height;
+
+        glBindTexture(GL_TEXTURE_2D, m_colorAttachment);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+        glBindTexture(GL_TEXTURE_2D, 0);
+
+        glBindRenderbuffer(GL_RENDERBUFFER, m_depthAttachment);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+        glBindRenderbuffer(GL_RENDERBUFFER, 0);
     }
 }

@@ -50,6 +50,13 @@ namespace Bottleneck {
         dispatcher.dispatch<WindowResizeEvent>(BN_BIND_EVENT_FN(OrthographicCameraController::onWindowResized));
     }
 
+    void OrthographicCameraController::onResize(const float width, const float height) {
+        BN_PROFILE_FUNCTION();
+
+        m_aspectRatio = width / height;
+        m_camera.setProjection(-m_aspectRatio * m_zoomLevel, m_aspectRatio * m_zoomLevel, -m_zoomLevel, m_zoomLevel);
+    }
+
     bool OrthographicCameraController::onMouseScrolled(const MouseScrolledEvent& event) {
         BN_PROFILE_FUNCTION();
 
@@ -63,8 +70,7 @@ namespace Bottleneck {
     bool OrthographicCameraController::onWindowResized(const WindowResizeEvent& event) {
         BN_PROFILE_FUNCTION();
 
-        m_aspectRatio = static_cast<float>(event.getWidth()) / static_cast<float>(event.getHeight());
-        m_camera.setProjection(-m_aspectRatio * m_zoomLevel, m_aspectRatio * m_zoomLevel, -m_zoomLevel, m_zoomLevel);
+        onResize(static_cast<float>(event.getWidth()), static_cast<float>(event.getHeight()));
         BN_CORE_INFO("Camera resized");
         return false;
     }
