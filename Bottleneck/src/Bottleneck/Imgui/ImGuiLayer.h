@@ -10,7 +10,6 @@ namespace Bottleneck {
         void onAttach() override;
         void onDetach() override;
         void onEvent(Event& event) override;
-        void onImGuiRender() override;
 
         void begin();
         void end();

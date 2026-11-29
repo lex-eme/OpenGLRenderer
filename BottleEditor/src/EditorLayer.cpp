@@ -65,8 +65,9 @@ namespace Bottleneck {
 
     void EditorLayer::onImGuiRender() {
         BN_PROFILE_FUNCTION();
-
         ImGui::DockSpaceOverViewport();
+
+        ImGui::ShowDemoWindow();
 
         ImGui::Begin("Viewport", nullptr);
         ImGui::Image(m_framebuffer->getColorAttachmentRendererID(), ImVec2{720, 720}, ImVec2(0, 1), ImVec2(1, 0));

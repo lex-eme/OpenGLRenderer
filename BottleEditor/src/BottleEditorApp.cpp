@@ -16,7 +16,7 @@ namespace Bottleneck {
         ~BottleEditor() override = default;
     };
 
-    inline Application* Bottleneck::CreateApplication() {
+    inline Application* CreateApplication() {
         return new BottleEditor();
     }
 }

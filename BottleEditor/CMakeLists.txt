@@ -4,7 +4,7 @@ add_executable(BottleEditor
         src/EditorLayer.h)
 
 target_link_libraries(BottleEditor PRIVATE Bottleneck spdlog::spdlog glm::glm imgui-glfw)
-target_include_directories(BottleEditor PRIVATE ../renderer/src)
+target_include_directories(BottleEditor PRIVATE ../Bottleneck/src)
 
 if (APPLE)
     target_compile_definitions(BottleEditor PRIVATE BN_PLATFORM_APPLE)

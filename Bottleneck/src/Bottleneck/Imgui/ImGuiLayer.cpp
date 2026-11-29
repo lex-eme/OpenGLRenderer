@@ -53,10 +53,6 @@ void Bottleneck::ImGuiLayer::onEvent(Event& event) {
     }
 }
 
-void Bottleneck::ImGuiLayer::onImGuiRender() {
-    ImGui::ShowDemoWindow();
-}
-
 void Bottleneck::ImGuiLayer::begin() {
     BN_PROFILE_FUNCTION();
 

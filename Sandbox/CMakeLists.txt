@@ -7,7 +7,7 @@ add_executable(Sandbox
         Sandbox.cpp)
 
 target_link_libraries(Sandbox PRIVATE Bottleneck spdlog::spdlog glm::glm imgui-glfw)
-target_include_directories(Sandbox PRIVATE ../renderer/src)
+target_include_directories(Sandbox PRIVATE ../Bottleneck/src)
 
 if (APPLE)
     target_compile_definitions(Sandbox PRIVATE BN_PLATFORM_APPLE)
