@@ -32,6 +32,8 @@ namespace Bottleneck {
         void pushLayer(Layer* layer);
         void pushOverlay(Layer* layer);
 
+        [[nodiscard]] ImGuiLayer* getImGuiLayer() const { return m_imGuiLayer; }
+
         [[nodiscard]] Window& getWindow() const {
             return *m_window;
         }

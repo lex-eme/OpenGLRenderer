@@ -31,8 +31,8 @@ namespace Bottleneck {
             style.Colors[ImGuiCol_WindowBg].w = 1.0f;
         }
 
-        Application& application = Application::get();
-        Window& window = application.getWindow();
+        const Application& application = Application::get();
+        const Window& window = application.getWindow();
         ImGui_ImplGlfw_InitForOpenGL(static_cast<GLFWwindow*>(window.getNativeWindow()), true);
         ImGui_ImplOpenGL3_Init("#version 410");
     }
@@ -43,6 +43,14 @@ namespace Bottleneck {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
+    }
+
+    void ImGuiLayer::onEvent(Event& event) {
+        if (m_blockEvents) {
+            const ImGuiIO& io = ImGui::GetIO();
+            event.handled |= event.isInCategory(EventCategoryMouse) & io.WantCaptureMouse;
+            event.handled |= event.isInCategory(EventCategoryKeyboard) & io.WantCaptureKeyboard;
+        }
     }
 
     void ImGuiLayer::begin() {
