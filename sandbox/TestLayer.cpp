@@ -19,7 +19,7 @@ TestLayer::TestLayer()
     };
 
     Bottleneck::Ref<Bottleneck::VertexBuffer> vertexBuffer;
-    vertexBuffer.reset(Bottleneck::VertexBuffer::Create(vertices, sizeof(vertices)));
+    //vertexBuffer.reset(Bottleneck::VertexBuffer::Create(vertices, sizeof(vertices)));
     Bottleneck::BufferLayout layout = {
         {Bottleneck::ShaderDataType::Float3, "a_Position"},
         {Bottleneck::ShaderDataType::Float2, "a_TexCoord"},
@@ -29,14 +29,14 @@ TestLayer::TestLayer()
 
     const uint32_t indices[3] = {0, 1, 2};
     Bottleneck::Ref<Bottleneck::IndexBuffer> indexBuffer;
-    indexBuffer.reset(Bottleneck::IndexBuffer::Create(indices, 3));
+    //indexBuffer.reset(Bottleneck::IndexBuffer::Create(indices, 3));
     m_vertexArray->setIndexBuffer(indexBuffer);
 
     m_shader = m_shaderLibrary.load("assets/shaders/Texture.glsl");
 
     m_texture = Bottleneck::Texture2D::Create("assets/textures/vince.png");
     m_texture->bind(0);
-    m_shader->uploadUniformInt("u_Texture", 0);
+    m_shader->setInt("u_Texture", 0);
 }
 
 void TestLayer::onAttach() {

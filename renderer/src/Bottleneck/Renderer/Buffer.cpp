@@ -6,23 +6,34 @@
 #include "Renderer.h"
 
 namespace Bottleneck {
-    VertexBuffer* VertexBuffer::Create(const float* vertices, const uint32_t size) {
+    Ref<VertexBuffer> VertexBuffer::Create(uint32_t size) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
             case RendererAPI::API::OpenGL:
-                return new OpenGLVertexBuffer(vertices, size);
+                return CreateRef<OpenGLVertexBuffer>(size);
         }
 
         assert(false);
     }
 
-    IndexBuffer* IndexBuffer::Create(const uint32_t* indices, const uint32_t count) {
+    Ref<VertexBuffer> VertexBuffer::Create(const float* vertices, const uint32_t size) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
             case RendererAPI::API::OpenGL:
-                return new OpenGLIndexBuffer(indices, count);
+                return CreateRef<OpenGLVertexBuffer>(vertices, size);
+        }
+
+        assert(false);
+    }
+
+    Ref<IndexBuffer> IndexBuffer::Create(const uint32_t* indices, const uint32_t count) {
+        switch (Renderer::GetAPI()) {
+            case RendererAPI::API::None:
+                assert(false);
+            case RendererAPI::API::OpenGL:
+                return CreateRef<OpenGLIndexBuffer>(indices, count);
         }
 
         assert(false);

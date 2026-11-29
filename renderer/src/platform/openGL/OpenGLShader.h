@@ -19,12 +19,18 @@ namespace Bottleneck {
         void unbind() const override;
 
         void setInt(const std::string& name, int value) override { uploadUniformInt(name, value); }
-        void setFloat(const std::string& name, float value) override { uploadUniformFloat(name, value); }
+
+        void setIntArray(const std::string& name, int* values, const uint32_t count) override {
+            uploadUniformIntArray(name, values, count);
+        }
+
+        void setFloat(const std::string& name, const float value) override { uploadUniformFloat(name, value); }
         void setFloat3(const std::string& name, const glm::vec3& value) override { uploadUniformFloat3(name, value); }
         void setFloat4(const std::string& name, const glm::vec4& value) override { uploadUniformFloat4(name, value); }
         void setMat4(const std::string& name, const glm::mat4& value) override { uploadUniformMat4(name, value); }
 
-        void uploadUniformInt(const std::string& name, int value) override;
+        void uploadUniformInt(const std::string& name, int value);
+        void uploadUniformIntArray(const std::string& name, int* values, uint32_t count);
 
         void uploadUniformFloat(const std::string& name, float value);
         void uploadUniformFloat2(const std::string& name, const glm::vec2& value);

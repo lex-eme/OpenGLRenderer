@@ -97,6 +97,8 @@ int main() {
     std::cout << "Maximum nr of uniform buffer bindings supported: " << nrAttributes << std::endl;
     glGetIntegerv(GL_MAX_UNIFORM_BLOCK_SIZE, &nrAttributes);
     std::cout << "Maximum uniform block size supported: " << nrAttributes << std::endl;
+    glGetIntegerv(GL_MAX_UNIFORM_BLOCK_SIZE, &nrAttributes);
+    std::cout << "Maximum uniform block size supported: " << nrAttributes << std::endl;
 
     GLint extensionCount = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &extensionCount);

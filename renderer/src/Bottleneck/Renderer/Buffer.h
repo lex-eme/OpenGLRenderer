@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Bottleneck/Core/Core.h"
 #include <cassert>
 #include <string>
 
@@ -8,7 +9,7 @@ namespace Bottleneck {
         None = 0, Float, Float2, Float3, Float4, Mat3, Mat4, Int, Int2, Int3, Int4, Bool
     };
 
-    static uint32_t ShaderDataTypeSize(ShaderDataType type) {
+    static uint32_t ShaderDataTypeSize(const ShaderDataType type) {
         switch (type) {
             case ShaderDataType::None: return 0;
             case ShaderDataType::Float: return 4;
@@ -99,10 +100,13 @@ namespace Bottleneck {
         virtual void bind() const = 0;
         virtual void unbind() const = 0;
 
+        virtual void setData(const void* data, uint32_t size) = 0;
+
         [[nodiscard]] virtual const BufferLayout& getLayout() const = 0;
         virtual void setLayout(const BufferLayout& layout) = 0;
 
-        static VertexBuffer* Create(const float* vertices, uint32_t size);
+        static Ref<VertexBuffer> Create(uint32_t size);
+        static Ref<VertexBuffer> Create(const float* vertices, uint32_t size);
     };
 
     class IndexBuffer {
@@ -114,6 +118,6 @@ namespace Bottleneck {
 
         [[nodiscard]] virtual uint32_t getCount() const = 0;
 
-        static IndexBuffer* Create(const uint32_t* indices, uint32_t count);
+        static Ref<IndexBuffer> Create(const uint32_t* indices, uint32_t count);
     };
 }

@@ -7,6 +7,7 @@ namespace Bottleneck {
         BufferLayout m_layout;
 
     public:
+        OpenGLVertexBuffer(uint32_t size);
         OpenGLVertexBuffer(const float* vertices, uint32_t size);
         ~OpenGLVertexBuffer() override;
 
@@ -17,6 +18,7 @@ namespace Bottleneck {
             return m_layout;
         }
         void setLayout(const BufferLayout& layout) override;
+        void setData(const void* data, uint32_t size) override;
     };
 
     class OpenGLIndexBuffer final : public IndexBuffer {

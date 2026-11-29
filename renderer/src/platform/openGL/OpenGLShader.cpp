@@ -64,6 +64,13 @@ namespace Bottleneck {
         glProgramUniform1i(m_rendererID, location, value);
     }
 
+    void OpenGLShader::uploadUniformIntArray(const std::string& name, int* values, uint32_t count) {
+        BN_PROFILE_FUNCTION();
+
+        const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
+        glProgramUniform1iv(m_rendererID, location, count, values);
+    }
+
     void OpenGLShader::uploadUniformFloat(const std::string& name, const float value) {
         BN_PROFILE_FUNCTION();
 
