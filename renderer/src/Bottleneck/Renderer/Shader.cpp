@@ -10,22 +10,26 @@ namespace Bottleneck {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
+                return nullptr;
             case RendererAPI::API::OpenGL:
-                return std::make_shared<OpenGLShader>(filepath);
+                return CreateRef<OpenGLShader>(filepath);
         }
 
         assert(false);
+        return nullptr;
     }
 
     Ref<Shader> Shader::Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
+                return nullptr;
             case RendererAPI::API::OpenGL:
-                return std::make_shared<OpenGLShader>(name, vertexSrc, fragmentSrc);
+                return CreateRef<OpenGLShader>(name, vertexSrc, fragmentSrc);
         }
 
         assert(false);
+        return nullptr;
     }
 
     void ShaderLibrary::add(const std::string& name, const Ref<Shader>& shader) {

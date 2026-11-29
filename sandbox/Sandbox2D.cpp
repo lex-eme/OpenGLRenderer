@@ -13,6 +13,11 @@ void Sandbox2D::onAttach() {
     BN_PROFILE_FUNCTION();
 
     m_texture = Bottleneck::Texture2D::Create("assets/textures/vince.png");
+
+    Bottleneck::FramebufferSpecification viewportSpec;
+    viewportSpec.Width = 720;
+    viewportSpec.Height = 720;
+    m_framebuffer = Bottleneck::Framebuffer::Create(viewportSpec);
 }
 
 void Sandbox2D::onDetach() {
@@ -29,6 +34,7 @@ void Sandbox2D::onUpdate(const Bottleneck::Timestep timestep) {
     // Render
     {
         BN_PROFILE_SCOPE("Renderer Prep");
+        m_framebuffer->bind();
         Bottleneck::RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
         Bottleneck::RenderCommand::Clear();
     }
@@ -52,11 +58,16 @@ void Sandbox2D::onUpdate(const Bottleneck::Timestep timestep) {
             }
         }
         Bottleneck::Renderer2D::EndScene();
+        m_framebuffer->unbind();
     }
 }
 
 void Sandbox2D::onImGuiRender() {
     BN_PROFILE_FUNCTION();
+
+    ImGui::Begin("Viewport", nullptr);
+    ImGui::Image(m_framebuffer->getColorAttachmentRendererID(), ImVec2{720, 720});
+    ImGui::End();
 
     ImGui::Begin("Settings");
     auto stats = Bottleneck::Renderer2D::GetStats();

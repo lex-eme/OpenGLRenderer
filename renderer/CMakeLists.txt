@@ -118,6 +118,10 @@ set(SOURCES
         src/Bottleneck/Renderer/Renderer2D.cpp
         src/Bottleneck/Renderer/Renderer2D.h
         src/Bottleneck/Debug/Instrumentor.h
+        src/Bottleneck/Renderer/Framebuffer.cpp
+        src/Bottleneck/Renderer/Framebuffer.h
+        src/platform/openGL/OpenGLFramebuffer.cpp
+        src/platform/openGL/OpenGLFramebuffer.h
 )
 
 find_package(OpenGL REQUIRED)

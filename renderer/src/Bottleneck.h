@@ -17,6 +17,7 @@
 #include "Bottleneck/Renderer/VertexArray.h"
 #include "Bottleneck/Renderer/Shader.h"
 #include "Bottleneck/Renderer/Texture.h"
+#include "Bottleneck/Renderer/Framebuffer.h"
 
 #include "Bottleneck/Renderer/OrthographicCamera.h"
 #include "Bottleneck/Renderer/OrthographicCameraController.h"

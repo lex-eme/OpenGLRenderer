@@ -52,16 +52,17 @@ namespace Bottleneck {
                         layer->onUpdate(timestep);
                     }
                 }
-            }
 
-            m_imGuiLayer->begin(); {
-                BN_PROFILE_SCOPE("LayerStack onImGuiRender");
+                m_imGuiLayer->begin(); {
+                    BN_PROFILE_SCOPE("LayerStack onImGuiRender");
 
-                for (Layer* layer: m_layerStack) {
-                    layer->onImGuiRender();
+                    for (Layer* layer: m_layerStack) {
+                        layer->onImGuiRender();
+                    }
                 }
+                m_imGuiLayer->end();
             }
-            m_imGuiLayer->end();
+
 
             m_window->onUpdate();
         }
