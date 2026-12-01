@@ -4,6 +4,7 @@
 #include <glm/ext/matrix_transform.hpp>
 #include "../../dependencies/imgui/imgui.h"
 #include "Bottleneck/Debug/Instrumentor.h"
+#include "Bottleneck/Scene/ScriptableEntity.h"
 
 namespace Bottleneck {
     EditorLayer::EditorLayer()
@@ -33,6 +34,34 @@ namespace Bottleneck {
         m_secondCamera = m_activeScene->createEntity("Clip-Space Entity");
         auto& cc = m_secondCamera.addComponent<CameraComponent>();
         cc.Primary = false;
+
+        class CameraController : public ScriptableEntity {
+        public:
+            void OnCreate() override {
+                auto& transform = getComponent<TransformComponent>().Transform;
+                transform[3][0] = rand() % 10 - 5.0f;
+            }
+
+            void OnDestroy() override {
+            }
+
+            void OnUpdate(const Timestep ts) override {
+                auto& transform = getComponent<TransformComponent>().Transform;
+                constexpr float speed = 5.0f;
+
+                if (Input::IsKeyPressed(Key::A))
+                    transform[3][0] -= speed * ts;
+                if (Input::IsKeyPressed(Key::D))
+                    transform[3][0] += speed * ts;
+                if (Input::IsKeyPressed(Key::W))
+                    transform[3][1] += speed * ts;
+                if (Input::IsKeyPressed(Key::S))
+                    transform[3][1] -= speed * ts;
+            }
+        };
+
+        m_cameraEntity.addComponent<NativeScriptComponent>().bind<CameraController>();
+        m_secondCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
     }
 
     void EditorLayer::onDetach() {

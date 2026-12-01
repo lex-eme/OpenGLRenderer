@@ -18,6 +18,24 @@ namespace Bottleneck {
     }
 
     void Scene::onUpdate(Timestep timestep) {
+        // Update scripts
+        {
+            m_registry.view<NativeScriptComponent>().each([=](auto entity, auto& nsc)
+            {
+                // TODO: Move to Scene::OnScenePlay
+                if (!nsc.Instance)
+                {
+                    nsc.Instance = nsc.InstantiateScript();
+                    nsc.Instance->m_entity = Entity{ entity, this };
+
+                    nsc.Instance->OnCreate();
+                }
+
+                nsc.Instance->OnUpdate(timestep);
+            });
+        }
+
+        // Render 2D
         const Camera* mainCamera = nullptr;
         const glm::mat4* cameraTransform = nullptr; {
             const auto view = m_registry.view<CameraComponent, TransformComponent>();
@@ -46,7 +64,7 @@ namespace Bottleneck {
         }
     }
 
-    void Scene::onViewportResize(uint32_t width, uint32_t height) {
+    void Scene::onViewportResize(const uint32_t width, const uint32_t height) {
         m_viewportWidth = width;
         m_ViewportHeight = height;
 

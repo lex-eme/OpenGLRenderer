@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Bottleneck/Scene/SceneCamera.h"
+#include "Bottleneck/Scene/ScriptableEntity.h"
 #include <glm/glm.hpp>
 #include <string>
 
@@ -41,13 +42,28 @@ namespace Bottleneck {
         }
     };
 
-    struct CameraComponent
-    {
+    struct CameraComponent {
         SceneCamera Camera;
         bool Primary = true; // TODO: think about moving to Scene
         bool FixedAspectRatio = false;
 
         CameraComponent() = default;
         CameraComponent(const CameraComponent&) = default;
+    };
+
+    struct NativeScriptComponent {
+        ScriptableEntity* Instance = nullptr;
+
+        ScriptableEntity*(*InstantiateScript)();
+        void (*DestroyScript)(NativeScriptComponent*);
+
+        template<typename T>
+        void bind() {
+            InstantiateScript = []() { return static_cast<ScriptableEntity*>(new T()); };
+            DestroyScript = [](NativeScriptComponent* nsc) {
+                delete nsc->Instance;
+                nsc->Instance = nullptr;
+            };
+        }
     };
 }
