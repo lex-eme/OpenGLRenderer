@@ -40,6 +40,7 @@
 
 #ifdef BN_PLATFORM_WINDOWS
 // TODO: Windows window
+#include <Windows.h>
 #elif BN_PLATFORM_APPLE
 #include "platform/macOS/MacWindow.h"
 #else

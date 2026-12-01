@@ -7,8 +7,8 @@
 
 namespace Bottleneck {
     class OpenGLShader final : public Shader {
-        uint32_t m_rendererID;
-        std::string m_name;
+        uint32_t m_rendererID{};
+        std::string m_name{};
 
     public:
         explicit OpenGLShader(const std::string& filepath);

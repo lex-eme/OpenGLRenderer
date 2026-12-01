@@ -80,7 +80,6 @@ set(SOURCES
         src/Bottleneck/imgui/ImGuiLayer.h
         src/Bottleneck/core/Input.h
         src/platform/macOS/MacInput.cpp
-        src/platform/macOS/MacInput.h
         src/Bottleneck/Renderer/GraphicsContext.cpp
         src/Bottleneck/Renderer/GraphicsContext.h
         src/platform/openGL/OpenGLContext.cpp
@@ -122,6 +121,11 @@ set(SOURCES
         src/Bottleneck/Renderer/Framebuffer.h
         src/platform/openGL/OpenGLFramebuffer.cpp
         src/platform/openGL/OpenGLFramebuffer.h
+        src/Bottleneck/Scene/Scene.cpp
+        src/Bottleneck/Scene/Scene.h
+        src/Bottleneck/Scene/Components.h
+        src/Bottleneck/Scene/Entity.cpp
+        src/Bottleneck/Scene/Entity.h
 )
 
 find_package(OpenGL REQUIRED)
@@ -134,7 +138,7 @@ add_library(Bottleneck STATIC)
 target_sources(Bottleneck PRIVATE ${SOURCES})
 
 target_include_directories(Bottleneck PRIVATE ../dependencies ./src)
-target_link_libraries(Bottleneck PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog)
+target_link_libraries(Bottleneck PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog EnTT::EnTT)
 
 if (APPLE)
     target_link_libraries(Bottleneck PRIVATE OpenGL::GL)

@@ -21,6 +21,7 @@ namespace Bottleneck {
                 return GL_BOOL;
             default:
                 assert(false);
+                return 0;
         }
     }
 

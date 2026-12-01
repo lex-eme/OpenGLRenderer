@@ -19,6 +19,13 @@ namespace Bottleneck {
         viewportSpec.Width = 720;
         viewportSpec.Height = 720;
         m_framebuffer = Framebuffer::Create(viewportSpec);
+
+        m_activeScene = CreateRef<Scene>();
+
+        auto square = m_activeScene->createEntity("Green Square");
+        square.addComponent<SpriteRendererComponent>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f});
+
+        m_squareEntity = square;
     }
 
     void EditorLayer::onDetach() {
@@ -34,36 +41,15 @@ namespace Bottleneck {
         }
 
         Renderer2D::ResetStats();
+        m_framebuffer->bind();
+        RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
+        RenderCommand::Clear();
 
-        // Render
-        {
-            BN_PROFILE_SCOPE("Renderer Prep");
-            m_framebuffer->bind();
-            RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
-            RenderCommand::Clear();
-        }
+        Renderer2D::BeginScene(m_cameraController.getCamera());
+        m_activeScene->onUpdate(timestep);
+        Renderer2D::EndScene();
 
-        static float rotation = 0.0f;
-        rotation += timestep * 50.0f; {
-            BN_PROFILE_SCOPE("Renderer Draw");
-            Renderer2D::BeginScene(m_cameraController.getCamera());
-            Renderer2D::DrawRotatedQuad({1.0f, 0.0f}, {0.8f, 0.8f}, -45.0f, m_color);
-            Renderer2D::DrawQuad({-1.0f, 0.0f}, {0.8f, 0.8f}, {0.8f, 0.2f, 0.3f, 1.0f});
-            Renderer2D::DrawQuad({0.5f, -0.5f}, {0.5f, 0.75f}, {0.2f, 0.3f, 0.8f, 1.0f});
-            Renderer2D::DrawQuad({0.0f, 0.0f, -0.1f}, {20.0f, 20.0f}, m_texture, 10.0f);
-            Renderer2D::DrawRotatedQuad({-2.0f, 0.0f, 0.0f}, {1.0f, 1.0f}, rotation, m_texture, 20.0f);
-            Renderer2D::EndScene();
-
-            Renderer2D::BeginScene(m_cameraController.getCamera());
-            for (float y = -5.0f; y < 5.0f; y += 0.5f) {
-                for (float x = -5.0f; x < 5.0f; x += 0.5f) {
-                    glm::vec4 color = {(x + 5.0f) / 10.0f, 0.4f, (y + 5.0f) / 10.0f, 0.7f};
-                    Renderer2D::DrawQuad({x, y}, {0.45f, 0.45f}, color);
-                }
-            }
-            Renderer2D::EndScene();
-            m_framebuffer->unbind();
-        }
+        m_framebuffer->unbind();
     }
 
     void EditorLayer::onImGuiRender() {
@@ -108,7 +94,15 @@ namespace Bottleneck {
         ImGui::Text("Vertices: %d", stats.GetTotalVertexCount());
         ImGui::Text("Indices: %d", stats.GetTotalIndexCount());
 
-        ImGui::ColorEdit4("Color", glm::value_ptr(m_color));
+        if (m_squareEntity) {
+            ImGui::Separator();
+            const auto& tag = m_squareEntity.getComponent<TagComponent>().Tag;
+            ImGui::Text("%s", tag.c_str());
+
+            auto& squareColor = m_squareEntity.getComponent<SpriteRendererComponent>().Color;
+            ImGui::ColorEdit4("Square Color", glm::value_ptr(squareColor));
+            ImGui::Separator();
+        }
         ImGui::End();
     }
 

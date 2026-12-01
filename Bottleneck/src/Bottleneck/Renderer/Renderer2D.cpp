@@ -133,7 +133,7 @@ namespace Bottleneck {
         }
 
         RenderCommand::DrawIndexed(s_Data.QuadVertexArray, s_Data.QuadIndexCount);
-        s_Data.Stats.DrawCalls++;
+        s_Data.Stats.DrawCalls += 1;
     }
 
     void Renderer2D::FlushAndReset() {
@@ -151,48 +151,10 @@ namespace Bottleneck {
 
     void Renderer2D::DrawQuad(const glm::vec3& position, const glm::vec2& size, const glm::vec4& color) {
         BN_PROFILE_FUNCTION();
-
-        if (s_Data.QuadIndexCount >= Renderer2DData::MaxIndices) {
-            FlushAndReset();
-        }
-
-        constexpr float textureIndex = 0.0f; // White Texture
-        constexpr float tilingFactor = 1.0f;
-
         const glm::mat4 transform = glm::translate(glm::mat4(1.0f), position)
                                     * glm::scale(glm::mat4(1.0f), {size.x, size.y, 1.0f});
 
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[0];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {0.0f, 0.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[1];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {1.0f, 0.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[2];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {1.0f, 1.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[3];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {0.0f, 1.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadIndexCount += 6;
-
-        s_Data.Stats.QuadCount++;
+        DrawQuad(transform, color);
     }
 
     void Renderer2D::DrawQuad(const glm::vec2& position, const glm::vec2& size, const Ref<Texture2D>& texture,
@@ -204,11 +166,48 @@ namespace Bottleneck {
                               const float tilingFactor, const glm::vec4& tintColor) {
         BN_PROFILE_FUNCTION();
 
+        const glm::mat4 transform = glm::translate(glm::mat4(1.0f), position)
+                                    * glm::scale(glm::mat4(1.0f), {size.x, size.y, 1.0f});
+
+        DrawQuad(transform, texture, tilingFactor);
+    }
+
+    void Renderer2D::DrawQuad(const glm::mat4& transform, const glm::vec4& color) {
+        BN_PROFILE_FUNCTION();
+
+        constexpr size_t quadVertexCount = 4;
+        constexpr float textureIndex = 0.0f; // White Texture
+        constexpr glm::vec2 textureCoords[] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+        constexpr float tilingFactor = 1.0f;
+
         if (s_Data.QuadIndexCount >= Renderer2DData::MaxIndices) {
             FlushAndReset();
         }
 
-        constexpr glm::vec4 color = {1.0f, 1.0f, 1.0f, 1.0f};
+        for (size_t i = 0; i < quadVertexCount; i += 1) {
+            s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[i];
+            s_Data.QuadVertexBufferPtr->Color = color;
+            s_Data.QuadVertexBufferPtr->TexCoord = textureCoords[i];
+            s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
+            s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+            s_Data.QuadVertexBufferPtr += 1;
+        }
+
+        s_Data.QuadIndexCount += 6;
+
+        s_Data.Stats.QuadCount += 1;
+    }
+
+    void Renderer2D::DrawQuad(const glm::mat4& transform, const Ref<Texture2D>& texture, const float tilingFactor,
+                              const glm::vec4& tintColor) {
+        BN_PROFILE_FUNCTION();
+
+        constexpr size_t quadVertexCount = 4;
+        constexpr glm::vec2 textureCoords[] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+
+        if (s_Data.QuadIndexCount >= Renderer2DData::MaxIndices) {
+            FlushAndReset();
+        }
 
         float textureIndex = 0.0f;
         for (uint32_t i = 1; i < s_Data.TextureSlotIndex; i += 1) {
@@ -219,45 +218,26 @@ namespace Bottleneck {
         }
 
         if (textureIndex == 0.0f) {
+            if (s_Data.TextureSlotIndex >= Renderer2DData::MaxTextureSlots)
+                FlushAndReset();
+
             textureIndex = static_cast<float>(s_Data.TextureSlotIndex);
             s_Data.TextureSlots[s_Data.TextureSlotIndex] = texture;
             s_Data.TextureSlotIndex += 1;
         }
 
-        const glm::mat4 transform = glm::translate(glm::mat4(1.0f), position)
-                                    * glm::scale(glm::mat4(1.0f), {size.x, size.y, 1.0f});
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[0];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {0.0f, 0.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[1];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {1.0f, 0.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[2];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {1.0f, 1.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
-
-        s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[3];
-        s_Data.QuadVertexBufferPtr->Color = color;
-        s_Data.QuadVertexBufferPtr->TexCoord = {0.0f, 1.0f};
-        s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
-        s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
-        s_Data.QuadVertexBufferPtr += 1;
+        for (size_t i = 0; i < quadVertexCount; i += 1) {
+            s_Data.QuadVertexBufferPtr->Position = transform * s_Data.QuadVertexPositions[i];
+            s_Data.QuadVertexBufferPtr->Color = tintColor;
+            s_Data.QuadVertexBufferPtr->TexCoord = textureCoords[i];
+            s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
+            s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+            s_Data.QuadVertexBufferPtr += 1;
+        }
 
         s_Data.QuadIndexCount += 6;
 
-        s_Data.Stats.QuadCount++;
+        s_Data.Stats.QuadCount += 1;
     }
 
     void Renderer2D::DrawRotatedQuad(const glm::vec2& position, const glm::vec2& size, const float rotation,
@@ -310,7 +290,7 @@ namespace Bottleneck {
 
         s_Data.QuadIndexCount += 6;
 
-        s_Data.Stats.QuadCount++;
+        s_Data.Stats.QuadCount += 1;
     }
 
     void Renderer2D::DrawRotatedQuad(const glm::vec2& position, const glm::vec2& size, const float rotation,
@@ -378,16 +358,14 @@ namespace Bottleneck {
 
         s_Data.QuadIndexCount += 6;
 
-        s_Data.Stats.QuadCount++;
+        s_Data.Stats.QuadCount += 1;
     }
 
-    void Renderer2D::ResetStats()
-    {
+    void Renderer2D::ResetStats() {
         memset(&s_Data.Stats, 0, sizeof(Statistics));
     }
 
-    Renderer2D::Statistics Renderer2D::GetStats()
-    {
+    Renderer2D::Statistics Renderer2D::GetStats() {
         return s_Data.Stats;
     }
 }

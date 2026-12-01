@@ -3,6 +3,8 @@
 #include "OpenGLFramebuffer.h"
 
 namespace Bottleneck {
+    static constexpr uint32_t s_MaxFramebufferSize = 8192;
+
     OpenGLFramebuffer::OpenGLFramebuffer(const FramebufferSpecification& spec)
         : m_specification(spec) {
         BN_PROFILE_FUNCTION();
@@ -103,6 +105,11 @@ namespace Bottleneck {
 
     void OpenGLFramebuffer::resize(const uint32_t width, const uint32_t height) {
         BN_PROFILE_FUNCTION();
+
+        if (width == 0 || height == 0 || width > s_MaxFramebufferSize || height > s_MaxFramebufferSize) {
+            BN_CORE_WARN("Attempted to resize framebuffer to {0}, {1}", width, height);
+            return;
+        }
 
         m_specification.Width = width;
         m_specification.Height = height;

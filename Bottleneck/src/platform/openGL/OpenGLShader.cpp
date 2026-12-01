@@ -13,6 +13,7 @@ namespace Bottleneck {
 
         BN_CORE_ERROR("Unknown shader type '{0}'", type);
         assert(false);
+        return 0;
     }
 
     OpenGLShader::OpenGLShader(const std::string& filepath) {
