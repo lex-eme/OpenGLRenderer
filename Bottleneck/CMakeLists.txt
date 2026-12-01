@@ -126,6 +126,9 @@ set(SOURCES
         src/Bottleneck/Scene/Components.h
         src/Bottleneck/Scene/Entity.cpp
         src/Bottleneck/Scene/Entity.h
+        src/Bottleneck/Renderer/Camera.h
+        src/Bottleneck/Scene/SceneCamera.cpp
+        src/Bottleneck/Scene/SceneCamera.h
 )
 
 find_package(OpenGL REQUIRED)

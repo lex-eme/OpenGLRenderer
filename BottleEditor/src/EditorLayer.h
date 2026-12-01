@@ -16,6 +16,10 @@ namespace Bottleneck {
 
         Ref<Scene> m_activeScene;
         Entity m_squareEntity;
+        Entity m_cameraEntity;
+        Entity m_secondCamera;
+
+        bool m_primaryCamera = true;
 
     public:
         EditorLayer();

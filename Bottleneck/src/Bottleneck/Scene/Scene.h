@@ -10,6 +10,8 @@ namespace Bottleneck {
         friend class Entity;
 
         entt::registry m_registry;
+        uint32_t m_viewportWidth = 0;
+        uint32_t m_ViewportHeight = 0;
 
     public:
         Scene() = default;
@@ -18,5 +20,6 @@ namespace Bottleneck {
         Entity createEntity(const std::string& name = std::string());
 
         void onUpdate(Timestep timestep);
+        void onViewportResize(uint32_t width, uint32_t height);
     };
 }

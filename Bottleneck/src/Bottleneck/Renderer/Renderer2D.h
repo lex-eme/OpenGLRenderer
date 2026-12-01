@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Camera.h"
 #include "OrthographicCamera.h"
 #include "Bottleneck/Core/Core.h"
 #include "Bottleneck/Renderer/Texture.h"
@@ -18,7 +19,8 @@ namespace Bottleneck {
         static void Init();
         static void Shutdown();
 
-        static void BeginScene(const OrthographicCamera& camera);
+        static void BeginScene(const Camera& camera, const glm::mat4& transform);
+        static void BeginScene(const OrthographicCamera& camera); // TODO: remove
         static void EndScene();
         static void Flush();
 

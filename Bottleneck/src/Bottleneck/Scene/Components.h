@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Bottleneck/Scene/SceneCamera.h"
 #include <glm/glm.hpp>
 #include <string>
 
@@ -38,5 +39,15 @@ namespace Bottleneck {
         SpriteRendererComponent(const glm::vec4& color)
             : Color(color) {
         }
+    };
+
+    struct CameraComponent
+    {
+        SceneCamera Camera;
+        bool Primary = true; // TODO: think about moving to Scene
+        bool FixedAspectRatio = false;
+
+        CameraComponent() = default;
+        CameraComponent(const CameraComponent&) = default;
     };
 }

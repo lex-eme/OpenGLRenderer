@@ -26,6 +26,13 @@ namespace Bottleneck {
         square.addComponent<SpriteRendererComponent>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f});
 
         m_squareEntity = square;
+
+        m_cameraEntity = m_activeScene->createEntity("Camera Entity");
+        m_cameraEntity.addComponent<CameraComponent>();
+
+        m_secondCamera = m_activeScene->createEntity("Clip-Space Entity");
+        auto& cc = m_secondCamera.addComponent<CameraComponent>();
+        cc.Primary = false;
     }
 
     void EditorLayer::onDetach() {
@@ -72,6 +79,8 @@ namespace Bottleneck {
             m_ViewportSize = {viewportPanelSize.x, viewportPanelSize.y};
 
             m_cameraController.onResize(viewportPanelSize.x, viewportPanelSize.y);
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
+                                            static_cast<uint32_t>(m_ViewportSize.y));
         }
         const uint32_t textureID = m_framebuffer->getColorAttachmentRendererID();
         ImGui::Image(textureID, ImVec2{m_ViewportSize.x, m_ViewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
@@ -102,6 +111,20 @@ namespace Bottleneck {
             auto& squareColor = m_squareEntity.getComponent<SpriteRendererComponent>().Color;
             ImGui::ColorEdit4("Square Color", glm::value_ptr(squareColor));
             ImGui::Separator();
+        }
+
+        ImGui::DragFloat3("Camera Transform",
+                          glm::value_ptr(m_cameraEntity.getComponent<TransformComponent>().Transform[3]));
+
+        if (ImGui::Checkbox("Camera A", &m_primaryCamera)) {
+            m_cameraEntity.getComponent<CameraComponent>().Primary = m_primaryCamera;
+            m_secondCamera.getComponent<CameraComponent>().Primary = !m_primaryCamera;
+        }
+        {
+            auto& camera = m_secondCamera.getComponent<CameraComponent>().Camera;
+            float orthoSize = camera.getOrthographicSize();
+            if (ImGui::DragFloat("Second Camera Ortho Size", &orthoSize))
+                camera.setOrthographicSize(orthoSize);
         }
         ImGui::End();
     }
