@@ -2,7 +2,8 @@
 
 #include <glm/gtc/type_ptr.inl>
 #include <glm/ext/matrix_transform.hpp>
-#include "../../dependencies/imgui/imgui.h"
+#include <imgui/imgui.h>
+
 #include "Bottleneck/Debug/Instrumentor.h"
 #include "Bottleneck/Scene/ScriptableEntity.h"
 
@@ -62,6 +63,8 @@ namespace Bottleneck {
 
         m_cameraEntity.addComponent<NativeScriptComponent>().bind<CameraController>();
         m_secondCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
+
+        m_sceneHierarchyPanel.setContext(m_activeScene);
     }
 
     void EditorLayer::onDetach() {
@@ -116,6 +119,8 @@ namespace Bottleneck {
         ImGui::End();
         ImGui::PopStyleVar();
 
+        m_sceneHierarchyPanel.onImGuiRender();
+
         ImGui::Begin("Settings", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
             if (ImGui::BeginMenu("File")) {
@@ -148,8 +153,7 @@ namespace Bottleneck {
         if (ImGui::Checkbox("Camera A", &m_primaryCamera)) {
             m_cameraEntity.getComponent<CameraComponent>().Primary = m_primaryCamera;
             m_secondCamera.getComponent<CameraComponent>().Primary = !m_primaryCamera;
-        }
-        {
+        } {
             auto& camera = m_secondCamera.getComponent<CameraComponent>().Camera;
             float orthoSize = camera.getOrthographicSize();
             if (ImGui::DragFloat("Second Camera Ortho Size", &orthoSize))

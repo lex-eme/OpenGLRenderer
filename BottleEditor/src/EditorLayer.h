@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Bottleneck.h"
+#include "Panels/SceneHierarchyPanel.h"
 
 
 namespace Bottleneck {
@@ -20,6 +21,8 @@ namespace Bottleneck {
         Entity m_secondCamera;
 
         bool m_primaryCamera = true;
+
+        SceneHierarchyPanel m_sceneHierarchyPanel;
 
     public:
         EditorLayer();

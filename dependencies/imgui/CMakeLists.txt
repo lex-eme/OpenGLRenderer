@@ -15,6 +15,8 @@ set(SOURCES
         imgui_impl_opengl3.cpp
         imgui_impl_opengl3.h
         imgui_impl_opengl3_loader.h
+        imgui_stdlib.h
+        imgui_stdlib.cpp
 )
 
 add_library(imgui-glfw STATIC)

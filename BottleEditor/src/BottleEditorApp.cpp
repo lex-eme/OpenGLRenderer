@@ -8,7 +8,6 @@ namespace Bottleneck {
     public:
         BottleEditor()
             : Application("Bottle Editor") {
-            //pushLayer(new TestLayer());
             pushLayer(new EditorLayer);
             getWindow().setVSync(false);
         }
