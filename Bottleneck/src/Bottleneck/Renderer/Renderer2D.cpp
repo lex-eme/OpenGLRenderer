@@ -88,7 +88,7 @@ namespace Bottleneck {
         s_Data.TextureShader->bind();
         s_Data.TextureShader->setIntArray("u_Textures", samplers, Renderer2DData::MaxTextureSlots);
 
-        // Set all texture slots to 0
+        // Set first texture slot to 0
         s_Data.TextureSlots[0] = s_Data.WhiteTexture;
 
         for (uint32_t i = 0; i < 16; i += 1) {
@@ -183,7 +183,7 @@ namespace Bottleneck {
         const glm::mat4 transform = glm::translate(glm::mat4(1.0f), position)
                                     * glm::scale(glm::mat4(1.0f), {size.x, size.y, 1.0f});
 
-        DrawQuad(transform, texture, tilingFactor);
+        DrawQuad(transform, texture, tilingFactor, tintColor);
     }
 
     void Renderer2D::DrawQuad(const glm::mat4& transform, const glm::vec4& color) {
@@ -225,7 +225,7 @@ namespace Bottleneck {
 
         float textureIndex = 0.0f;
         for (uint32_t i = 1; i < s_Data.TextureSlotIndex; i += 1) {
-            if (*s_Data.TextureSlots[i].get() == *texture.get()) {
+            if (*s_Data.TextureSlots[i] == *texture) {
                 textureIndex = static_cast<float>(i);
                 break;
             }

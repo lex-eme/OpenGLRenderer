@@ -9,11 +9,12 @@ namespace Bottleneck {
 
     public:
         SceneHierarchyPanel() = default;
-        SceneHierarchyPanel(const Ref<Scene>& scene);
+        SceneHierarchyPanel(const Ref<Scene>& context);
 
-        void setContext(const Ref<Scene>& scene);
+        void setContext(const Ref<Scene>& context);
 
         void onImGuiRender();
+
     private:
         void drawEntityNode(Entity entity);
         void drawComponents(Entity entity);

@@ -11,16 +11,12 @@ namespace Bottleneck {
         Ref<Texture2D> m_texture;
         Ref<Framebuffer> m_framebuffer;
 
-        bool m_ViewportFocused = false;
-        bool m_ViewportHovered = false;
+        bool m_viewportFocused = false;
+        bool m_viewportHovered = false;
         glm::vec2 m_ViewportSize = {0.0f, 0.0f};
 
         Ref<Scene> m_activeScene;
-        Entity m_squareEntity;
-        Entity m_cameraEntity;
-        Entity m_secondCamera;
-
-        bool m_primaryCamera = true;
+        Entity m_firstCamera;
 
         SceneHierarchyPanel m_sceneHierarchyPanel;
 

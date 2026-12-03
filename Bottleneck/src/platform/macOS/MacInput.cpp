@@ -7,31 +7,29 @@
 
 namespace Bottleneck {
     bool Input::IsKeyPressed(const KeyCode keycode) {
-        const auto window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
+        auto* window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
         const int state = glfwGetKey(window, keycode);
         return state == GLFW_PRESS;
     }
 
     bool Input::IsMouseButtonPressed(const int button) {
-        const auto window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
+        auto* window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
         const int state = glfwGetMouseButton(window, button);
         return state == GLFW_PRESS;
     }
 
-    std::pair<float, float> Input::GetMousePosition() {
-        const auto window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
+    glm::vec2 Input::GetMousePosition() {
+        auto* window = static_cast<GLFWwindow*>(Application::get().getWindow().getNativeWindow());
         double xPos, yPos;
         glfwGetCursorPos(window, &xPos, &yPos);
         return {static_cast<float>(xPos), static_cast<float>(yPos)};
     }
 
     float Input::GetMouseX() {
-        auto [x, y] = GetMousePosition();
-        return x;
+        return GetMousePosition().x;
     }
 
     float Input::GetMouseY() {
-        auto [x, y] = GetMousePosition();
-        return y;
+        return GetMousePosition().y;
     }
 }

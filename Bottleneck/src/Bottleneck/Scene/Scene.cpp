@@ -10,6 +10,8 @@
 
 namespace Bottleneck {
     Entity Scene::createEntity(const std::string& name) {
+        BN_PROFILE_FUNCTION();
+
         Entity entity = {m_registry.create(), this};
         entity.addComponent<TransformComponent>();
         auto& tag = entity.addComponent<TagComponent>();
@@ -17,16 +19,22 @@ namespace Bottleneck {
         return entity;
     }
 
+    void Scene::destroyEntity(const Entity entity) {
+        BN_PROFILE_FUNCTION();
+
+        m_registry.destroy(entity);
+    }
+
     void Scene::onUpdate(Timestep timestep) {
+        BN_PROFILE_FUNCTION();
+
         // Update scripts
         {
-            m_registry.view<NativeScriptComponent>().each([=](auto entity, auto& nsc)
-            {
+            m_registry.view<NativeScriptComponent>().each([=](auto entity, auto& nsc) {
                 // TODO: Move to Scene::OnScenePlay
-                if (!nsc.Instance)
-                {
+                if (!nsc.Instance) {
                     nsc.Instance = nsc.InstantiateScript();
-                    nsc.Instance->m_entity = Entity{ entity, this };
+                    nsc.Instance->m_entity = Entity{entity, this};
 
                     nsc.Instance->OnCreate();
                 }
@@ -37,27 +45,27 @@ namespace Bottleneck {
 
         // Render 2D
         const Camera* mainCamera = nullptr;
-        const glm::mat4* cameraTransform = nullptr; {
+        glm::mat4 cameraTransform; {
             const auto view = m_registry.view<CameraComponent, TransformComponent>();
             for (const auto entity: view) {
                 auto [transform, camera] = view.get<TransformComponent, CameraComponent>(entity);
 
                 if (camera.Primary) {
                     mainCamera = &camera.Camera;
-                    cameraTransform = &transform.Transform;
+                    cameraTransform = transform.getTransform();
                     break;
                 }
             }
         }
 
         if (mainCamera) {
-            Renderer2D::BeginScene(*mainCamera, *cameraTransform);
+            Renderer2D::BeginScene(*mainCamera, cameraTransform);
 
             const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
             for (const auto entity: group) {
                 auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
 
-                Renderer2D::DrawQuad(transform, sprite.Color);
+                Renderer2D::DrawQuad(transform.getTransform(), sprite.Color);
             }
 
             Renderer2D::EndScene();
@@ -65,8 +73,10 @@ namespace Bottleneck {
     }
 
     void Scene::onViewportResize(const uint32_t width, const uint32_t height) {
+        BN_PROFILE_FUNCTION();
+
         m_viewportWidth = width;
-        m_ViewportHeight = height;
+        m_viewportHeight = height;
 
         // Resize our non-FixedAspectRatio cameras
         const auto view = m_registry.view<CameraComponent>();
@@ -76,5 +86,31 @@ namespace Bottleneck {
                 cameraComponent.Camera.setViewportSize(width, height);
             }
         }
+    }
+
+    template<typename T>
+    void Scene::onComponentAdded(Entity entity, T& component) {
+        static_assert(false);
+    }
+
+    template<>
+    void Scene::onComponentAdded<TransformComponent>(Entity entity, TransformComponent& component) {
+    }
+
+    template<>
+    void Scene::onComponentAdded<CameraComponent>(Entity entity, CameraComponent& component) {
+        component.Camera.setViewportSize(m_viewportWidth, m_viewportHeight);
+    }
+
+    template<>
+    void Scene::onComponentAdded<SpriteRendererComponent>(Entity entity, SpriteRendererComponent& component) {
+    }
+
+    template<>
+    void Scene::onComponentAdded<TagComponent>(Entity entity, TagComponent& component) {
+    }
+
+    template<>
+    void Scene::onComponentAdded<NativeScriptComponent>(Entity entity, NativeScriptComponent& component) {
     }
 }

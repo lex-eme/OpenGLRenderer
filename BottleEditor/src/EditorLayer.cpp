@@ -1,7 +1,6 @@
 #include "EditorLayer.h"
 
 #include <glm/gtc/type_ptr.inl>
-#include <glm/ext/matrix_transform.hpp>
 #include <imgui/imgui.h>
 
 #include "Bottleneck/Debug/Instrumentor.h"
@@ -27,42 +26,38 @@ namespace Bottleneck {
         auto square = m_activeScene->createEntity("Green Square");
         square.addComponent<SpriteRendererComponent>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f});
 
-        m_squareEntity = square;
+        auto redSquare = m_activeScene->createEntity("Red Square");
+        redSquare.addComponent<SpriteRendererComponent>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f});
 
-        m_cameraEntity = m_activeScene->createEntity("Camera Entity");
-        m_cameraEntity.addComponent<CameraComponent>();
-
-        m_secondCamera = m_activeScene->createEntity("Clip-Space Entity");
-        auto& cc = m_secondCamera.addComponent<CameraComponent>();
-        cc.Primary = false;
+        m_firstCamera = m_activeScene->createEntity("Camera A");
+        m_firstCamera.addComponent<CameraComponent>();
 
         class CameraController : public ScriptableEntity {
         public:
             void OnCreate() override {
-                auto& transform = getComponent<TransformComponent>().Transform;
-                transform[3][0] = rand() % 10 - 5.0f;
+                auto& translation = getComponent<TransformComponent>().Translation;
+                translation.x = rand() % 10 - 5.0f;
             }
 
             void OnDestroy() override {
             }
 
-            void OnUpdate(const Timestep ts) override {
-                auto& transform = getComponent<TransformComponent>().Transform;
+            void OnUpdate(const Timestep timestep) override {
+                auto& translation = getComponent<TransformComponent>().Translation;
                 constexpr float speed = 5.0f;
 
                 if (Input::IsKeyPressed(Key::A))
-                    transform[3][0] -= speed * ts;
+                    translation.x -= speed * timestep;
                 if (Input::IsKeyPressed(Key::D))
-                    transform[3][0] += speed * ts;
+                    translation.x += speed * timestep;
                 if (Input::IsKeyPressed(Key::W))
-                    transform[3][1] += speed * ts;
+                    translation.y += speed * timestep;
                 if (Input::IsKeyPressed(Key::S))
-                    transform[3][1] -= speed * ts;
+                    translation.y -= speed * timestep;
             }
         };
 
-        m_cameraEntity.addComponent<NativeScriptComponent>().bind<CameraController>();
-        m_secondCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
+        m_firstCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
 
         m_sceneHierarchyPanel.setContext(m_activeScene);
     }
@@ -75,7 +70,7 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         // Update
-        if (m_ViewportFocused) {
+        if (m_viewportFocused) {
             m_cameraController.onUpdate(timestep);
         }
 
@@ -93,16 +88,20 @@ namespace Bottleneck {
 
     void EditorLayer::onImGuiRender() {
         BN_PROFILE_FUNCTION();
-        ImGui::DockSpaceOverViewport();
 
-        ImGui::ShowDemoWindow();
+        ImGuiIO& io = ImGui::GetIO();
+        ImGuiStyle& style = ImGui::GetStyle();
+        float minWinSizeX = style.WindowMinSize.x;
+        style.WindowMinSize.x = 370.0f;
+        ImGui::DockSpaceOverViewport();
+        style.WindowMinSize.x = minWinSizeX;
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{0, 0});
         ImGui::Begin("Viewport");
 
-        m_ViewportFocused = ImGui::IsWindowFocused();
-        m_ViewportHovered = ImGui::IsWindowHovered();
-        Application::get().getImGuiLayer()->blockEvents(!m_ViewportFocused || !m_ViewportHovered);
+        m_viewportFocused = ImGui::IsWindowFocused();
+        m_viewportHovered = ImGui::IsWindowHovered();
+        Application::get().getImGuiLayer()->blockEvents(!m_viewportFocused || !m_viewportHovered);
 
         ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
         if (m_ViewportSize != *reinterpret_cast<glm::vec2*>(&viewportPanelSize)) {
@@ -121,7 +120,7 @@ namespace Bottleneck {
 
         m_sceneHierarchyPanel.onImGuiRender();
 
-        ImGui::Begin("Settings", nullptr, ImGuiWindowFlags_MenuBar);
+        ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
             if (ImGui::BeginMenu("File")) {
                 if (ImGui::MenuItem("Exit")) Application::get().close();
@@ -130,35 +129,13 @@ namespace Bottleneck {
 
             ImGui::EndMenuBar();
         }
-        auto stats = Renderer2D::GetStats();
+        const auto stats = Renderer2D::GetStats();
         ImGui::Text("Renderer2D Stats:");
         ImGui::Text("Draw Calls: %d", stats.DrawCalls);
         ImGui::Text("Quads: %d", stats.QuadCount);
         ImGui::Text("Vertices: %d", stats.GetTotalVertexCount());
         ImGui::Text("Indices: %d", stats.GetTotalIndexCount());
 
-        if (m_squareEntity) {
-            ImGui::Separator();
-            const auto& tag = m_squareEntity.getComponent<TagComponent>().Tag;
-            ImGui::Text("%s", tag.c_str());
-
-            auto& squareColor = m_squareEntity.getComponent<SpriteRendererComponent>().Color;
-            ImGui::ColorEdit4("Square Color", glm::value_ptr(squareColor));
-            ImGui::Separator();
-        }
-
-        ImGui::DragFloat3("Camera Transform",
-                          glm::value_ptr(m_cameraEntity.getComponent<TransformComponent>().Transform[3]));
-
-        if (ImGui::Checkbox("Camera A", &m_primaryCamera)) {
-            m_cameraEntity.getComponent<CameraComponent>().Primary = m_primaryCamera;
-            m_secondCamera.getComponent<CameraComponent>().Primary = !m_primaryCamera;
-        } {
-            auto& camera = m_secondCamera.getComponent<CameraComponent>().Camera;
-            float orthoSize = camera.getOrthographicSize();
-            if (ImGui::DragFloat("Second Camera Ortho Size", &orthoSize))
-                camera.setOrthographicSize(orthoSize);
-        }
         ImGui::End();
     }
 

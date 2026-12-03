@@ -15,5 +15,7 @@ namespace Bottleneck {
         void end();
 
         void blockEvents(const bool block) { m_blockEvents = block; }
+
+        void setDarkThemeColors();
     };
 }

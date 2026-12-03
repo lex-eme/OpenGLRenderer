@@ -18,7 +18,7 @@ namespace Bottleneck {
         assert(s_instance == nullptr);
         s_instance = this;
 
-        const WindowProps props(name, 720, 720);
+        const WindowProps props(name, 1600, 900);
         m_window = Window::Create(props);
         m_window->setEventCallback(BN_BIND_EVENT_FN(Application::onEvent));
 

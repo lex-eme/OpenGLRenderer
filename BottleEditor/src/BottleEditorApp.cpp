@@ -9,7 +9,7 @@ namespace Bottleneck {
         BottleEditor()
             : Application("Bottle Editor") {
             pushLayer(new EditorLayer);
-            getWindow().setVSync(false);
+            //getWindow().setVSync(false);
         }
 
         ~BottleEditor() override = default;
