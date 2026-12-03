@@ -79,9 +79,9 @@ namespace Bottleneck {
         RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
         RenderCommand::Clear();
 
-        Renderer2D::BeginScene(m_cameraController.getCamera());
+        //Renderer2D::BeginScene(m_cameraController.getCamera());
         m_activeScene->onUpdate(timestep);
-        Renderer2D::EndScene();
+        //Renderer2D::EndScene();
 
         m_framebuffer->unbind();
     }
