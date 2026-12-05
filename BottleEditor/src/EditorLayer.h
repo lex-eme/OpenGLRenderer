@@ -28,5 +28,12 @@ namespace Bottleneck {
         void onUpdate(Timestep timestep) override;
         void onImGuiRender() override;
         void onEvent(Event& event) override;
+
+    private:
+        bool onKeyPressed(const KeyPressedEvent& event);
+
+        void newScene();
+        void openScene();
+        void saveSceneAs() const;
     };
 }

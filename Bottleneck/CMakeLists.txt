@@ -130,6 +130,13 @@ set(SOURCES
         src/Bottleneck/Scene/SceneCamera.cpp
         src/Bottleneck/Scene/SceneCamera.h
         src/Bottleneck/Scene/ScriptableEntity.h
+        src/Bottleneck/Scene/SceneSerializer.cpp
+        src/Bottleneck/Scene/SceneSerializer.h
+        src/Bottleneck/Utils/PlatformUtils.h
+        src/platform/macOS/MacPlatformUtils.cpp
+        src/platform/macOS/FileDialog.mm
+        src/platform/macOS/FileDialog.h
+        src/platform/Windows/WindowsPlatformUtils.cpp
 )
 
 find_package(OpenGL REQUIRED)
@@ -142,10 +149,12 @@ add_library(Bottleneck STATIC)
 target_sources(Bottleneck PRIVATE ${SOURCES})
 
 target_include_directories(Bottleneck PRIVATE ../dependencies ./src)
-target_link_libraries(Bottleneck PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog EnTT::EnTT)
+target_link_libraries(Bottleneck PRIVATE glm::glm assimp::assimp glfw imgui-glfw spdlog::spdlog EnTT::EnTT yaml-cpp)
 
 if (APPLE)
-    target_link_libraries(Bottleneck PRIVATE OpenGL::GL)
+    find_library(COCOA_LIBRARY Cocoa REQUIRED)
+    find_library(UT_LIBRARY UniformTypeIdentifiers REQUIRED)
+    target_link_libraries(Bottleneck PRIVATE OpenGL::GL ${COCOA_LIBRARY} ${UT_LIBRARY})
     target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_APPLE)
 elseif (WIN32)
     target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_WINDOWS BN_BUILD_DLL)

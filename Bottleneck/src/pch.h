@@ -39,10 +39,8 @@
 #include "Bottleneck/Debug/Instrumentor.h"
 
 #ifdef BN_PLATFORM_WINDOWS
-// TODO: Windows window
 #include <Windows.h>
 #elif BN_PLATFORM_APPLE
-#include "platform/macOS/MacWindow.h"
 #else
 #error Only Windows and MacOS supported
 #endif

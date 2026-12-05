@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#include <GLFW/glfw3.h>
+
 #include "OpenGLContext.h"
 
 namespace Bottleneck {

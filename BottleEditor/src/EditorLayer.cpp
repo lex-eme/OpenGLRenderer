@@ -5,6 +5,8 @@
 
 #include "Bottleneck/Debug/Instrumentor.h"
 #include "Bottleneck/Scene/ScriptableEntity.h"
+#include "Bottleneck/Scene/SceneSerializer.h"
+#include "Bottleneck/Utils/PlatformUtils.h"
 
 namespace Bottleneck {
     EditorLayer::EditorLayer()
@@ -23,6 +25,7 @@ namespace Bottleneck {
 
         m_activeScene = CreateRef<Scene>();
 
+#if 0
         auto square = m_activeScene->createEntity("Green Square");
         square.addComponent<SpriteRendererComponent>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f});
 
@@ -35,8 +38,6 @@ namespace Bottleneck {
         class CameraController : public ScriptableEntity {
         public:
             void OnCreate() override {
-                auto& translation = getComponent<TransformComponent>().Translation;
-                translation.x = rand() % 10 - 5.0f;
             }
 
             void OnDestroy() override {
@@ -58,6 +59,7 @@ namespace Bottleneck {
         };
 
         m_firstCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
+#endif
 
         m_sceneHierarchyPanel.setContext(m_activeScene);
     }
@@ -89,9 +91,8 @@ namespace Bottleneck {
     void EditorLayer::onImGuiRender() {
         BN_PROFILE_FUNCTION();
 
-        ImGuiIO& io = ImGui::GetIO();
         ImGuiStyle& style = ImGui::GetStyle();
-        float minWinSizeX = style.WindowMinSize.x;
+        const float minWinSizeX = style.WindowMinSize.x;
         style.WindowMinSize.x = 370.0f;
         ImGui::DockSpaceOverViewport();
         style.WindowMinSize.x = minWinSizeX;
@@ -123,7 +124,21 @@ namespace Bottleneck {
         ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
             if (ImGui::BeginMenu("File")) {
-                if (ImGui::MenuItem("Exit")) Application::get().close();
+                if (ImGui::MenuItem("New", "Ctrl+N")) {
+                    newScene();
+                }
+
+                if (ImGui::MenuItem("Open...", "Ctrl+O")) {
+                    openScene();
+                }
+
+                if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S")) {
+                    saveSceneAs();
+                }
+
+                if (ImGui::MenuItem("Exit")) {
+                    Application::get().close();
+                }
                 ImGui::EndMenu();
             }
 
@@ -141,5 +156,61 @@ namespace Bottleneck {
 
     void EditorLayer::onEvent(Event& event) {
         m_cameraController.onEvent(event);
+
+        EventDispatcher dispatcher(event);
+        dispatcher.dispatch<KeyPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onKeyPressed));
+    }
+
+    bool EditorLayer::onKeyPressed(const KeyPressedEvent& event) {
+        const bool control = Input::IsKeyPressed(Key::LeftControl) || Input::IsKeyPressed(Key::RightControl);
+        const bool shift = Input::IsKeyPressed(Key::LeftShift) || Input::IsKeyPressed(Key::RightShift);
+        switch (event.getKeyCode()) {
+            case Key::N: {
+                if (control)
+                    newScene();
+                break;
+            }
+            case Key::O: {
+                if (control)
+                    openScene();
+                break;
+            }
+            case Key::S: {
+                if (control && shift)
+                    saveSceneAs();
+                break;
+            }
+            default: break;
+        }
+    }
+
+    void EditorLayer::newScene() {
+        m_activeScene = CreateRef<Scene>();
+        m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
+                                        static_cast<uint32_t>(m_ViewportSize.y));
+        m_sceneHierarchyPanel.setContext(m_activeScene);
+    }
+
+    void EditorLayer::openScene() {
+        //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
+        const std::string filepath = FileDialogs::OpenFile(nullptr);
+        if (!filepath.empty()) {
+            m_activeScene = CreateRef<Scene>();
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
+                                            static_cast<uint32_t>(m_ViewportSize.y));
+            m_sceneHierarchyPanel.setContext(m_activeScene);
+
+            SceneSerializer serializer(m_activeScene);
+            serializer.Deserialize(filepath);
+        }
+    }
+
+    void EditorLayer::saveSceneAs() const {
+        //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
+        const std::string filepath = FileDialogs::SaveFile(nullptr);
+        if (!filepath.empty()) {
+            SceneSerializer serializer(m_activeScene);
+            serializer.Serialize(filepath);
+        }
     }
 }

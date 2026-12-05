@@ -9,6 +9,7 @@ namespace Bottleneck {
     class Scene {
         friend class Entity;
         friend class SceneHierarchyPanel;
+        friend class SceneSerializer;
 
         entt::registry m_registry;
         uint32_t m_viewportWidth = 0;
