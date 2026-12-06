@@ -118,6 +118,17 @@ namespace Bottleneck {
         StartBatch();
     }
 
+    void Renderer2D::BeginScene(const EditorCamera& camera) {
+        BN_PROFILE_FUNCTION();
+
+        const glm::mat4 viewProj = camera.getViewProjection();
+
+        s_Data.TextureShader->bind();
+        s_Data.TextureShader->setMat4("u_ViewProjection", viewProj);
+
+        StartBatch();
+    }
+
     void Renderer2D::BeginScene(const OrthographicCamera& camera) {
         BN_PROFILE_FUNCTION();
 

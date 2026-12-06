@@ -7,13 +7,14 @@
 namespace Bottleneck {
     class EditorLayer final : public Layer {
         OrthographicCameraController m_cameraController;
+        EditorCamera m_editorCamera;
 
         Ref<Texture2D> m_texture;
         Ref<Framebuffer> m_framebuffer;
 
         bool m_viewportFocused = false;
         bool m_viewportHovered = false;
-        glm::vec2 m_ViewportSize = {0.0f, 0.0f};
+        glm::vec2 m_viewportSize = {0.0f, 0.0f};
 
         Ref<Scene> m_activeScene;
         Entity m_firstCamera;

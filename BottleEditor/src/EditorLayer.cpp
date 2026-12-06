@@ -27,6 +27,7 @@ namespace Bottleneck {
         m_framebuffer = Framebuffer::Create(viewportSpec);
 
         m_activeScene = CreateRef<Scene>();
+        m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
 
 #if 0
         auto square = m_activeScene->createEntity("Green Square");
@@ -74,19 +75,31 @@ namespace Bottleneck {
     void EditorLayer::onUpdate(const Timestep timestep) {
         BN_PROFILE_FUNCTION();
 
-        // Update
-        if (m_viewportFocused) {
-            m_cameraController.onUpdate(timestep);
+        // Resize
+        if (FramebufferSpecification spec = m_framebuffer->getSpecification();
+            m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f && // zero sized framebuffer is invalid
+            (spec.Width != m_viewportSize.x || spec.Height != m_viewportSize.y)) {
+            m_framebuffer->resize(static_cast<uint32_t>(m_viewportSize.x), static_cast<uint32_t>(m_viewportSize.y));
+            m_cameraController.onResize(m_viewportSize.x, m_viewportSize.y);
+
+            m_editorCamera.setViewportSize(m_viewportSize.x, m_viewportSize.y);
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x), static_cast<uint32_t>(m_viewportSize.y));
         }
 
+        // Update
+        if (m_viewportFocused)
+            m_cameraController.onUpdate(timestep);
+
+        m_editorCamera.onUpdate(timestep);
+
+        // Render
         Renderer2D::ResetStats();
         m_framebuffer->bind();
         RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
         RenderCommand::Clear();
 
-        //Renderer2D::BeginScene(m_cameraController.getCamera());
-        m_activeScene->onUpdate(timestep);
-        //Renderer2D::EndScene();
+        // Update scene
+        m_activeScene->onUpdateEditor(timestep, m_editorCamera);
 
         m_framebuffer->unbind();
     }
@@ -108,17 +121,10 @@ namespace Bottleneck {
         Application::get().getImGuiLayer()->blockEvents(!m_viewportFocused && !m_viewportHovered);
 
         ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
-        if (m_ViewportSize != *reinterpret_cast<glm::vec2*>(&viewportPanelSize)) {
-            m_framebuffer->resize(static_cast<uint32_t>(viewportPanelSize.x),
-                                  static_cast<uint32_t>(viewportPanelSize.y));
-            m_ViewportSize = {viewportPanelSize.x, viewportPanelSize.y};
+        m_viewportSize = {viewportPanelSize.x, viewportPanelSize.y};
 
-            m_cameraController.onResize(viewportPanelSize.x, viewportPanelSize.y);
-            m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
-                                            static_cast<uint32_t>(m_ViewportSize.y));
-        }
         const uint32_t textureID = m_framebuffer->getColorAttachmentRendererID();
-        ImGui::Image(textureID, ImVec2{m_ViewportSize.x, m_ViewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
+        ImGui::Image(textureID, ImVec2{m_viewportSize.x, m_viewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
 
         // Gizmos
         Entity selectedEntity = m_sceneHierarchyPanel.getSelectedEntity();
@@ -130,11 +136,15 @@ namespace Bottleneck {
             const float windowHeight = ImGui::GetWindowHeight();
             ImGuizmo::SetRect(ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, windowWidth, windowHeight);
 
-            // Camera
-            auto cameraEntity = m_activeScene->getPrimaryCameraEntity();
-            const auto& camera = cameraEntity.getComponent<CameraComponent>().Camera;
-            const glm::mat4& cameraProjection = camera.getProjection();
-            glm::mat4 cameraView = glm::inverse(cameraEntity.getComponent<TransformComponent>().getTransform());
+            // Runtime camera from Entity
+            // auto cameraEntity = m_activeScene->getPrimaryCameraEntity();
+            // const auto& camera = cameraEntity.getComponent<CameraComponent>().Camera;
+            // const glm::mat4& cameraProjection = camera.getProjection();
+            // glm::mat4 cameraView = glm::inverse(cameraEntity.getComponent<TransformComponent>().getTransform());
+
+            // Editor camera
+            const glm::mat4& cameraProjection = m_editorCamera.getProjection();
+            glm::mat4 cameraView = m_editorCamera.getViewMatrix();
 
             // Entity transform
             auto& tc = selectedEntity.getComponent<TransformComponent>();
@@ -205,6 +215,7 @@ namespace Bottleneck {
 
     void EditorLayer::onEvent(Event& event) {
         m_cameraController.onEvent(event);
+        m_editorCamera.onEvent(event);
 
         EventDispatcher dispatcher(event);
         dispatcher.dispatch<KeyPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onKeyPressed));
@@ -252,8 +263,8 @@ namespace Bottleneck {
 
     void EditorLayer::newScene() {
         m_activeScene = CreateRef<Scene>();
-        m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
-                                        static_cast<uint32_t>(m_ViewportSize.y));
+        m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
+                                        static_cast<uint32_t>(m_viewportSize.y));
         m_sceneHierarchyPanel.setContext(m_activeScene);
     }
 
@@ -262,8 +273,8 @@ namespace Bottleneck {
         const std::string filepath = FileDialogs::OpenFile(nullptr);
         if (!filepath.empty()) {
             m_activeScene = CreateRef<Scene>();
-            m_activeScene->onViewportResize(static_cast<uint32_t>(m_ViewportSize.x),
-                                            static_cast<uint32_t>(m_ViewportSize.y));
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
+                                            static_cast<uint32_t>(m_viewportSize.y));
             m_sceneHierarchyPanel.setContext(m_activeScene);
 
             SceneSerializer serializer(m_activeScene);

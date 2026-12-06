@@ -25,7 +25,7 @@ namespace Bottleneck {
         m_registry.destroy(entity);
     }
 
-    void Scene::onUpdate(Timestep timestep) {
+    void Scene::onUpdateRuntime(Timestep timestep) {
         BN_PROFILE_FUNCTION();
 
         // Update scripts
@@ -70,6 +70,20 @@ namespace Bottleneck {
 
             Renderer2D::EndScene();
         }
+    }
+
+    void Scene::onUpdateEditor(Timestep ts, EditorCamera& camera) {
+        Renderer2D::BeginScene(camera);
+
+        const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
+        for (const auto entity : group)
+        {
+            auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
+
+            Renderer2D::DrawQuad(transform.getTransform(), sprite.Color);
+        }
+
+        Renderer2D::EndScene();
     }
 
     void Scene::onViewportResize(const uint32_t width, const uint32_t height) {

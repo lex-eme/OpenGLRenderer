@@ -139,6 +139,8 @@ set(SOURCES
         src/platform/Windows/WindowsPlatformUtils.cpp
         src/Bottleneck/Math/Math.cpp
         src/Bottleneck/Math/Math.h
+        src/Bottleneck/Renderer/EditorCamera.cpp
+        src/Bottleneck/Renderer/EditorCamera.h
 )
 
 find_package(OpenGL REQUIRED)
