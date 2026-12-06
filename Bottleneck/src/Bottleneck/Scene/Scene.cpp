@@ -88,6 +88,16 @@ namespace Bottleneck {
         }
     }
 
+    Entity Scene::getPrimaryCameraEntity() {
+        const auto view = m_registry.view<CameraComponent>();
+        for (const auto entity: view) {
+            const auto& camera = view.get<CameraComponent>(entity);
+            if (camera.Primary)
+                return Entity{entity, this};
+        }
+        return {};
+    }
+
     template<typename T>
     void Scene::onComponentAdded(Entity entity, T& component) {
         static_assert(false);

@@ -7,6 +7,9 @@
 #include "Bottleneck/Scene/ScriptableEntity.h"
 #include "Bottleneck/Scene/SceneSerializer.h"
 #include "Bottleneck/Utils/PlatformUtils.h"
+#include "imgui/ImGuizmo.h"
+
+#include "Bottleneck/Math/Math.h"
 
 namespace Bottleneck {
     EditorLayer::EditorLayer()
@@ -102,7 +105,7 @@ namespace Bottleneck {
 
         m_viewportFocused = ImGui::IsWindowFocused();
         m_viewportHovered = ImGui::IsWindowHovered();
-        Application::get().getImGuiLayer()->blockEvents(!m_viewportFocused || !m_viewportHovered);
+        Application::get().getImGuiLayer()->blockEvents(!m_viewportFocused && !m_viewportHovered);
 
         ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
         if (m_ViewportSize != *reinterpret_cast<glm::vec2*>(&viewportPanelSize)) {
@@ -116,6 +119,52 @@ namespace Bottleneck {
         }
         const uint32_t textureID = m_framebuffer->getColorAttachmentRendererID();
         ImGui::Image(textureID, ImVec2{m_ViewportSize.x, m_ViewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
+
+        // Gizmos
+        Entity selectedEntity = m_sceneHierarchyPanel.getSelectedEntity();
+        if (selectedEntity && m_gizmoType != -1) {
+            ImGuizmo::SetOrthographic(false);
+            ImGuizmo::SetDrawlist();
+
+            const float windowWidth = ImGui::GetWindowWidth();
+            const float windowHeight = ImGui::GetWindowHeight();
+            ImGuizmo::SetRect(ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, windowWidth, windowHeight);
+
+            // Camera
+            auto cameraEntity = m_activeScene->getPrimaryCameraEntity();
+            const auto& camera = cameraEntity.getComponent<CameraComponent>().Camera;
+            const glm::mat4& cameraProjection = camera.getProjection();
+            glm::mat4 cameraView = glm::inverse(cameraEntity.getComponent<TransformComponent>().getTransform());
+
+            // Entity transform
+            auto& tc = selectedEntity.getComponent<TransformComponent>();
+            glm::mat4 transform = tc.getTransform();
+
+            // Snapping
+            const bool snap = Input::IsKeyPressed(Key::LeftControl);
+            float snapValue = 0.5f; // Snap to 0.5m for translation/scale
+            // Snap to 45 degrees for rotation
+            if (m_gizmoType == ImGuizmo::OPERATION::ROTATE)
+                snapValue = 45.0f;
+
+            const float snapValues[3] = {snapValue, snapValue, snapValue};
+
+            ImGuizmo::Manipulate(glm::value_ptr(cameraView), glm::value_ptr(cameraProjection),
+                                 static_cast<ImGuizmo::OPERATION>(m_gizmoType), ImGuizmo::LOCAL,
+                                 glm::value_ptr(transform),
+                                 nullptr, snap ? snapValues : nullptr);
+
+            if (ImGuizmo::IsUsing()) {
+                glm::vec3 translation, rotation, scale;
+                Math::DecomposeTransform(transform, translation, rotation, scale);
+
+                const glm::vec3 deltaRotation = rotation - tc.Rotation;
+                tc.Translation = translation;
+                tc.Rotation += deltaRotation;
+                tc.Scale = scale;
+            }
+        }
+
         ImGui::End();
         ImGui::PopStyleVar();
 
@@ -180,6 +229,23 @@ namespace Bottleneck {
                     saveSceneAs();
                 break;
             }
+
+            // Gizmos
+            case Key::Q:
+                m_gizmoType = -1;
+                break;
+            case Key::W:
+                BN_CORE_INFO("Translate type");
+                m_gizmoType = ImGuizmo::OPERATION::TRANSLATE;
+                break;
+            case Key::E:
+                BN_CORE_INFO("Rotate type");
+                m_gizmoType = ImGuizmo::OPERATION::ROTATE;
+                break;
+            case Key::R:
+                BN_CORE_INFO("Scale type");
+                m_gizmoType = ImGuizmo::OPERATION::SCALE;
+                break;
             default: break;
         }
     }

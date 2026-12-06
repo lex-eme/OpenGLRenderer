@@ -18,6 +18,8 @@ namespace Bottleneck {
         Ref<Scene> m_activeScene;
         Entity m_firstCamera;
 
+        int m_gizmoType = -1;
+
         SceneHierarchyPanel m_sceneHierarchyPanel;
 
     public:

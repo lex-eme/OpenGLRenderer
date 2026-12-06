@@ -137,6 +137,8 @@ set(SOURCES
         src/platform/macOS/FileDialog.mm
         src/platform/macOS/FileDialog.h
         src/platform/Windows/WindowsPlatformUtils.cpp
+        src/Bottleneck/Math/Math.cpp
+        src/Bottleneck/Math/Math.h
 )
 
 find_package(OpenGL REQUIRED)

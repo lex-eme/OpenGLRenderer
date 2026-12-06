@@ -15,6 +15,8 @@ namespace Bottleneck {
 
         void onImGuiRender();
 
+        Entity getSelectedEntity() const { return m_selectionContext; }
+
     private:
         void drawEntityNode(Entity entity);
         void drawComponents(Entity entity);
