@@ -22,10 +22,15 @@ namespace Bottleneck {
         m_texture = Texture2D::Create("assets/textures/vince.png");
 
         FramebufferSpecification viewportSpec;
+        viewportSpec.Attachments = {
+            FramebufferTextureFormat::RGBA8, // color attachment
+            FramebufferTextureFormat::RED_INTEGER, // entity ID attachment
+            FramebufferTextureFormat::Depth
+        };
         viewportSpec.Width = 720;
         viewportSpec.Height = 720;
-        m_framebuffer = Framebuffer::Create(viewportSpec);
 
+        m_framebuffer = Framebuffer::Create(viewportSpec);
         m_activeScene = CreateRef<Scene>();
         m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
 
@@ -83,7 +88,8 @@ namespace Bottleneck {
             m_cameraController.onResize(m_viewportSize.x, m_viewportSize.y);
 
             m_editorCamera.setViewportSize(m_viewportSize.x, m_viewportSize.y);
-            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x), static_cast<uint32_t>(m_viewportSize.y));
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
+                                            static_cast<uint32_t>(m_viewportSize.y));
         }
 
         // Update
@@ -98,8 +104,26 @@ namespace Bottleneck {
         RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
         RenderCommand::Clear();
 
+        m_framebuffer->clearAttachment(1, -1);
+
         // Update scene
         m_activeScene->onUpdateEditor(timestep, m_editorCamera);
+
+        auto [mx, my] = ImGui::GetMousePos();
+        mx -= m_viewportBounds[0].x;
+        my -= m_viewportBounds[0].y;
+        const glm::vec2 viewportSize = m_viewportBounds[1] - m_viewportBounds[0];
+        my = viewportSize.y - my;
+        const int mouseX = static_cast<int>(mx);
+        const int mouseY = static_cast<int>(my);
+
+        if (mouseX >= 0 && mouseY >= 0 && mouseX < static_cast<int>(viewportSize.x) && mouseY < static_cast<int>(
+                viewportSize.y)) {
+            int pixelData = m_framebuffer->readPixel(1, mouseX, mouseY);
+            m_hoveredEntity = pixelData == -1
+                                  ? Entity()
+                                  : Entity(static_cast<entt::entity>(pixelData), m_activeScene.get());
+        }
 
         m_framebuffer->unbind();
     }
@@ -115,6 +139,11 @@ namespace Bottleneck {
 
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{0, 0});
         ImGui::Begin("Viewport");
+        auto viewportMinRegion = ImGui::GetWindowContentRegionMin();
+        auto viewportMaxRegion = ImGui::GetWindowContentRegionMax();
+        auto viewportOffset = ImGui::GetWindowPos();
+        m_viewportBounds[0] = {viewportMinRegion.x + viewportOffset.x, viewportMinRegion.y + viewportOffset.y};
+        m_viewportBounds[1] = {viewportMaxRegion.x + viewportOffset.x, viewportMaxRegion.y + viewportOffset.y};
 
         m_viewportFocused = ImGui::IsWindowFocused();
         m_viewportHovered = ImGui::IsWindowHovered();
@@ -132,9 +161,9 @@ namespace Bottleneck {
             ImGuizmo::SetOrthographic(false);
             ImGuizmo::SetDrawlist();
 
-            const float windowWidth = ImGui::GetWindowWidth();
-            const float windowHeight = ImGui::GetWindowHeight();
-            ImGuizmo::SetRect(ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, windowWidth, windowHeight);
+            ImGuizmo::SetRect(m_viewportBounds[0].x, m_viewportBounds[0].y,
+                              m_viewportBounds[1].x - m_viewportBounds[0].x,
+                              m_viewportBounds[1].y - m_viewportBounds[0].y);
 
             // Runtime camera from Entity
             // auto cameraEntity = m_activeScene->getPrimaryCameraEntity();
@@ -203,6 +232,14 @@ namespace Bottleneck {
 
             ImGui::EndMenuBar();
         }
+
+        std::string name = "None";
+        if (m_hoveredEntity) {
+            name = m_hoveredEntity.getComponent<TagComponent>().Tag;
+        }
+
+        ImGui::Text("Hovered Entity: %s", name.c_str());
+
         const auto stats = Renderer2D::GetStats();
         ImGui::Text("Renderer2D Stats:");
         ImGui::Text("Draw Calls: %d", stats.DrawCalls);
@@ -219,6 +256,7 @@ namespace Bottleneck {
 
         EventDispatcher dispatcher(event);
         dispatcher.dispatch<KeyPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onKeyPressed));
+        dispatcher.dispatch<MouseButtonPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onMouseButtonPressed));
     }
 
     bool EditorLayer::onKeyPressed(const KeyPressedEvent& event) {
@@ -243,22 +281,34 @@ namespace Bottleneck {
 
             // Gizmos
             case Key::Q:
+                BN_CORE_TRACE("Deactivate gizmo");
                 m_gizmoType = -1;
                 break;
             case Key::W:
-                BN_CORE_INFO("Translate type");
+                BN_CORE_TRACE("Activate gizmo type Translation");
                 m_gizmoType = ImGuizmo::OPERATION::TRANSLATE;
                 break;
             case Key::E:
-                BN_CORE_INFO("Rotate type");
+                BN_CORE_TRACE("Activate gizmo type Rotation");
                 m_gizmoType = ImGuizmo::OPERATION::ROTATE;
                 break;
             case Key::R:
-                BN_CORE_INFO("Scale type");
+                BN_CORE_TRACE("Activate gizmo type Scale");
                 m_gizmoType = ImGuizmo::OPERATION::SCALE;
                 break;
             default: break;
         }
+
+        return false;
+    }
+
+    bool EditorLayer::onMouseButtonPressed(const MouseButtonPressedEvent& event) {
+        if (event.GetMouseButton() == Mouse::ButtonLeft) {
+            if (m_viewportHovered && !ImGuizmo::IsOver() && !Input::IsKeyPressed(Key::LeftAlt))
+                m_sceneHierarchyPanel.setSelectedEntity(m_hoveredEntity);
+        }
+
+        return false;
     }
 
     void EditorLayer::newScene() {

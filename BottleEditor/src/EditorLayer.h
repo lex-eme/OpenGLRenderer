@@ -15,9 +15,12 @@ namespace Bottleneck {
         bool m_viewportFocused = false;
         bool m_viewportHovered = false;
         glm::vec2 m_viewportSize = {0.0f, 0.0f};
+        glm::vec2 m_viewportBounds[2];
 
         Ref<Scene> m_activeScene;
         Entity m_firstCamera;
+
+        Entity m_hoveredEntity;
 
         int m_gizmoType = -1;
 
@@ -34,6 +37,7 @@ namespace Bottleneck {
 
     private:
         bool onKeyPressed(const KeyPressedEvent& event);
+        bool onMouseButtonPressed(const MouseButtonPressedEvent& event);
 
         void newScene();
         void openScene();

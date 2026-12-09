@@ -13,6 +13,9 @@ namespace Bottleneck {
         glm::vec2 TexCoord;
         float TexIndex;
         float TilingFactor;
+
+        // Editor-only
+        int EntityID;
     };
 
     struct Renderer2DData {
@@ -51,7 +54,8 @@ namespace Bottleneck {
             {ShaderDataType::Float4, "a_Color"},
             {ShaderDataType::Float2, "a_TexCoord"},
             {ShaderDataType::Float, "a_TexIndex"},
-            {ShaderDataType::Float, "a_TilingFactor"}
+            {ShaderDataType::Float, "a_TilingFactor"},
+            {ShaderDataType::Int, "a_EntityID"}
         });
         s_Data.QuadVertexArray->addVertexBuffer(s_Data.QuadVertexBuffer);
 
@@ -188,7 +192,7 @@ namespace Bottleneck {
         DrawQuad(transform, texture, tilingFactor, tintColor);
     }
 
-    void Renderer2D::DrawQuad(const glm::mat4& transform, const glm::vec4& color) {
+    void Renderer2D::DrawQuad(const glm::mat4& transform, const glm::vec4& color, const int entityID) {
         BN_PROFILE_FUNCTION();
 
         constexpr size_t quadVertexCount = 4;
@@ -206,6 +210,7 @@ namespace Bottleneck {
             s_Data.QuadVertexBufferPtr->TexCoord = textureCoords[i];
             s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
             s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+            s_Data.QuadVertexBufferPtr->EntityID = entityID;
             s_Data.QuadVertexBufferPtr += 1;
         }
 
@@ -215,7 +220,7 @@ namespace Bottleneck {
     }
 
     void Renderer2D::DrawQuad(const glm::mat4& transform, const Ref<Texture2D>& texture, const float tilingFactor,
-                              const glm::vec4& tintColor) {
+                              const glm::vec4& tintColor, const int entityID) {
         BN_PROFILE_FUNCTION();
 
         constexpr size_t quadVertexCount = 4;
@@ -248,6 +253,7 @@ namespace Bottleneck {
             s_Data.QuadVertexBufferPtr->TexCoord = textureCoords[i];
             s_Data.QuadVertexBufferPtr->TexIndex = textureIndex;
             s_Data.QuadVertexBufferPtr->TilingFactor = tilingFactor;
+            s_Data.QuadVertexBufferPtr->EntityID = entityID;
             s_Data.QuadVertexBufferPtr += 1;
         }
 
@@ -377,7 +383,13 @@ namespace Bottleneck {
         s_Data.Stats.QuadCount += 1;
     }
 
+    void Renderer2D::DrawSprite(const glm::mat4& transform, const SpriteRendererComponent& src, const int entityID) {
+        DrawQuad(transform, src.Color, entityID);
+    }
+
     void Renderer2D::ResetStats() {
+        BN_PROFILE_FUNCTION();
+
         memset(&s_Data.Stats, 0, sizeof(Statistics));
     }
 
@@ -386,13 +398,21 @@ namespace Bottleneck {
     }
 
     void Renderer2D::StartBatch() {
+        BN_PROFILE_FUNCTION();
+
         s_Data.QuadIndexCount = 0;
         s_Data.QuadVertexBufferPtr = s_Data.QuadVertexBufferBase;
 
         s_Data.TextureSlotIndex = 1;
+
+        for (uint32_t i = 0; i < Renderer2DData::MaxTextureSlots; i += 1) {
+            s_Data.TextureSlots[0]->bind(i);
+        }
     }
 
     void Renderer2D::NextBatch() {
+        BN_PROFILE_FUNCTION();
+
         Flush();
         StartBatch();
     }

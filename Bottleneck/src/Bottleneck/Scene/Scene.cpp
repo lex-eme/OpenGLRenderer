@@ -65,7 +65,7 @@ namespace Bottleneck {
             for (const auto entity: group) {
                 auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
 
-                Renderer2D::DrawQuad(transform.getTransform(), sprite.Color);
+                Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
             }
 
             Renderer2D::EndScene();
@@ -76,11 +76,10 @@ namespace Bottleneck {
         Renderer2D::BeginScene(camera);
 
         const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
-        for (const auto entity : group)
-        {
+        for (const auto entity: group) {
             auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
 
-            Renderer2D::DrawQuad(transform.getTransform(), sprite.Color);
+            Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
         }
 
         Renderer2D::EndScene();

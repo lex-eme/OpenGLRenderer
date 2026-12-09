@@ -58,17 +58,57 @@ namespace Bottleneck {
         glBindVertexArray(m_rendererID);
         vertexBuffer->bind();
 
-        uint32_t index = 0;
         const auto& layout = vertexBuffer->getLayout();
         for (const auto& element: layout) {
-            glEnableVertexAttribArray(index);
-            glVertexAttribPointer(index,
-                                  element.getComponentCount(),
-                                  shaderDataTypeToOpenGLBaseType(element.type),
-                                  element.normalized ? GL_TRUE : GL_FALSE,
-                                  layout.getStride(),
-                                  reinterpret_cast<const void*>(element.offset));
-            index += 1;
+            switch (element.type) {
+                case ShaderDataType::Float:
+                case ShaderDataType::Float2:
+                case ShaderDataType::Float3:
+                case ShaderDataType::Float4: {
+                    glEnableVertexAttribArray(m_vertexBufferIndex);
+                    glVertexAttribPointer(m_vertexBufferIndex,
+                                          element.getComponentCount(),
+                                          shaderDataTypeToOpenGLBaseType(element.type),
+                                          element.normalized ? GL_TRUE : GL_FALSE,
+                                          layout.getStride(),
+                                          (const void*) element.offset);
+                    m_vertexBufferIndex++;
+                    break;
+                }
+                case ShaderDataType::Int:
+                case ShaderDataType::Int2:
+                case ShaderDataType::Int3:
+                case ShaderDataType::Int4:
+                case ShaderDataType::Bool: {
+                    glEnableVertexAttribArray(m_vertexBufferIndex);
+                    glVertexAttribIPointer(m_vertexBufferIndex,
+                                           element.getComponentCount(),
+                                           shaderDataTypeToOpenGLBaseType(element.type),
+                                           layout.getStride(),
+                                           (const void*) element.offset);
+                    m_vertexBufferIndex++;
+                    break;
+                }
+                case ShaderDataType::Mat3:
+                case ShaderDataType::Mat4: {
+                    const uint8_t count = element.getComponentCount();
+                    for (uint8_t i = 0; i < count; i++) {
+                        glEnableVertexAttribArray(m_vertexBufferIndex);
+                        glVertexAttribPointer(m_vertexBufferIndex,
+                                              count,
+                                              shaderDataTypeToOpenGLBaseType(element.type),
+                                              element.normalized ? GL_TRUE : GL_FALSE,
+                                              layout.getStride(),
+                                              (const void*) (element.offset + sizeof(float) * count * i));
+                        glVertexAttribDivisor(m_vertexBufferIndex, 1);
+                        m_vertexBufferIndex++;
+                    }
+                    break;
+                }
+                default:
+                    BN_CORE_ERROR("Shader data typ does not exist");
+                    assert(false);
+            }
         }
 
         m_vertexBuffers.push_back(vertexBuffer);
