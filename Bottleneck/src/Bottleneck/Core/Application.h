@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <cassert>
 
 #include "Bottleneck/Core/LayerStack.h"
 #include "Bottleneck/Core/Window.h"
@@ -11,6 +12,16 @@
 namespace Bottleneck {
     class ImGuiLayer;
 
+    struct ApplicationCommandLineArgs {
+        int Count = 0;
+        char** Args = nullptr;
+
+        const char* operator[](const int index) const {
+            assert(index < Count);
+            return Args[index];
+        }
+    };
+
     class Application {
         std::unique_ptr<Window> m_window;
         LayerStack m_layerStack;
@@ -18,12 +29,15 @@ namespace Bottleneck {
         bool m_minimized = false;
         ImGuiLayer* m_imGuiLayer;
         float m_lastFrameTime{};
+        ApplicationCommandLineArgs m_commandLineArgs;
 
         static Application* s_instance;
 
     public:
-        Application(const std::string& name = "Bottleneck App");
+        explicit Application(const std::string& name = "Bottleneck App",  ApplicationCommandLineArgs args = ApplicationCommandLineArgs());
         virtual ~Application();
+
+        ApplicationCommandLineArgs GetCommandLineArgs() const { return m_commandLineArgs; }
 
         void run();
         void close();
@@ -49,5 +63,5 @@ namespace Bottleneck {
     };
 
     // To be defined in client application
-    Application* CreateApplication();
+    Application* CreateApplication(ApplicationCommandLineArgs args);
 }

@@ -122,7 +122,9 @@ namespace Bottleneck {
 
     template<>
     void Scene::onComponentAdded<CameraComponent>(Entity entity, CameraComponent& component) {
-        component.Camera.setViewportSize(m_viewportWidth, m_viewportHeight);
+        if (m_viewportWidth > 0 && m_viewportHeight > 0) {
+            component.Camera.setViewportSize(m_viewportWidth, m_viewportHeight);
+        }
     }
 
     template<>

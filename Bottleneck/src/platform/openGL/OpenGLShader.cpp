@@ -58,6 +58,13 @@ namespace Bottleneck {
         glUseProgram(0);
     }
 
+    void OpenGLShader::setUniformBufferBinding(const std::string& name, const uint32_t bindingPoint) {
+        BN_PROFILE_FUNCTION();
+
+        const unsigned int index = glGetUniformBlockIndex(m_rendererID, name.c_str());
+        glUniformBlockBinding(m_rendererID, index, bindingPoint);
+    }
+
     void OpenGLShader::uploadUniformInt(const std::string& name, const int value) {
         BN_PROFILE_FUNCTION();
 

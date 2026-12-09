@@ -141,6 +141,11 @@ set(SOURCES
         src/Bottleneck/Math/Math.h
         src/Bottleneck/Renderer/EditorCamera.cpp
         src/Bottleneck/Renderer/EditorCamera.h
+        src/Bottleneck/Renderer/UniformBuffer.cpp
+        src/Bottleneck/Renderer/UniformBuffer.h
+        src/platform/openGL/OpenGLUniformBuffer.cpp
+        src/platform/openGL/OpenGLUniformBuffer.h
+        src/Bottleneck/Core/Timer.h
 )
 
 find_package(OpenGL REQUIRED)

@@ -4,6 +4,7 @@
 
 #include "RenderCommand.h"
 #include "Shader.h"
+#include "UniformBuffer.h"
 #include "VertexArray.h"
 
 namespace Bottleneck {
@@ -39,6 +40,13 @@ namespace Bottleneck {
         glm::vec4 QuadVertexPositions[4];
 
         Renderer2D::Statistics Stats;
+
+        struct CameraData {
+            glm::mat4 ViewProjection;
+        };
+
+        CameraData CameraBuffer;
+        Ref<UniformBuffer> CameraUniformBuffer;
     };
 
     static Renderer2DData s_Data;
@@ -88,9 +96,12 @@ namespace Bottleneck {
         for (uint32_t i = 0; i < Renderer2DData::MaxTextureSlots; i += 1)
             samplers[i] = i;
 
+        s_Data.CameraUniformBuffer = UniformBuffer::Create(sizeof(Renderer2DData::CameraData), 0);
+
         s_Data.TextureShader = Shader::Create("assets/shaders/Texture.glsl");
         s_Data.TextureShader->bind();
         s_Data.TextureShader->setIntArray("u_Textures", samplers, Renderer2DData::MaxTextureSlots);
+        s_Data.TextureShader->setUniformBufferBinding("Camera", s_Data.CameraUniformBuffer->getBindingPoint());
 
         // Set first texture slot to 0
         s_Data.TextureSlots[0] = s_Data.WhiteTexture;
@@ -103,6 +114,7 @@ namespace Bottleneck {
         s_Data.QuadVertexPositions[1] = {0.5f, -0.5f, 0.0f, 1.0f};
         s_Data.QuadVertexPositions[2] = {0.5f, 0.5f, 0.0f, 1.0f};
         s_Data.QuadVertexPositions[3] = {-0.5f, 0.5f, 0.0f, 1.0f};
+
     }
 
     void Renderer2D::Shutdown() {
@@ -114,10 +126,8 @@ namespace Bottleneck {
     void Renderer2D::BeginScene(const Camera& camera, const glm::mat4& transform) {
         BN_PROFILE_FUNCTION();
 
-        const glm::mat4 viewProj = camera.getProjection() * glm::inverse(transform);
-
-        s_Data.TextureShader->bind();
-        s_Data.TextureShader->setMat4("u_ViewProjection", viewProj);
+        s_Data.CameraBuffer.ViewProjection = camera.getProjection() * glm::inverse(transform);
+        s_Data.CameraUniformBuffer->setData(&s_Data.CameraBuffer, sizeof(Renderer2DData::CameraData), 0);
 
         StartBatch();
     }
@@ -125,10 +135,8 @@ namespace Bottleneck {
     void Renderer2D::BeginScene(const EditorCamera& camera) {
         BN_PROFILE_FUNCTION();
 
-        const glm::mat4 viewProj = camera.getViewProjection();
-
-        s_Data.TextureShader->bind();
-        s_Data.TextureShader->setMat4("u_ViewProjection", viewProj);
+        s_Data.CameraBuffer.ViewProjection = camera.getViewProjection();
+        s_Data.CameraUniformBuffer->setData(&s_Data.CameraBuffer, sizeof(Renderer2DData::CameraData), 0);
 
         StartBatch();
     }
@@ -155,6 +163,8 @@ namespace Bottleneck {
         const uint32_t dataSize = reinterpret_cast<uint8_t*>(s_Data.QuadVertexBufferPtr) - reinterpret_cast<uint8_t*>(
                                       s_Data.QuadVertexBufferBase);
         s_Data.QuadVertexBuffer->setData(s_Data.QuadVertexBufferBase, dataSize);
+
+        s_Data.TextureShader->bind();
 
         // Bind textures
         for (uint32_t i = 0; i < s_Data.TextureSlotIndex; i += 1) {

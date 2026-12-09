@@ -28,6 +28,7 @@ namespace Bottleneck {
     }
 
     void SceneCamera::setViewportSize(const uint32_t width, const uint32_t height) {
+        assert(width > 0 && height > 0);
         BN_PROFILE_FUNCTION();
 
         m_aspectRatio = static_cast<float>(width) / static_cast<float>(height);

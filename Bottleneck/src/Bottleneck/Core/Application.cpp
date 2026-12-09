@@ -12,7 +12,8 @@
 namespace Bottleneck {
     Application* Application::s_instance = nullptr;
 
-    Application::Application(const std::string& name) {
+    Application::Application(const std::string& name, const ApplicationCommandLineArgs args)
+        : m_commandLineArgs(args) {
         BN_PROFILE_FUNCTION();
 
         assert(s_instance == nullptr);

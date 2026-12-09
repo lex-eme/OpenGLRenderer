@@ -29,6 +29,8 @@ namespace Bottleneck {
         void setFloat4(const std::string& name, const glm::vec4& value) override { uploadUniformFloat4(name, value); }
         void setMat4(const std::string& name, const glm::mat4& value) override { uploadUniformMat4(name, value); }
 
+        void setUniformBufferBinding(const std::string& name, uint32_t bindingPoint) override;
+
         void uploadUniformInt(const std::string& name, int value);
         void uploadUniformIntArray(const std::string& name, int* values, uint32_t count);
 

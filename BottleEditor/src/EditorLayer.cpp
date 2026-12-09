@@ -32,6 +32,14 @@ namespace Bottleneck {
 
         m_framebuffer = Framebuffer::Create(viewportSpec);
         m_activeScene = CreateRef<Scene>();
+
+        if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1)
+        {
+            const auto sceneFilePath = commandLineArgs[1];
+            SceneSerializer serializer(m_activeScene);
+            serializer.Deserialize(sceneFilePath);
+        }
+
         m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
 
 #if 0

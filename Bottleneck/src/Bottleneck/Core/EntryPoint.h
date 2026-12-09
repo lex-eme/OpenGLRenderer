@@ -18,13 +18,13 @@ int main(int argc, char** argv) {
 #ifdef BN_PLATFORM_APPLE
 #include "Application.h"
 
-extern Bottleneck::Application* Bottleneck::CreateApplication();
+extern Bottleneck::Application* Bottleneck::CreateApplication(ApplicationCommandLineArgs args);
 
 int main(int argc, char** argv) {
     Bottleneck::Log::init();
 
     BN_PROFILE_BEGIN_SESSION("Startup", "BottleneckProfile-Startup.json");
-    Bottleneck::Application* app = Bottleneck::CreateApplication();
+    Bottleneck::Application* app = Bottleneck::CreateApplication({argc, argv});
     BN_PROFILE_END_SESSION();
 
     BN_PROFILE_BEGIN_SESSION("Runtime", "BottleneckProfile-Runtime.json");

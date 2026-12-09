@@ -6,8 +6,8 @@
 namespace Bottleneck {
     class BottleEditor final : public Application {
     public:
-        BottleEditor()
-            : Application("Bottle Editor") {
+        BottleEditor(const ApplicationCommandLineArgs args)
+            : Application("Bottle Editor", args) {
             pushLayer(new EditorLayer);
             //getWindow().setVSync(false);
         }
@@ -15,7 +15,7 @@ namespace Bottleneck {
         ~BottleEditor() override = default;
     };
 
-    inline Application* CreateApplication() {
-        return new BottleEditor();
+    inline Application* CreateApplication(const ApplicationCommandLineArgs args) {
+        return new BottleEditor(args);
     }
 }
