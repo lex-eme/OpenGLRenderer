@@ -24,6 +24,7 @@ namespace Bottleneck {
         Entity m_hoveredEntity;
 
         int m_gizmoType = -1;
+        bool m_gizmoLocal = true;
 
         SceneHierarchyPanel m_sceneHierarchyPanel;
         ContentBrowserPanel m_ContentBrowserPanel;

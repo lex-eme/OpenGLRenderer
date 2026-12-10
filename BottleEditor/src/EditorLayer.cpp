@@ -164,10 +164,8 @@ namespace Bottleneck {
         const uint32_t textureID = m_framebuffer->getColorAttachmentRendererID();
         ImGui::Image(textureID, ImVec2{m_viewportSize.x, m_viewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
 
-        if (ImGui::BeginDragDropTarget())
-        {
-            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM"))
-            {
+        if (ImGui::BeginDragDropTarget()) {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
                 const char* path = static_cast<const char*>(payload->Data);
                 openScene(std::filesystem::path(g_AssetPath) / path);
             }
@@ -183,12 +181,6 @@ namespace Bottleneck {
             ImGuizmo::SetRect(m_viewportBounds[0].x, m_viewportBounds[0].y,
                               m_viewportBounds[1].x - m_viewportBounds[0].x,
                               m_viewportBounds[1].y - m_viewportBounds[0].y);
-
-            // Runtime camera from Entity
-            // auto cameraEntity = m_activeScene->getPrimaryCameraEntity();
-            // const auto& camera = cameraEntity.getComponent<CameraComponent>().Camera;
-            // const glm::mat4& cameraProjection = camera.getProjection();
-            // glm::mat4 cameraView = glm::inverse(cameraEntity.getComponent<TransformComponent>().getTransform());
 
             // Editor camera
             const glm::mat4& cameraProjection = m_editorCamera.getProjection();
@@ -208,9 +200,9 @@ namespace Bottleneck {
             const float snapValues[3] = {snapValue, snapValue, snapValue};
 
             ImGuizmo::Manipulate(glm::value_ptr(cameraView), glm::value_ptr(cameraProjection),
-                                 static_cast<ImGuizmo::OPERATION>(m_gizmoType), ImGuizmo::LOCAL,
-                                 glm::value_ptr(transform),
-                                 nullptr, snap ? snapValues : nullptr);
+                                 static_cast<ImGuizmo::OPERATION>(m_gizmoType),
+                                 m_gizmoLocal ? ImGuizmo::LOCAL : ImGuizmo::WORLD, glm::value_ptr(transform), nullptr,
+                                 snap ? snapValues : nullptr);
 
             if (ImGuizmo::IsUsing()) {
                 glm::vec3 translation, rotation, scale;
@@ -315,6 +307,10 @@ namespace Bottleneck {
             case Key::R:
                 BN_CORE_TRACE("Activate gizmo type Scale");
                 m_gizmoType = ImGuizmo::OPERATION::SCALE;
+                break;
+            case Key::Tab:
+                m_gizmoLocal = !m_gizmoLocal;
+                BN_CORE_TRACE("Gizmo switched to {0}", m_gizmoLocal ? "LOCAL" : "WORLD");
                 break;
             default: break;
         }
