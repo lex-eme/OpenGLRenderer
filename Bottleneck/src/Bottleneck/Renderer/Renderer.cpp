@@ -23,10 +23,10 @@ namespace Bottleneck {
         RenderCommand::SetViewport(0, 0, width, height);
     }
 
-    void Renderer::BeginScene(const OrthographicCamera& camera) {
+    void Renderer::BeginScene(const EditorCamera& camera) {
         BN_PROFILE_FUNCTION();
 
-        s_sceneData->viewProjectionMatrix = camera.getViewProjectionMatrix();
+        s_sceneData->viewProjectionMatrix = camera.getViewProjection();
     }
 
     void Renderer::EndScene() {

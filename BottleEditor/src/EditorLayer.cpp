@@ -15,7 +15,7 @@ namespace Bottleneck {
     extern const std::filesystem::path g_AssetPath;
 
     EditorLayer::EditorLayer()
-        : Layer("Sandbox 2D"), m_cameraController(1.0f) {
+        : Layer("Sandbox 2D") {
     }
 
     void EditorLayer::onAttach() {
@@ -94,16 +94,11 @@ namespace Bottleneck {
             m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f && // zero sized framebuffer is invalid
             (spec.Width != m_viewportSize.x || spec.Height != m_viewportSize.y)) {
             m_framebuffer->resize(static_cast<uint32_t>(m_viewportSize.x), static_cast<uint32_t>(m_viewportSize.y));
-            m_cameraController.onResize(m_viewportSize.x, m_viewportSize.y);
 
             m_editorCamera.setViewportSize(m_viewportSize.x, m_viewportSize.y);
             m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
                                             static_cast<uint32_t>(m_viewportSize.y));
         }
-
-        // Update
-        if (m_viewportFocused)
-            m_cameraController.onUpdate(timestep);
 
         m_editorCamera.onUpdate(timestep);
 
@@ -263,7 +258,6 @@ namespace Bottleneck {
     }
 
     void EditorLayer::onEvent(Event& event) {
-        m_cameraController.onEvent(event);
         m_editorCamera.onEvent(event);
 
         EventDispatcher dispatcher(event);

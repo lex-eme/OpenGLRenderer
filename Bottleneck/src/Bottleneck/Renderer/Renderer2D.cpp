@@ -141,15 +141,6 @@ namespace Bottleneck {
         StartBatch();
     }
 
-    void Renderer2D::BeginScene(const OrthographicCamera& camera) {
-        BN_PROFILE_FUNCTION();
-
-        s_Data.CameraBuffer.ViewProjection = camera.getViewProjectionMatrix();
-        s_Data.CameraUniformBuffer->setData(&s_Data.CameraBuffer, sizeof(Renderer2DData::CameraData), 0);
-
-        StartBatch();
-    }
-
     void Renderer2D::EndScene() {
         BN_PROFILE_FUNCTION();
         Flush();

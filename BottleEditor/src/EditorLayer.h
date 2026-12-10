@@ -7,7 +7,6 @@
 
 namespace Bottleneck {
     class EditorLayer final : public Layer {
-        OrthographicCameraController m_cameraController;
         EditorCamera m_editorCamera;
 
         Ref<Texture2D> m_texture;

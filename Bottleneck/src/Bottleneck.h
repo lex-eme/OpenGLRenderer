@@ -19,9 +19,6 @@
 #include "Bottleneck/Renderer/Texture.h"
 #include "Bottleneck/Renderer/Framebuffer.h"
 
-#include "Bottleneck/Renderer/OrthographicCamera.h"
-#include "Bottleneck/Renderer/OrthographicCameraController.h"
-
 #include "Bottleneck/Scene/Scene.h"
 #include "Bottleneck/Scene/Components.h"
 #include "Bottleneck/Scene/Entity.h"

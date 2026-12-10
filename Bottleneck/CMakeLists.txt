@@ -104,16 +104,12 @@ set(SOURCES
         src/Bottleneck/Renderer/RenderCommand.h
         src/platform/openGL/OpenGLRendererAPI.cpp
         src/platform/openGL/OpenGLRendererAPI.h
-        src/Bottleneck/Renderer/OrthographicCamera.cpp
-        src/Bottleneck/Renderer/OrthographicCamera.h
         src/Bottleneck/core/Timestep.cpp
         src/Bottleneck/core/Timestep.h
         src/Bottleneck/Renderer/Texture.cpp
         src/Bottleneck/Renderer/Texture.h
         src/platform/openGL/OpenGLTexture.cpp
         src/platform/openGL/OpenGLTexture.h
-        src/Bottleneck/Renderer/OrthographicCameraController.cpp
-        src/Bottleneck/Renderer/OrthographicCameraController.h
         src/Bottleneck/Renderer/Renderer2D.cpp
         src/Bottleneck/Renderer/Renderer2D.h
         src/Bottleneck/Debug/Instrumentor.h

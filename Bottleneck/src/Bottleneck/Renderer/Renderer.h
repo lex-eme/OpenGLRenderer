@@ -1,7 +1,8 @@
 #pragma once
+
+#include "EditorCamera.h"
 #include "RendererAPI.h"
 #include "VertexArray.h"
-#include "OrthographicCamera.h"
 #include "Shader.h"
 
 namespace Bottleneck {
@@ -17,7 +18,7 @@ namespace Bottleneck {
         static void Shutdown();
         static void OnWindowResize(uint32_t width, uint32_t height);
 
-        static void BeginScene(const OrthographicCamera& camera); // set camera, lights, environments, etc
+        static void BeginScene(const EditorCamera& camera); // set camera, lights, environments, etc
         static void EndScene();
 
         // Later it should take a shared ref to a mesh as parameter. Which would include the vertex array and the material (shader + uniforms)
