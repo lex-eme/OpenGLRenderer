@@ -144,8 +144,8 @@ namespace Bottleneck {
     void Renderer2D::BeginScene(const OrthographicCamera& camera) {
         BN_PROFILE_FUNCTION();
 
-        s_Data.TextureShader->bind();
-        s_Data.TextureShader->setMat4("u_ViewProjection", camera.getViewProjectionMatrix());
+        s_Data.CameraBuffer.ViewProjection = camera.getViewProjectionMatrix();
+        s_Data.CameraUniformBuffer->setData(&s_Data.CameraBuffer, sizeof(Renderer2DData::CameraData), 0);
 
         StartBatch();
     }
@@ -394,6 +394,9 @@ namespace Bottleneck {
     }
 
     void Renderer2D::DrawSprite(const glm::mat4& transform, const SpriteRendererComponent& src, const int entityID) {
+        if (src.Texture) {
+            DrawQuad(transform, src.Texture, src.TilingFactor, src.Color, entityID);
+        }
         DrawQuad(transform, src.Color, entityID);
     }
 

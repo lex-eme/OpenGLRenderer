@@ -1,0 +1,19 @@
+#pragma once
+#include <filesystem>
+
+#include "Bottleneck/Core/Core.h"
+#include "Bottleneck/Renderer/Texture.h"
+
+namespace Bottleneck {
+    class ContentBrowserPanel {
+        std::filesystem::path m_currentDirectory;
+
+        Ref<Texture2D> m_directoryIcon;
+        Ref<Texture2D> m_fileIcon;
+
+    public:
+        ContentBrowserPanel();
+
+        void OnImGuiRender();
+    };
+}

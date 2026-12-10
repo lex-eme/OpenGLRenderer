@@ -12,6 +12,8 @@
 #include "Bottleneck/Math/Math.h"
 
 namespace Bottleneck {
+    extern const std::filesystem::path g_AssetPath;
+
     EditorLayer::EditorLayer()
         : Layer("Sandbox 2D"), m_cameraController(1.0f) {
     }
@@ -33,8 +35,7 @@ namespace Bottleneck {
         m_framebuffer = Framebuffer::Create(viewportSpec);
         m_activeScene = CreateRef<Scene>();
 
-        if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1)
-        {
+        if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1) {
             const auto sceneFilePath = commandLineArgs[1];
             SceneSerializer serializer(m_activeScene);
             serializer.Deserialize(sceneFilePath);
@@ -163,6 +164,16 @@ namespace Bottleneck {
         const uint32_t textureID = m_framebuffer->getColorAttachmentRendererID();
         ImGui::Image(textureID, ImVec2{m_viewportSize.x, m_viewportSize.y}, ImVec2{0, 1}, ImVec2{1, 0});
 
+        if (ImGui::BeginDragDropTarget())
+        {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM"))
+            {
+                const char* path = static_cast<const char*>(payload->Data);
+                openScene(std::filesystem::path(g_AssetPath) / path);
+            }
+            ImGui::EndDragDropTarget();
+        }
+
         // Gizmos
         Entity selectedEntity = m_sceneHierarchyPanel.getSelectedEntity();
         if (selectedEntity && m_gizmoType != -1) {
@@ -216,6 +227,7 @@ namespace Bottleneck {
         ImGui::PopStyleVar();
 
         m_sceneHierarchyPanel.onImGuiRender();
+        m_ContentBrowserPanel.OnImGuiRender();
 
         ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
@@ -330,14 +342,18 @@ namespace Bottleneck {
         //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         const std::string filepath = FileDialogs::OpenFile(nullptr);
         if (!filepath.empty()) {
-            m_activeScene = CreateRef<Scene>();
-            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
-                                            static_cast<uint32_t>(m_viewportSize.y));
-            m_sceneHierarchyPanel.setContext(m_activeScene);
-
-            SceneSerializer serializer(m_activeScene);
-            serializer.Deserialize(filepath);
+            openScene(filepath);
         }
+    }
+
+    void EditorLayer::openScene(const std::filesystem::path& path) {
+        m_activeScene = CreateRef<Scene>();
+        m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
+                                        static_cast<uint32_t>(m_viewportSize.y));
+        m_sceneHierarchyPanel.setContext(m_activeScene);
+
+        SceneSerializer serializer(m_activeScene);
+        serializer.Deserialize(path.string());
     }
 
     void EditorLayer::saveSceneAs() const {

@@ -3,7 +3,9 @@ add_executable(BottleEditor
         src/EditorLayer.cpp
         src/EditorLayer.h
         src/Panels/SceneHierarchyPanel.cpp
-        src/Panels/SceneHierarchyPanel.h)
+        src/Panels/SceneHierarchyPanel.h
+        src/Panels/ContentBrowserPanel.cpp
+        src/Panels/ContentBrowserPanel.h)
 
 target_link_libraries(BottleEditor PRIVATE Bottleneck spdlog::spdlog glm::glm imgui-glfw EnTT::EnTT)
 target_include_directories(BottleEditor PRIVATE ../Bottleneck/src ../dependencies)

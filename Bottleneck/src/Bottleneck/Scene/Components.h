@@ -9,6 +9,7 @@
 
 #include "Bottleneck/Scene/SceneCamera.h"
 #include "Bottleneck/Scene/ScriptableEntity.h"
+#include "Bottleneck/Renderer/Texture.h"
 
 namespace Bottleneck {
     struct TagComponent {
@@ -45,6 +46,8 @@ namespace Bottleneck {
 
     struct SpriteRendererComponent {
         glm::vec4 Color{1.0f, 1.0f, 1.0f, 1.0f};
+        Ref<Texture2D> Texture;
+        float TilingFactor = 1.0f;
 
         SpriteRendererComponent() = default;
         SpriteRendererComponent(const SpriteRendererComponent&) = default;

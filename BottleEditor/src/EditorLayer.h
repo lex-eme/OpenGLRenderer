@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Bottleneck.h"
+#include "Panels/ContentBrowserPanel.h"
 #include "Panels/SceneHierarchyPanel.h"
 
 
@@ -25,6 +26,7 @@ namespace Bottleneck {
         int m_gizmoType = -1;
 
         SceneHierarchyPanel m_sceneHierarchyPanel;
+        ContentBrowserPanel m_ContentBrowserPanel;
 
     public:
         EditorLayer();
@@ -41,6 +43,7 @@ namespace Bottleneck {
 
         void newScene();
         void openScene();
+        void openScene(const std::filesystem::path& path);
         void saveSceneAs() const;
     };
 }
