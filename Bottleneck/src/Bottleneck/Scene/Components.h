@@ -10,6 +10,7 @@
 #include "Bottleneck/Scene/SceneCamera.h"
 #include "Bottleneck/Scene/ScriptableEntity.h"
 #include "Bottleneck/Renderer/Texture.h"
+#include "Bottleneck/Renderer/Mesh.h"
 
 namespace Bottleneck {
     struct TagComponent {
@@ -64,6 +65,19 @@ namespace Bottleneck {
 
         CameraComponent() = default;
         CameraComponent(const CameraComponent&) = default;
+    };
+
+    struct MeshRendererComponent {
+        Ref<Mesh> Mesh;
+        std::vector<Ref<Material>> Materials;
+        // bool CastShadows = false;
+
+        MeshRendererComponent() = default;
+        MeshRendererComponent(const MeshRendererComponent&) = default;
+
+        MeshRendererComponent(const Ref<class Mesh>& mesh)
+            : Mesh(mesh) {
+        }
     };
 
     struct NativeScriptComponent {

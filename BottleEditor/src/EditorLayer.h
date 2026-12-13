@@ -9,7 +9,6 @@ namespace Bottleneck {
     class EditorLayer final : public Layer {
         EditorCamera m_editorCamera;
 
-        Ref<Texture2D> m_texture;
         Ref<Framebuffer> m_framebuffer;
 
         bool m_viewportFocused = false;
@@ -18,7 +17,6 @@ namespace Bottleneck {
         glm::vec2 m_viewportBounds[2];
 
         Ref<Scene> m_activeScene;
-        Entity m_firstCamera;
 
         Entity m_hoveredEntity;
 

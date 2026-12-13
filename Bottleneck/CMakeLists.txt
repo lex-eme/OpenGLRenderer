@@ -142,6 +142,12 @@ set(SOURCES
         src/platform/openGL/OpenGLUniformBuffer.cpp
         src/platform/openGL/OpenGLUniformBuffer.h
         src/Bottleneck/Core/Timer.h
+        src/Bottleneck/Renderer/Mesh.cpp
+        src/Bottleneck/Renderer/Mesh.h
+        src/Bottleneck/Renderer/Material.cpp
+        src/Bottleneck/Renderer/Material.h
+        src/Bottleneck/Renderer/MeshImporter.cpp
+        src/Bottleneck/Renderer/MeshImporter.h
 )
 
 find_package(OpenGL REQUIRED)

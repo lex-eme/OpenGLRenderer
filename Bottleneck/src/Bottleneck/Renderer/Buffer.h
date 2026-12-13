@@ -3,6 +3,7 @@
 #include "Bottleneck/Core/Core.h"
 #include <cassert>
 #include <string>
+#include <vector>
 
 namespace Bottleneck {
     enum class ShaderDataType {

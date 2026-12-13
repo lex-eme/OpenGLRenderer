@@ -1,6 +1,6 @@
 #define GLM_ENABLE_EXPERIMENTAL
 
-#include "../pch.h"
+#include "pch.h"
 
 #include "SceneTree.h"
 

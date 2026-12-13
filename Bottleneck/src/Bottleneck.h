@@ -18,6 +18,8 @@
 #include "Bottleneck/Renderer/Shader.h"
 #include "Bottleneck/Renderer/Texture.h"
 #include "Bottleneck/Renderer/Framebuffer.h"
+#include "Bottleneck/Renderer/Mesh.h"
+#include "Bottleneck/Renderer/Material.h"
 
 #include "Bottleneck/Scene/Scene.h"
 #include "Bottleneck/Scene/Components.h"

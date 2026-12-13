@@ -5,6 +5,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Bottleneck/Debug/Instrumentor.h"
+#include "Bottleneck/Renderer/MeshImporter.h"
 #include "imgui/imgui_internal.h"
 
 
@@ -214,6 +215,11 @@ namespace Bottleneck {
                 ImGui::CloseCurrentPopup();
             }
 
+            if (ImGui::MenuItem("Mesh Renderer")) {
+                m_selectionContext.addComponent<MeshRendererComponent>();
+                ImGui::CloseCurrentPopup();
+            }
+
             ImGui::EndPopup();
         }
 
@@ -296,6 +302,18 @@ namespace Bottleneck {
 
 
             ImGui::DragFloat("Tiling Factor", &component.TilingFactor, 0.1f, 0.0f, 100.0f);
+        });
+
+        DrawComponent<MeshRendererComponent>("Mesh Renderer", entity, [](auto& component) {
+            ImGui::Button("Mesh", ImVec2(100.0f, 0.0f));
+            if (ImGui::BeginDragDropTarget()) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                    const char* path = static_cast<const char*>(payload->Data);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    component.Mesh = MeshImporter::Import(texturePath.string());
+                }
+                ImGui::EndDragDropTarget();
+            }
         });
     }
 }

@@ -29,6 +29,8 @@ namespace Bottleneck {
 
         const auto count = lastDot == std::string::npos ? filepath.size() - lastSlash : lastDot - lastSlash;
         m_name = filepath.substr(lastSlash, count);
+
+        checkOpenGLError();
     }
 
     OpenGLShader::OpenGLShader(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc) {
@@ -38,24 +40,32 @@ namespace Bottleneck {
         shaderSources[GL_VERTEX_SHADER] = vertexSrc;
         shaderSources[GL_FRAGMENT_SHADER] = fragmentSrc;
         compile(shaderSources);
+
+        checkOpenGLError();
     }
 
     OpenGLShader::~OpenGLShader() {
         BN_PROFILE_FUNCTION();
 
         glDeleteProgram(m_rendererID);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::bind() const {
         BN_PROFILE_FUNCTION();
 
         glUseProgram(m_rendererID);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::unbind() const {
         BN_PROFILE_FUNCTION();
 
         glUseProgram(0);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::setUniformBufferBinding(const std::string& name, const uint32_t bindingPoint) {
@@ -63,6 +73,8 @@ namespace Bottleneck {
 
         const unsigned int index = glGetUniformBlockIndex(m_rendererID, name.c_str());
         glUniformBlockBinding(m_rendererID, index, bindingPoint);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformInt(const std::string& name, const int value) {
@@ -70,6 +82,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform1i(m_rendererID, location, value);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformIntArray(const std::string& name, int* values, uint32_t count) {
@@ -77,6 +91,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform1iv(m_rendererID, location, count, values);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformFloat(const std::string& name, const float value) {
@@ -84,6 +100,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform1f(m_rendererID, location, value);
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformFloat2(const std::string& name, const glm::vec2& value) {
@@ -91,6 +109,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform2fv(m_rendererID, location, 1, glm::value_ptr(value));
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformFloat3(const std::string& name, const glm::vec3& value) {
@@ -98,6 +118,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform3fv(m_rendererID, location, 1, glm::value_ptr(value));
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformFloat4(const std::string& name, const glm::vec4& value) {
@@ -105,6 +127,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniform4fv(m_rendererID, location, 1, glm::value_ptr(value));
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformMat3(const std::string& name, const glm::mat3& matrix) {
@@ -112,6 +136,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniformMatrix3fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix));
+
+        checkOpenGLError();
     }
 
     void OpenGLShader::uploadUniformMat4(const std::string& name, const glm::mat4& matrix) {
@@ -119,6 +145,8 @@ namespace Bottleneck {
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
         glProgramUniformMatrix4fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix));
+
+        checkOpenGLError();
     }
 
     std::string OpenGLShader::readFile(const std::string& filepath) {

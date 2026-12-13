@@ -30,24 +30,32 @@ namespace Bottleneck {
 
         glGenVertexArrays(1, &m_rendererID);
         glBindVertexArray(m_rendererID);
+
+        checkOpenGLError();
     }
 
     OpenGLVertexArray::~OpenGLVertexArray() {
         BN_PROFILE_FUNCTION();
 
         glDeleteVertexArrays(1, &m_rendererID);
+
+        checkOpenGLError();
     }
 
     void OpenGLVertexArray::bind() const {
         BN_PROFILE_FUNCTION();
 
         glBindVertexArray(m_rendererID);
+
+        checkOpenGLError();
     }
 
     void OpenGLVertexArray::unbind() const {
         BN_PROFILE_FUNCTION();
 
         glBindVertexArray(0);
+
+        checkOpenGLError();
     }
 
     void OpenGLVertexArray::addVertexBuffer(const Ref<VertexBuffer>& vertexBuffer) {
@@ -72,7 +80,7 @@ namespace Bottleneck {
                                           element.normalized ? GL_TRUE : GL_FALSE,
                                           layout.getStride(),
                                           (const void*) element.offset);
-                    m_vertexBufferIndex++;
+                    m_vertexBufferIndex += 1;
                     break;
                 }
                 case ShaderDataType::Int:
@@ -86,13 +94,13 @@ namespace Bottleneck {
                                            shaderDataTypeToOpenGLBaseType(element.type),
                                            layout.getStride(),
                                            (const void*) element.offset);
-                    m_vertexBufferIndex++;
+                    m_vertexBufferIndex += 1;
                     break;
                 }
                 case ShaderDataType::Mat3:
                 case ShaderDataType::Mat4: {
                     const uint8_t count = element.getComponentCount();
-                    for (uint8_t i = 0; i < count; i++) {
+                    for (uint8_t i = 0; i < count; i += 1) {
                         glEnableVertexAttribArray(m_vertexBufferIndex);
                         glVertexAttribPointer(m_vertexBufferIndex,
                                               count,
@@ -101,7 +109,7 @@ namespace Bottleneck {
                                               layout.getStride(),
                                               (const void*) (element.offset + sizeof(float) * count * i));
                         glVertexAttribDivisor(m_vertexBufferIndex, 1);
-                        m_vertexBufferIndex++;
+                        m_vertexBufferIndex += 1;
                     }
                     break;
                 }
@@ -112,6 +120,8 @@ namespace Bottleneck {
         }
 
         m_vertexBuffers.push_back(vertexBuffer);
+
+        checkOpenGLError();
     }
 
     void OpenGLVertexArray::setIndexBuffer(const Ref<IndexBuffer>& indexBuffer) {
@@ -120,5 +130,7 @@ namespace Bottleneck {
         glBindVertexArray(m_rendererID);
         indexBuffer->bind();
         m_indexBuffer = indexBuffer;
+
+        checkOpenGLError();
     }
 }

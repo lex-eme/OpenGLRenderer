@@ -17,8 +17,12 @@ namespace Bottleneck {
         static void SetClearColor(const glm::vec4& color) { s_RendererAPI->setClearColor(color); }
         static void Clear() { s_RendererAPI->clear(); }
 
-        static void DrawIndexed(const Ref<VertexArray>& vertexArray, const uint32_t count = 0) {
+        static void DrawIndexed(const Ref<VertexArray>& vertexArray, const uint32_t count) {
             s_RendererAPI->drawIndexed(vertexArray, count);
+        }
+
+        static void DrawIndexed(const Ref<VertexArray>& vertexArray) {
+            s_RendererAPI->drawIndexed(vertexArray, 0);
         }
     };
 }

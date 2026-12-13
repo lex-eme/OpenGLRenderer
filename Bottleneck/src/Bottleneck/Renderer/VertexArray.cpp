@@ -11,7 +11,7 @@ namespace Bottleneck {
             case RendererAPI::API::None:
                 assert(false);
             case RendererAPI::API::OpenGL:
-                return std::make_shared<OpenGLVertexArray>();
+                return CreateRef<OpenGLVertexArray>();
         }
 
         assert(false);

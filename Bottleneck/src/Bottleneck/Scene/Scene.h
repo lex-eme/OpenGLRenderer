@@ -1,7 +1,9 @@
 #pragma once
 
+#include "Bottleneck/Core/Core.h"
 #include "Bottleneck/Core/Timestep.h"
 #include "Bottleneck/Renderer/EditorCamera.h"
+#include "Bottleneck/Renderer/Material.h"
 #include "entt/entt.hpp"
 
 namespace Bottleneck {
@@ -16,15 +18,17 @@ namespace Bottleneck {
         uint32_t m_viewportWidth = 0;
         uint32_t m_viewportHeight = 0;
 
+        Ref<Material> m_material;
+
     public:
-        Scene() = default;
+        Scene();
         ~Scene() = default;
 
         Entity createEntity(const std::string& name = std::string());
         void destroyEntity(Entity entity);
 
         void onUpdateRuntime(Timestep ts);
-        void onUpdateEditor(Timestep ts, EditorCamera& camera);
+        void onUpdateEditor(Timestep ts, const EditorCamera& camera);
         void onViewportResize(uint32_t width, uint32_t height);
 
         Entity getPrimaryCameraEntity();

@@ -15,13 +15,11 @@ namespace Bottleneck {
     extern const std::filesystem::path g_AssetPath;
 
     EditorLayer::EditorLayer()
-        : Layer("Sandbox 2D") {
+        : Layer("Editor") {
     }
 
     void EditorLayer::onAttach() {
         BN_PROFILE_FUNCTION();
-
-        m_texture = Texture2D::Create("assets/textures/vince.png");
 
         FramebufferSpecification viewportSpec;
         viewportSpec.Attachments = {
@@ -29,6 +27,7 @@ namespace Bottleneck {
             FramebufferTextureFormat::RED_INTEGER, // entity ID attachment
             FramebufferTextureFormat::Depth
         };
+
         viewportSpec.Width = 720;
         viewportSpec.Height = 720;
 
@@ -103,7 +102,8 @@ namespace Bottleneck {
         m_editorCamera.onUpdate(timestep);
 
         // Render
-        Renderer2D::ResetStats();
+        //Renderer2D::ResetStats();
+        Renderer::ResetStats();
         m_framebuffer->bind();
         RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
         RenderCommand::Clear();
@@ -247,12 +247,12 @@ namespace Bottleneck {
 
         ImGui::Text("Hovered Entity: %s", name.c_str());
 
-        const auto stats = Renderer2D::GetStats();
+        //const auto stats = Renderer2D::GetStats();
+        const auto stats = Renderer::GetStats();
         ImGui::Text("Renderer2D Stats:");
         ImGui::Text("Draw Calls: %d", stats.DrawCalls);
-        ImGui::Text("Quads: %d", stats.QuadCount);
-        ImGui::Text("Vertices: %d", stats.GetTotalVertexCount());
-        ImGui::Text("Indices: %d", stats.GetTotalIndexCount());
+        ImGui::Text("Vertices: %d", stats.GetTotalIndexCount());
+        ImGui::Text("Triangles: %d", stats.GetTotalTriCount());
 
         ImGui::End();
     }
@@ -322,6 +322,7 @@ namespace Bottleneck {
     }
 
     void EditorLayer::newScene() {
+        BN_CORE_TRACE("New scene");
         m_activeScene = CreateRef<Scene>();
         m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
                                         static_cast<uint32_t>(m_viewportSize.y));
@@ -329,6 +330,7 @@ namespace Bottleneck {
     }
 
     void EditorLayer::openScene() {
+        BN_CORE_TRACE("Open scene");
         //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         const std::string filepath = FileDialogs::OpenFile(nullptr);
         if (!filepath.empty()) {
@@ -347,6 +349,7 @@ namespace Bottleneck {
     }
 
     void EditorLayer::saveSceneAs() const {
+        BN_CORE_TRACE("Save scene as");
         //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
         const std::string filepath = FileDialogs::SaveFile(nullptr);
         if (!filepath.empty()) {

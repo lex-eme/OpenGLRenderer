@@ -4,11 +4,18 @@
 
 #include "Bottleneck/Scene/Components.h"
 #include "Bottleneck/Renderer/Camera.h"
+#include "Bottleneck/Renderer/Renderer.h"
 #include "Bottleneck/Scene/Entity.h"
 #include "Bottleneck/Renderer/Renderer2D.h"
 
 
 namespace Bottleneck {
+    Scene::Scene() {
+        Ref<Shader> shader = Shader::Create("assets/shaders/Unlit.glsl");
+        shader->setUniformBufferBinding("Camera", 0);
+        m_material = CreateRef<Material>(shader);
+    }
+
     Entity Scene::createEntity(const std::string& name) {
         BN_PROFILE_FUNCTION();
 
@@ -72,17 +79,29 @@ namespace Bottleneck {
         }
     }
 
-    void Scene::onUpdateEditor(Timestep ts, EditorCamera& camera) {
-        Renderer2D::BeginScene(camera);
+    void Scene::onUpdateEditor(Timestep ts, const EditorCamera& camera) {
+        Renderer::BeginScene(camera);
 
-        const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
+        const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
         for (const auto entity: group) {
-            auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
+            auto [transform, sprite] = group.get<TransformComponent, MeshRendererComponent>(entity);
 
-            Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
+            if (sprite.Mesh)
+                Renderer::Submit(sprite.Mesh, m_material, transform.getTransform(), static_cast<int>(entity));
         }
 
-        Renderer2D::EndScene();
+        Renderer::EndScene();
+
+        // Renderer2D::BeginScene(camera);
+        //
+        // const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
+        // for (const auto entity: group) {
+        //     auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
+        //
+        //     Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
+        // }
+        //
+        // Renderer2D::EndScene();
     }
 
     void Scene::onViewportResize(const uint32_t width, const uint32_t height) {
@@ -129,6 +148,10 @@ namespace Bottleneck {
 
     template<>
     void Scene::onComponentAdded<SpriteRendererComponent>(Entity entity, SpriteRendererComponent& component) {
+    }
+
+    template<>
+    void Scene::onComponentAdded<MeshRendererComponent>(Entity entity, MeshRendererComponent& component) {
     }
 
     template<>
