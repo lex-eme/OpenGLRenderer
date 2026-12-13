@@ -68,7 +68,7 @@ namespace Bottleneck {
         //Renderer2D::ResetStats();
         Renderer::ResetStats();
         m_framebuffer->bind();
-        RenderCommand::SetClearColor({0.1f, 0.1f, 0.1f, 1});
+        RenderCommand::SetClearColor({0.1f, 0.2f, 0.5f, 1});
         RenderCommand::Clear();
 
         m_framebuffer->clearAttachment(1, -1);

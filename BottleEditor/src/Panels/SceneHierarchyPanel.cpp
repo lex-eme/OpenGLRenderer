@@ -37,8 +37,10 @@ namespace Bottleneck {
         // Right-click on blank space
         const ImGuiPopupFlags flags = ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems;
         if (ImGui::BeginPopupContextWindow(nullptr, flags)) {
-            if (ImGui::MenuItem("Create Empty Entity"))
-                m_context->createEntity("Empty Entity");
+            if (ImGui::MenuItem("Create Empty Entity")) {
+                const auto entity = m_context->createEntity("Empty Entity");
+                setSelectedEntity(entity);
+            }
 
             ImGui::EndPopup();
         }
