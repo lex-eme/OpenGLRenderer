@@ -35,21 +35,6 @@ namespace Bottleneck {
     void Scene::onUpdateRuntime(Timestep timestep) {
         BN_PROFILE_FUNCTION();
 
-        // Update scripts
-        {
-            m_registry.view<NativeScriptComponent>().each([=](auto entity, auto& nsc) {
-                // TODO: Move to Scene::OnScenePlay
-                if (!nsc.Instance) {
-                    nsc.Instance = nsc.InstantiateScript();
-                    nsc.Instance->m_entity = Entity{entity, this};
-
-                    nsc.Instance->OnCreate();
-                }
-
-                nsc.Instance->OnUpdate(timestep);
-            });
-        }
-
         // Render 2D
         const Camera* mainCamera = nullptr;
         glm::mat4 cameraTransform; {
@@ -156,9 +141,5 @@ namespace Bottleneck {
 
     template<>
     void Scene::onComponentAdded<TagComponent>(Entity entity, TagComponent& component) {
-    }
-
-    template<>
-    void Scene::onComponentAdded<NativeScriptComponent>(Entity entity, NativeScriptComponent& component) {
     }
 }

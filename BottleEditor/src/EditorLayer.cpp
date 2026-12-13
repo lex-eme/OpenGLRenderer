@@ -41,43 +41,6 @@ namespace Bottleneck {
         }
 
         m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
-
-#if 0
-        auto square = m_activeScene->createEntity("Green Square");
-        square.addComponent<SpriteRendererComponent>(glm::vec4{0.0f, 1.0f, 0.0f, 1.0f});
-
-        auto redSquare = m_activeScene->createEntity("Red Square");
-        redSquare.addComponent<SpriteRendererComponent>(glm::vec4{1.0f, 0.0f, 0.0f, 1.0f});
-
-        m_firstCamera = m_activeScene->createEntity("Camera A");
-        m_firstCamera.addComponent<CameraComponent>();
-
-        class CameraController : public ScriptableEntity {
-        public:
-            void OnCreate() override {
-            }
-
-            void OnDestroy() override {
-            }
-
-            void OnUpdate(const Timestep timestep) override {
-                auto& translation = getComponent<TransformComponent>().Translation;
-                constexpr float speed = 5.0f;
-
-                if (Input::IsKeyPressed(Key::A))
-                    translation.x -= speed * timestep;
-                if (Input::IsKeyPressed(Key::D))
-                    translation.x += speed * timestep;
-                if (Input::IsKeyPressed(Key::W))
-                    translation.y += speed * timestep;
-                if (Input::IsKeyPressed(Key::S))
-                    translation.y -= speed * timestep;
-            }
-        };
-
-        m_firstCamera.addComponent<NativeScriptComponent>().bind<CameraController>();
-#endif
-
         m_sceneHierarchyPanel.setContext(m_activeScene);
     }
 

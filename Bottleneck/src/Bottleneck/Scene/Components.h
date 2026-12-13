@@ -79,20 +79,4 @@ namespace Bottleneck {
             : Mesh(mesh) {
         }
     };
-
-    struct NativeScriptComponent {
-        ScriptableEntity* Instance = nullptr;
-
-        ScriptableEntity*(*InstantiateScript)();
-        void (*DestroyScript)(NativeScriptComponent*);
-
-        template<typename T>
-        void bind() {
-            InstantiateScript = []() { return static_cast<ScriptableEntity*>(new T()); };
-            DestroyScript = [](NativeScriptComponent* nsc) {
-                delete nsc->Instance;
-                nsc->Instance = nullptr;
-            };
-        }
-    };
 }
