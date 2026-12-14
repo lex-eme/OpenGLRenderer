@@ -5,6 +5,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Bottleneck/Debug/Instrumentor.h"
+#include "Bottleneck/Renderer/MaterialSerializer.h"
 #include "Bottleneck/Renderer/MeshImporter.h"
 #include "imgui/imgui_internal.h"
 
@@ -317,12 +318,17 @@ namespace Bottleneck {
                 ImGui::EndDragDropTarget();
             }
 
-            ImGui::Button("Albedo", ImVec2(100.0f, 0.0f));
+            ImGui::Button("Material", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
                     const char* path = static_cast<const char*>(payload->Data);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
-                    component.Material->setAlbedo(Texture2D::Create(texturePath.string()));
+
+                    auto material = CreateRef<Material>();
+
+                    if (const MaterialSerializer serializer(material); serializer.Deserialize(texturePath)) {
+                        component.Material = material;
+                    }
                 }
                 ImGui::EndDragDropTarget();
             }

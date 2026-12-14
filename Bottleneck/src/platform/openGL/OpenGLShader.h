@@ -8,17 +8,19 @@
 namespace Bottleneck {
     class OpenGLShader final : public Shader {
         uint32_t m_rendererID{};
+        std::filesystem::path m_path{};
         std::string m_name{};
 
     public:
-        explicit OpenGLShader(const std::string& filepath);
-        OpenGLShader(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc);
+        explicit OpenGLShader(const std::filesystem::path& filepath);
+        OpenGLShader(const std::string& name, const std::filesystem::path& vertexSrc,
+                     const std::filesystem::path& fragmentSrc);
         ~OpenGLShader() override;
 
         void bind() const override;
         void unbind() const override;
 
-        void setInt(const std::string& name, int value) override { uploadUniformInt(name, value); }
+        void setInt(const std::string& name, const int value) override { uploadUniformInt(name, value); }
 
         void setIntArray(const std::string& name, int* values, const uint32_t count) override {
             uploadUniformIntArray(name, values, count);
@@ -43,6 +45,7 @@ namespace Bottleneck {
         void uploadUniformMat4(const std::string& name, const glm::mat4& matrix);
 
         [[nodiscard]] const std::string& getName() const override { return m_name; }
+        [[nodiscard]] const std::filesystem::path& getPath() const override { return m_path; }
 
     private:
         static std::string readFile(const std::string& filepath);

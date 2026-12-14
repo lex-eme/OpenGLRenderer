@@ -6,7 +6,7 @@
 #include "platform/openGL/OpenGLShader.h"
 
 namespace Bottleneck {
-    Ref<Shader> Shader::Create(const std::string& filepath) {
+    Ref<Shader> Shader::Create(const std::filesystem::path& filepath) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
@@ -19,7 +19,7 @@ namespace Bottleneck {
         return nullptr;
     }
 
-    Ref<Shader> Shader::Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc) {
+    Ref<Shader> Shader::Create(const std::string& name, const std::filesystem::path& vertexSrc, const std::filesystem::path& fragmentSrc) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);
@@ -44,13 +44,13 @@ namespace Bottleneck {
         add(name, shader);
     }
 
-    Ref<Shader> ShaderLibrary::load(const std::string& filepath) {
+    Ref<Shader> ShaderLibrary::load(const std::filesystem::path& filepath) {
         Ref<Shader> shader = Shader::Create(filepath);
         add(shader);
         return shader;
     }
 
-    Ref<Shader> ShaderLibrary::load(const std::string& name, const std::string& filepath) {
+    Ref<Shader> ShaderLibrary::load(const std::string& name, const std::filesystem::path& filepath) {
         Ref<Shader> shader = Shader::Create(filepath);
         add(name, shader);
         return shader;

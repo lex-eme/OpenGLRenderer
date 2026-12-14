@@ -6,7 +6,7 @@
 
 namespace Bottleneck {
     class OpenGLTexture2D final : public Texture2D {
-        std::string m_path;
+        std::filesystem::path m_path;
         uint32_t m_width;
         uint32_t m_height;
         uint32_t m_RendererID;
@@ -15,7 +15,7 @@ namespace Bottleneck {
 
     public:
         explicit OpenGLTexture2D(uint32_t width, uint32_t height);
-        explicit OpenGLTexture2D(const std::string& path);
+        explicit OpenGLTexture2D(const std::filesystem::path& path);
         ~OpenGLTexture2D() override;
 
         [[nodiscard]] uint32_t getWidth() const override { return m_width; }
@@ -25,6 +25,8 @@ namespace Bottleneck {
         void setData(void* data, uint32_t size) override;
 
         void bind(uint32_t slot) const override;
+
+        [[nodiscard]] const std::filesystem::path& getPath() const override { return m_path; }
 
         bool operator==(const Texture& other) const override {
             return m_RendererID == ((OpenGLTexture2D&) other).m_RendererID;

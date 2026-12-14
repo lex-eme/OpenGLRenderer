@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+#include <filesystem>
 #include "Bottleneck/Core/Core.h"
 
 namespace Bottleneck {
@@ -16,12 +16,14 @@ namespace Bottleneck {
 
         virtual void bind(uint32_t slot) const = 0;
 
+        [[nodiscard]] virtual const std::filesystem::path& getPath() const = 0;
+
         virtual bool operator==(const Texture& other) const = 0;
     };
 
     class Texture2D : public Texture {
     public:
         static Ref<Texture2D> Create(uint32_t width, uint32_t height);
-        static Ref<Texture2D> Create(const std::string& path);
+        static Ref<Texture2D> Create(const std::filesystem::path& path);
     };
 }

@@ -4,7 +4,6 @@
 #include <imgui/imgui.h>
 
 #include "Bottleneck/Debug/Instrumentor.h"
-#include "Bottleneck/Scene/ScriptableEntity.h"
 #include "Bottleneck/Scene/SceneSerializer.h"
 #include "Bottleneck/Utils/PlatformUtils.h"
 #include "imgui/ImGuizmo.h"

@@ -16,24 +16,21 @@ namespace Bottleneck {
         return 0;
     }
 
-    OpenGLShader::OpenGLShader(const std::string& filepath) {
+    OpenGLShader::OpenGLShader(const std::filesystem::path& filepath)
+        : m_path(filepath) {
         BN_PROFILE_FUNCTION();
 
         const std::string source = readFile(filepath);
         const auto shaderSources = preProcess(source);
         compile(shaderSources);
-
-        auto lastSlash = filepath.find_last_of("/\\");
-        lastSlash = lastSlash == std::string::npos ? 0 : lastSlash + 1;
-        const auto lastDot = filepath.rfind('.');
-
-        const auto count = lastDot == std::string::npos ? filepath.size() - lastSlash : lastDot - lastSlash;
-        m_name = filepath.substr(lastSlash, count);
+        m_name = filepath.filename().replace_extension().string();
 
         checkOpenGLError();
     }
 
-    OpenGLShader::OpenGLShader(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc) {
+    OpenGLShader::OpenGLShader(const std::string& name, const std::filesystem::path& vertexSrc,
+                               const std::filesystem::path& fragmentSrc)
+        : m_path(vertexSrc), m_name(name) {
         BN_PROFILE_FUNCTION();
 
         std::unordered_map<GLenum, std::string> shaderSources;

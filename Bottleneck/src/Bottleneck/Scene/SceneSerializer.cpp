@@ -133,7 +133,7 @@ namespace Bottleneck {
         out << YAML::EndMap; // Entity
     }
 
-    void SceneSerializer::Serialize(const std::string& filepath) {
+    void SceneSerializer::Serialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
         YAML::Emitter out;
@@ -150,17 +150,16 @@ namespace Bottleneck {
         out << YAML::EndSeq;
         out << YAML::EndMap;
 
-        std::filesystem::path test(filepath);
-        std::ofstream fout(test);
+        std::ofstream fout(filepath);
         fout << out.c_str();
     }
 
-    void SceneSerializer::SerializeRuntime(const std::string& filepath) {
+    void SceneSerializer::SerializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Scene runtime serializer not implemented");
         assert(false);
     }
 
-    bool SceneSerializer::Deserialize(const std::string& filepath) {
+    bool SceneSerializer::Deserialize(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
         std::ifstream stream(filepath);
@@ -227,7 +226,7 @@ namespace Bottleneck {
         return true;
     }
 
-    bool SceneSerializer::DeserializeRuntime(const std::string& filepath) {
+    bool SceneSerializer::DeserializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Scene runtime deserializer not implemented");
         assert(false);
     }

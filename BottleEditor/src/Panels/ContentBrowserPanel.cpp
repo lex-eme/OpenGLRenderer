@@ -47,8 +47,9 @@ namespace Bottleneck {
                                {1, 0});
 
             if (ImGui::BeginDragDropSource()) {
-                const char* itemPath = relativePath.c_str();
-                ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", itemPath, (strlen(itemPath) + 1) * sizeof(wchar_t));
+                ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", relativePath.c_str(),
+                                          (relativePath.native().size() + 1) * sizeof(
+                                              std::filesystem::path::value_type));
                 ImGui::EndDragDropSource();
             }
 
@@ -64,9 +65,6 @@ namespace Bottleneck {
         }
 
         ImGui::Columns(1);
-
-        ImGui::SliderFloat("Thumbnail Size", &thumbnailSize, 16, 512);
-        ImGui::SliderFloat("Padding", &padding, 0, 32);
 
         // TODO: status bar
         ImGui::End();

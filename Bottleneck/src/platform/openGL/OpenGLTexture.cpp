@@ -26,7 +26,7 @@ namespace Bottleneck {
         glGenerateMipmap(GL_TEXTURE_2D);
     }
 
-    OpenGLTexture2D::OpenGLTexture2D(const std::string& path)
+    OpenGLTexture2D::OpenGLTexture2D(const std::filesystem::path& path)
         : m_path(path) {
         BN_PROFILE_FUNCTION();
 

@@ -148,6 +148,8 @@ set(SOURCES
         src/Bottleneck/Renderer/Material.h
         src/Bottleneck/Renderer/MeshImporter.cpp
         src/Bottleneck/Renderer/MeshImporter.h
+        src/Bottleneck/Renderer/MaterialSerializer.cpp
+        src/Bottleneck/Renderer/MaterialSerializer.h
 )
 
 find_package(OpenGL REQUIRED)

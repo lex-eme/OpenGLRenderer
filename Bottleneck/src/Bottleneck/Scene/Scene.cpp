@@ -4,6 +4,7 @@
 
 #include "Bottleneck/Scene/Components.h"
 #include "Bottleneck/Renderer/Camera.h"
+#include "Bottleneck/Renderer/MaterialSerializer.h"
 #include "Bottleneck/Renderer/Renderer.h"
 #include "Bottleneck/Scene/Entity.h"
 #include "Bottleneck/Renderer/Renderer2D.h"
@@ -13,7 +14,12 @@ namespace Bottleneck {
     Scene::Scene() {
         Ref<Shader> shader = Shader::Create("assets/shaders/Unlit.glsl");
         shader->setUniformBufferBinding("Camera", 0);
-        m_material = CreateRef<Material>(shader);
+        m_material = CreateRef<Material>(shader, "Scene");
+
+        const Ref<Texture2D> texture = Texture2D::Create(1, 1);
+        uint32_t whiteTextureData = 0xffff00ff;
+        texture->setData(&whiteTextureData, sizeof(uint32_t));
+        m_material->setTexture2D("u_Material.albedo", texture);
     }
 
     Entity Scene::createEntity(const std::string& name) {
