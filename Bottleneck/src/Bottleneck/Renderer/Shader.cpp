@@ -19,7 +19,8 @@ namespace Bottleneck {
         return nullptr;
     }
 
-    Ref<Shader> Shader::Create(const std::string& name, const std::filesystem::path& vertexSrc, const std::filesystem::path& fragmentSrc) {
+    Ref<Shader> Shader::Create(const std::string& name, const std::filesystem::path& vertexSrc,
+                               const std::filesystem::path& fragmentSrc) {
         switch (Renderer::GetAPI()) {
             case RendererAPI::API::None:
                 assert(false);

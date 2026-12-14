@@ -189,6 +189,10 @@ namespace Bottleneck {
                     openScene();
                 }
 
+                if (ImGui::MenuItem("Save", "Ctrl+S")) {
+                    SaveScene();
+                }
+
                 if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S")) {
                     saveSceneAs();
                 }
@@ -245,31 +249,37 @@ namespace Bottleneck {
                 break;
             }
             case Key::S: {
-                if (control && shift)
-                    saveSceneAs();
+                if (control) {
+                    if (shift) {
+                        saveSceneAs();
+                    } else {
+                        SaveScene();
+                    }
+                }
+
                 break;
             }
 
             // Gizmos
             case Key::Q:
-                BN_CORE_TRACE("Deactivate gizmo");
+                BN_TRACE("Deactivate gizmo");
                 m_gizmoType = -1;
                 break;
             case Key::W:
-                BN_CORE_TRACE("Activate gizmo type Translation");
+                BN_TRACE("Activate gizmo type Translation");
                 m_gizmoType = ImGuizmo::OPERATION::TRANSLATE;
                 break;
             case Key::E:
-                BN_CORE_TRACE("Activate gizmo type Rotation");
+                BN_TRACE("Activate gizmo type Rotation");
                 m_gizmoType = ImGuizmo::OPERATION::ROTATE;
                 break;
             case Key::R:
-                BN_CORE_TRACE("Activate gizmo type Scale");
+                BN_TRACE("Activate gizmo type Scale");
                 m_gizmoType = ImGuizmo::OPERATION::SCALE;
                 break;
             case Key::Tab:
                 m_gizmoLocal = !m_gizmoLocal;
-                BN_CORE_TRACE("Gizmo switched to {0}", m_gizmoLocal ? "LOCAL" : "WORLD");
+                BN_TRACE("Gizmo switched to {0}", m_gizmoLocal ? "LOCAL" : "WORLD");
                 break;
             default: break;
         }
@@ -287,15 +297,17 @@ namespace Bottleneck {
     }
 
     void EditorLayer::newScene() {
-        BN_CORE_TRACE("New scene");
+        BN_TRACE("New scene");
         m_activeScene = CreateRef<Scene>();
         m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
                                         static_cast<uint32_t>(m_viewportSize.y));
         m_sceneHierarchyPanel.setContext(m_activeScene);
+
+        m_editorScenePath = std::filesystem::path();
     }
 
     void EditorLayer::openScene() {
-        BN_CORE_TRACE("Open scene");
+        BN_TRACE("Open scene");
         //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         const std::string filepath = FileDialogs::OpenFile(nullptr);
         if (!filepath.empty()) {
@@ -304,22 +316,44 @@ namespace Bottleneck {
     }
 
     void EditorLayer::openScene(const std::filesystem::path& path) {
-        m_activeScene = CreateRef<Scene>();
-        m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
-                                        static_cast<uint32_t>(m_viewportSize.y));
-        m_sceneHierarchyPanel.setContext(m_activeScene);
+        if (path.extension().string() != ".bottle") {
+            BN_WARN("Could not load {0} - not a scene file", path.filename().string());
+            return;
+        }
 
-        SceneSerializer serializer(m_activeScene);
-        serializer.Deserialize(path.string());
+        const Ref<Scene> newScene = CreateRef<Scene>();
+        if (SceneSerializer serializer(newScene); serializer.Deserialize(path.string())) {
+            m_activeScene = newScene;
+            m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
+                                            static_cast<uint32_t>(m_viewportSize.y));
+            m_sceneHierarchyPanel.setContext(m_activeScene);
+
+            m_editorScenePath = path;
+        }
     }
 
-    void EditorLayer::saveSceneAs() const {
-        BN_CORE_TRACE("Save scene as");
-        //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
-        const std::string filepath = FileDialogs::SaveFile(nullptr);
-        if (!filepath.empty()) {
-            SceneSerializer serializer(m_activeScene);
-            serializer.Serialize(filepath);
+    void EditorLayer::SaveScene() {
+        BN_TRACE("Save scene");
+        if (!m_editorScenePath.empty()) {
+            serializeScene(m_activeScene, m_editorScenePath);
+        } else {
+            saveSceneAs();
         }
+    }
+
+    void EditorLayer::saveSceneAs() {
+        BN_TRACE("Save scene as");
+        //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
+        auto filepath = FileDialogs::SaveFile(nullptr);
+        if (!filepath.empty()) {
+            filepath.replace_extension(".bottle");
+            serializeScene(m_activeScene, filepath);
+            m_editorScenePath = filepath;
+        }
+    }
+
+    void EditorLayer::serializeScene(const Ref<Scene>& scene, const std::filesystem::path& path) {
+        const SceneSerializer serializer(scene);
+        serializer.Serialize(path.string());
     }
 }

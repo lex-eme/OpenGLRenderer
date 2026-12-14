@@ -162,11 +162,7 @@ namespace Bottleneck {
     bool SceneSerializer::Deserialize(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
-        std::ifstream stream(filepath);
-        std::stringstream strStream;
-        strStream << stream.rdbuf();
-
-        YAML::Node data = YAML::Load(strStream.str());
+        YAML::Node data = YAML::LoadFile(filepath);
         if (!data["Scene"])
             return false;
 

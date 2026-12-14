@@ -40,5 +40,6 @@ namespace Bottleneck {
 
         const Ref<Shader>& getShader() const { return m_shader; }
         const SavedProperties& getProperties() const { return m_savedProperties; }
+        const std::string& getName() const { return m_name; }
     };
 }

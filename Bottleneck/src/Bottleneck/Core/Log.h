@@ -1,12 +1,13 @@
 #pragma once
 
 #include <memory>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/string_cast.hpp>
 
 #include "spdlog/spdlog.h"
 
 namespace Bottleneck {
     class Log {
-    private:
         inline static std::shared_ptr<spdlog::logger> s_coreLogger;
         inline static std::shared_ptr<spdlog::logger> s_clientLogger;
 
@@ -16,6 +17,21 @@ namespace Bottleneck {
         static std::shared_ptr<spdlog::logger>& getCoreLogger() { return s_coreLogger; }
         static std::shared_ptr<spdlog::logger>& getClientLogger() { return s_clientLogger; }
     };
+}
+
+template<typename OStream, glm::length_t L, typename T, glm::qualifier Q>
+OStream& operator<<(OStream& os, const glm::vec<L, T, Q>& vector) {
+    return os << glm::to_string(vector);
+}
+
+template<typename OStream, glm::length_t C, glm::length_t R, typename T, glm::qualifier Q>
+OStream& operator<<(OStream& os, const glm::mat<C, R, T, Q>& matrix) {
+    return os << glm::to_string(matrix);
+}
+
+template<typename OStream, typename T, glm::qualifier Q>
+OStream& operator<<(OStream& os, glm::qua<T, Q> quaternion) {
+    return os << glm::to_string(quaternion);
 }
 
 #ifdef BN_BUILD_RELEASE

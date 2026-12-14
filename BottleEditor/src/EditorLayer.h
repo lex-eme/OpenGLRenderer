@@ -8,6 +8,7 @@
 namespace Bottleneck {
     class EditorLayer final : public Layer {
         EditorCamera m_editorCamera;
+        std::filesystem::path m_editorScenePath;
 
         Ref<Framebuffer> m_framebuffer;
 
@@ -42,6 +43,8 @@ namespace Bottleneck {
         void newScene();
         void openScene();
         void openScene(const std::filesystem::path& path);
-        void saveSceneAs() const;
+        void SaveScene();
+        void saveSceneAs();
+        void serializeScene(const Ref<Scene>& scene, const std::filesystem::path& path);
     };
 }

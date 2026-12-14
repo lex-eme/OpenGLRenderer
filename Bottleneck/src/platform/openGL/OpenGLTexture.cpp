@@ -39,45 +39,46 @@ namespace Bottleneck {
             BN_PROFILE_SCOPE("stbi_load - OpenGLTexture2D::OpenGLTexture2D(const std::string& path)");
             data = stbi_load(path.c_str(), &width, &height, &channels, 0);
         }
-        assert(data != nullptr);
-        m_width = width;
-        m_height = height;
 
-        glGenTextures(1, &m_RendererID);
-        glBindTexture(GL_TEXTURE_2D, m_RendererID);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        if (data) {
+            m_isLoaded = true;
+            m_width = width;
+            m_height = height;
 
-        if (GLAD_GL_EXT_texture_filter_anisotropic) {
-            GLfloat anisoSetting = 0.0f;
-            glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSetting);
-            glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisoSetting);
+            GLint internalFormat = 0, dataFormat = 0;
+            if (channels == 4) {
+                internalFormat = GL_RGBA8;
+                dataFormat = GL_RGBA;
+            } else if (channels == 3) {
+                internalFormat = GL_RGB8;
+                dataFormat = GL_RGB;
+            }
+
+            assert(internalFormat > 0 && dataFormat > 0);
+
+            m_internalFormat = internalFormat;
+            m_dataFormat = dataFormat;
+
+            glGenTextures(1, &m_RendererID);
+            glBindTexture(GL_TEXTURE_2D, m_RendererID);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+            if (GLAD_GL_EXT_texture_filter_anisotropic) {
+                GLfloat anisoSetting = 0.0f;
+                glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSetting);
+                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisoSetting);
+            }
+
+            assert(internalFormat != 0 && dataFormat != 0);
+
+            glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
+            glGenerateMipmap(GL_TEXTURE_2D);
+
+            stbi_image_free(data);
         }
-
-        GLint internalFormat;
-        GLenum dataFormat;
-        if (channels == 1) {
-            internalFormat = GL_RED;
-            dataFormat = GL_RED;
-        } else if (channels == 3) {
-            internalFormat = GL_RGB8;
-            dataFormat = GL_RGB;
-        } else {
-            internalFormat = GL_RGBA8;
-            dataFormat = GL_RGBA;
-        }
-
-        m_internalFormat = internalFormat;
-        m_dataFormat = dataFormat;
-
-        assert(internalFormat != 0 && dataFormat != 0);
-
-        glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        stbi_image_free(data);
     }
 
     OpenGLTexture2D::~OpenGLTexture2D() {

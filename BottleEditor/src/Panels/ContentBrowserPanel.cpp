@@ -38,8 +38,7 @@ namespace Bottleneck {
 
         for (auto& directoryEntry: std::filesystem::directory_iterator(m_currentDirectory)) {
             const auto& path = directoryEntry.path();
-            auto relativePath = std::filesystem::relative(path, g_AssetPath);
-            std::string filenameString = relativePath.filename().string();
+            std::string filenameString = path.filename().string();
 
             const Ref<Texture2D> icon = directoryEntry.is_directory() ? m_directoryIcon : m_fileIcon;
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
@@ -47,6 +46,7 @@ namespace Bottleneck {
                                {1, 0});
 
             if (ImGui::BeginDragDropSource()) {
+                auto relativePath = std::filesystem::relative(path, g_AssetPath);
                 ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", relativePath.c_str(),
                                           (relativePath.native().size() + 1) * sizeof(
                                               std::filesystem::path::value_type));

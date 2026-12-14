@@ -19,6 +19,9 @@ namespace Bottleneck {
         void setSelectedEntity(const Entity entity) { m_selectionContext = entity; }
 
     private:
+        template<typename T>
+        void displayAddComponentEntry(const std::string& entryName);
+
         void drawEntityNode(Entity entity);
         void drawComponents(Entity entity);
     };

@@ -12,6 +12,7 @@ namespace Bottleneck {
         uint32_t m_RendererID;
         GLint m_internalFormat;
         GLenum m_dataFormat;
+        bool m_isLoaded = false;
 
     public:
         explicit OpenGLTexture2D(uint32_t width, uint32_t height);
@@ -26,10 +27,11 @@ namespace Bottleneck {
 
         void bind(uint32_t slot) const override;
 
+        [[nodiscard]] bool isLoaded() const override { return m_isLoaded; }
         [[nodiscard]] const std::filesystem::path& getPath() const override { return m_path; }
 
         bool operator==(const Texture& other) const override {
-            return m_RendererID == ((OpenGLTexture2D&) other).m_RendererID;
+            return m_RendererID == other.getRendererID();
         }
     };
 }

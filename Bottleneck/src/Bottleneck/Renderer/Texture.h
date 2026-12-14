@@ -16,6 +16,7 @@ namespace Bottleneck {
 
         virtual void bind(uint32_t slot) const = 0;
 
+        [[nodiscard]] virtual bool isLoaded() const = 0;
         [[nodiscard]] virtual const std::filesystem::path& getPath() const = 0;
 
         virtual bool operator==(const Texture& other) const = 0;

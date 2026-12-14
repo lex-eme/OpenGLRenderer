@@ -208,20 +208,9 @@ namespace Bottleneck {
             ImGui::OpenPopup("AddComponent");
 
         if (ImGui::BeginPopup("AddComponent")) {
-            if (ImGui::MenuItem("Camera")) {
-                m_selectionContext.addComponent<CameraComponent>();
-                ImGui::CloseCurrentPopup();
-            }
-
-            if (ImGui::MenuItem("Sprite Renderer")) {
-                m_selectionContext.addComponent<SpriteRendererComponent>();
-                ImGui::CloseCurrentPopup();
-            }
-
-            if (ImGui::MenuItem("Mesh Renderer")) {
-                m_selectionContext.addComponent<MeshRendererComponent>();
-                ImGui::CloseCurrentPopup();
-            }
+            displayAddComponentEntry<CameraComponent>("Camera");
+            displayAddComponentEntry<SpriteRendererComponent>("Sprite Renderer");
+            displayAddComponentEntry<MeshRendererComponent>("Mesh Renderer");
 
             ImGui::EndPopup();
         }
@@ -298,7 +287,14 @@ namespace Bottleneck {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
                     const char* path = static_cast<const char*>(payload->Data);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
-                    component.Texture = Texture2D::Create(texturePath.string());
+
+                    Ref<Texture2D> texture = Texture2D::Create(texturePath.string());
+
+                    if (texture->isLoaded()) {
+                        component.Texture = texture;
+                    } else {
+                        BN_CORE_WARN("Could not load texture: '{0}'", texturePath.filename().string());
+                    }
                 }
                 ImGui::EndDragDropTarget();
             }
@@ -332,6 +328,18 @@ namespace Bottleneck {
                 }
                 ImGui::EndDragDropTarget();
             }
+            ImGui::SameLine();
+            ImGui::Text(component.Material->getName().c_str());
         });
+    }
+
+    template<typename T>
+    void SceneHierarchyPanel::displayAddComponentEntry(const std::string& entryName) {
+        if (!m_selectionContext.hasComponent<T>()) {
+            if (ImGui::MenuItem(entryName.c_str())) {
+                m_selectionContext.addComponent<T>();
+                ImGui::CloseCurrentPopup();
+            }
+        }
     }
 }
