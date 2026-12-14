@@ -8,6 +8,8 @@ namespace Bottleneck {
         static BufferLayout s_layout;
 
         glm::vec3 Position{};
+        glm::vec2 TexCoord{};
+        glm::vec3 Normal{};
     };
 
     class Mesh {

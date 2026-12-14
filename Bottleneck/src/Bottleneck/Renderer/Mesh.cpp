@@ -4,15 +4,16 @@
 
 namespace Bottleneck {
     BufferLayout MeshVertex::s_layout = {
-        BufferElement(ShaderDataType::Float3, "a_Position", false)
+        BufferElement(ShaderDataType::Float3, "a_Position", false),
+        BufferElement(ShaderDataType::Float2, "a_TexCoord", false),
+        BufferElement(ShaderDataType::Float3, "a_Normal", false)
     };
 
-    Mesh::Mesh(const Ref<VertexArray>& vertexArray/*, const Ref<Material>& material*/)
-        : m_vertexArray(vertexArray)/*, m_material(material)*/ {
+    Mesh::Mesh(const Ref<VertexArray>& vertexArray)
+        : m_vertexArray(vertexArray) {
     }
 
-    Mesh::Mesh(const Ref<VertexBuffer>& vertexBuffer, const Ref<IndexBuffer>& indexBuffer/*, const Ref<Material>& material*/)
-        /*: m_material(material) */{
+    Mesh::Mesh(const Ref<VertexBuffer>& vertexBuffer, const Ref<IndexBuffer>& indexBuffer) {
         m_vertexArray = VertexArray::Create();
         m_vertexArray->addVertexBuffer(vertexBuffer);
         m_vertexArray->setIndexBuffer(indexBuffer);

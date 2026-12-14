@@ -69,7 +69,7 @@ namespace Bottleneck {
 
     struct MeshRendererComponent {
         Ref<Mesh> Mesh;
-        std::vector<Ref<Material>> Materials;
+        Ref<Material> Material;
         // bool CastShadows = false;
 
         MeshRendererComponent() = default;

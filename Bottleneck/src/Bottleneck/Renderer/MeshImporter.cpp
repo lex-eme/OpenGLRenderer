@@ -31,22 +31,22 @@ namespace Bottleneck {
         // process vertices
         vertices.resize(mesh->mNumVertices);
         for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
-            auto& [Position] = vertices[i];
+            auto& [Position, TexCoord, Normal] = vertices[i];
             // process vertex positions, normals and texture coordinates
             Position.x = mesh->mVertices[i].x;
             Position.y = mesh->mVertices[i].y;
             Position.z = mesh->mVertices[i].z;
 
-            // vertex.normals.x = mesh->mNormals[i].x;
-            // vertex.normals.y = mesh->mNormals[i].y;
-            // vertex.normals.z = mesh->mNormals[i].z;
+            Normal.x = mesh->mNormals[i].x;
+            Normal.y = mesh->mNormals[i].y;
+            Normal.z = mesh->mNormals[i].z;
 
-            // if (mesh->mTextureCoords[0]) {
-            //     vertex.uvs.x = mesh->mTextureCoords[0][i].x;
-            //     vertex.uvs.y = mesh->mTextureCoords[0][i].y;
-            // } else {
-            //     vertex.uvs = glm::vec2(0.0f, 0.0f);
-            // }
+            if (mesh->mTextureCoords[0]) {
+                TexCoord.x = mesh->mTextureCoords[0][i].x;
+                TexCoord.y = mesh->mTextureCoords[0][i].y;
+            } else {
+                TexCoord = glm::vec2(0.0f, 0.0f);
+            }
         }
 
         // process indices
@@ -59,9 +59,9 @@ namespace Bottleneck {
             }
         }
 
-        auto vertexBuffer = VertexBuffer::Create(reinterpret_cast<float*>(vertices.data()), vertices.size() * sizeof(MeshVertex));
+        const auto vertexBuffer = VertexBuffer::Create(reinterpret_cast<float*>(vertices.data()), vertices.size() * sizeof(MeshVertex));
         vertexBuffer->setLayout(MeshVertex::s_layout);
-        auto indexBuffer = IndexBuffer::Create(indices.data(), indices.size());
+        const auto indexBuffer = IndexBuffer::Create(indices.data(), indices.size());
         auto vertexArray = VertexArray::Create();
 
         vertexArray->addVertexBuffer(vertexBuffer);

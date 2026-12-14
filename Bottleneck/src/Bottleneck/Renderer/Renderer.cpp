@@ -18,6 +18,8 @@ namespace Bottleneck {
 
         CameraData CameraBuffer;
         Ref<UniformBuffer> CameraUniformBuffer;
+
+        Ref<Texture> DefaultTexture;
     };
 
     static RendererData s_Data;
@@ -28,6 +30,10 @@ namespace Bottleneck {
         RenderCommand::Init();
         //Renderer2D::Init();
         s_Data.CameraUniformBuffer = UniformBuffer::Create(sizeof(RendererData::CameraData), 0);
+
+        s_Data.DefaultTexture = Texture2D::Create(1, 1);
+        uint32_t whiteTextureData = 0xffff00ff;
+        s_Data.DefaultTexture->setData(&whiteTextureData, sizeof(uint32_t));
     }
 
     void Renderer::Shutdown() {
@@ -51,12 +57,19 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
     }
 
-    void Renderer::Submit(const Ref<Mesh>& mesh, const Ref<Material>& material, const glm::mat4& transform, const int entityID) {
+    void Renderer::Submit(const Ref<Mesh>& mesh, const Ref<Material>& material, const glm::mat4& transform,
+                          const int entityID) {
         auto& shader = material->getShader();
 
         shader->bind();
         shader->setMat4("u_Model", transform);
         shader->setInt("u_EntityID", entityID);
+
+        if (material->getAlbedo()) {
+            material->getAlbedo()->bind(0);
+        } else {
+            s_Data.DefaultTexture->bind(0);
+        }
         auto& vertexArray = mesh->getVertexArray();
         vertexArray->bind();
         RenderCommand::DrawIndexed(vertexArray);

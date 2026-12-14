@@ -69,10 +69,10 @@ namespace Bottleneck {
 
         const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
         for (const auto entity: group) {
-            auto [transform, sprite] = group.get<TransformComponent, MeshRendererComponent>(entity);
+            auto [transform, meshRenderer] = group.get<TransformComponent, MeshRendererComponent>(entity);
 
-            if (sprite.Mesh)
-                Renderer::Submit(sprite.Mesh, m_material, transform.getTransform(), static_cast<int>(entity));
+            if (meshRenderer.Mesh)
+                Renderer::Submit(meshRenderer.Mesh, meshRenderer.Material, transform.getTransform(), static_cast<int>(entity));
         }
 
         Renderer::EndScene();
@@ -137,6 +137,8 @@ namespace Bottleneck {
 
     template<>
     void Scene::onComponentAdded<MeshRendererComponent>(Entity entity, MeshRendererComponent& component) {
+        BN_CORE_INFO("Mesh Render Component added");
+        component.Material = m_material;
     }
 
     template<>

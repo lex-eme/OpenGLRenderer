@@ -316,6 +316,16 @@ namespace Bottleneck {
                 }
                 ImGui::EndDragDropTarget();
             }
+
+            ImGui::Button("Albedo", ImVec2(100.0f, 0.0f));
+            if (ImGui::BeginDragDropTarget()) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                    const char* path = static_cast<const char*>(payload->Data);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    component.Material->setAlbedo(Texture2D::Create(texturePath.string()));
+                }
+                ImGui::EndDragDropTarget();
+            }
         });
     }
 }

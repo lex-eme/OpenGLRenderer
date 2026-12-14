@@ -211,7 +211,10 @@ namespace Bottleneck {
         ImGui::Text("Hovered Entity: %s", name.c_str());
 
         //const auto stats = Renderer2D::GetStats();
+
         const auto stats = Renderer::GetStats();
+        auto io = ImGui::GetIO();
+        ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
         ImGui::Text("Renderer2D Stats:");
         ImGui::Text("Draw Calls: %d", stats.DrawCalls);
         ImGui::Text("Vertices: %d", stats.GetTotalIndexCount());
