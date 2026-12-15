@@ -29,4 +29,3 @@
 #include "Bottleneck/Scene/Scene.h"
 #include "Bottleneck/Scene/Components.h"
 #include "Bottleneck/Scene/Entity.h"
-#include "Bottleneck/Scene/ScriptableEntity.h"

@@ -125,7 +125,6 @@ set(SOURCES
         src/Bottleneck/Renderer/Camera.h
         src/Bottleneck/Scene/SceneCamera.cpp
         src/Bottleneck/Scene/SceneCamera.h
-        src/Bottleneck/Scene/ScriptableEntity.h
         src/Bottleneck/Scene/SceneSerializer.cpp
         src/Bottleneck/Scene/SceneSerializer.h
         src/Bottleneck/Utils/PlatformUtils.h

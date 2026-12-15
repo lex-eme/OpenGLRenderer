@@ -7,9 +7,9 @@
 #include <string>
 
 #include "Bottleneck/Scene/SceneCamera.h"
-#include "Bottleneck/Scene/ScriptableEntity.h"
 #include "Bottleneck/Renderer/Texture.h"
 #include "Bottleneck/Renderer/Mesh.h"
+#include "Bottleneck/Renderer/Material.h"
 
 namespace Bottleneck {
     struct TagComponent {
