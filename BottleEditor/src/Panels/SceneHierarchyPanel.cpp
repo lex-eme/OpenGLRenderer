@@ -188,8 +188,9 @@ namespace Bottleneck {
                 ImGui::TreePop();
             }
 
-            if (removeComponent)
+            if (removeComponent) {
                 entity.removeComponent<T>();
+            }
         }
     }
 
@@ -322,7 +323,7 @@ namespace Bottleneck {
 
                     auto material = CreateRef<Material>();
 
-                    if (const MaterialSerializer serializer(material); serializer.Deserialize(texturePath)) {
+                    if (const MaterialSerializer serializer(material); serializer.deserialize(texturePath)) {
                         component.Material = material;
                     }
                 }

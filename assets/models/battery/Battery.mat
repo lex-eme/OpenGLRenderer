@@ -4,13 +4,13 @@ Shader:
   Path: assets/shaders/Unlit.glsl
 SavedProperties:
   Ints:
-    {}
+    []
   Floats:
-    {}
+    []
   Vec3s:
-    {}
+    []
   Vec4s:
-    {}
+    []
   Textures2D:
     - Texture:
         Name: u_Material.albedo

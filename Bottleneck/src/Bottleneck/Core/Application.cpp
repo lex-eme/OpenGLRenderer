@@ -75,7 +75,6 @@ namespace Bottleneck {
         EventDispatcher dispatcher(event);
         dispatcher.dispatch<WindowCloseEvent>(BN_BIND_EVENT_FN(Application::onWindowClose));
         dispatcher.dispatch<WindowResizeEvent>(BN_BIND_EVENT_FN(Application::onWindowResize));
-        dispatcher.dispatch<KeyPressedEvent>(BN_BIND_EVENT_FN(Application::onKeyPress));
 
         for (auto it = m_layerStack.rbegin(); it != m_layerStack.rend(); it += 1) {
             if (event.handled) {
@@ -118,17 +117,6 @@ namespace Bottleneck {
 
         m_minimized = false;
         Renderer::OnWindowResize(event.getWidth(), event.getHeight());
-
-        return false;
-    }
-
-    bool Application::onKeyPress(const KeyPressedEvent& event) {
-        switch (event.getKeyCode()) {
-            case Key::Escape:
-                m_running = false;
-                return true;
-            default: break;
-        }
 
         return false;
     }

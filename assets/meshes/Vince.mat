@@ -1,0 +1,17 @@
+Material: Vince
+Shader:
+  Name: Unlit
+  Path: assets/shaders/Unlit.glsl
+SavedProperties:
+  Ints:
+    []
+  Floats:
+    []
+  Vec3s:
+    []
+  Vec4s:
+    []
+  Textures2D:
+    - Texture:
+        Name: u_Material.albedo
+        Path: assets/textures/vince.png

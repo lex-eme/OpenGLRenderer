@@ -1,8 +1,12 @@
 #include "ContentBrowserPanel.h"
 
 #include <imgui/imgui.h>
+#include <imgui/imgui_stdlib.h>
 
+#include "Bottleneck/Core/Log.h"
 #include "Bottleneck/Debug/Instrumentor.h"
+#include "Bottleneck/Renderer/Material.h"
+#include "Bottleneck/Renderer/MaterialSerializer.h"
 
 namespace Bottleneck {
     // Once we have projects, change this
@@ -14,7 +18,7 @@ namespace Bottleneck {
         m_fileIcon = Texture2D::Create("Resources/Icons/ContentBrowser/FileIcon.png");
     }
 
-    void ContentBrowserPanel::OnImGuiRender() {
+    void ContentBrowserPanel::onImGuiRender() {
         BN_PROFILE_FUNCTION();
 
         ImGui::Begin("Content Browser");
@@ -62,6 +66,47 @@ namespace Bottleneck {
 
             ImGui::TextWrapped(filenameString.c_str());
             ImGui::NextColumn();
+        }
+
+        // Right-click on blank space
+        bool showNewMaterialPopup = false;
+        const ImGuiPopupFlags flags = ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems;
+        if (ImGui::BeginPopupContextWindow(nullptr, flags)) {
+            if (ImGui::MenuItem("Create new material")) {
+                showNewMaterialPopup = true;
+            }
+            ImGui::EndPopup();
+        }
+
+        if (showNewMaterialPopup) {
+            ImGui::OpenPopup("NewMaterial");
+        }
+
+        if (ImGui::BeginPopupModal("NewMaterial", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            ImGui::Text("Material name:");
+
+            if (ImGui::IsWindowAppearing()) {
+                ImGui::SetKeyboardFocusHere();
+            }
+
+            const bool enter_pressed = ImGui::InputText("##value", &m_inputText, ImGuiInputTextFlags_EnterReturnsTrue);
+
+            if (enter_pressed || ImGui::Button("OK", ImVec2(120, 0))) {
+                BN_INFO("Material name: {0}", m_inputText);
+                const Ref<Material> material = CreateRef<Material>(m_inputText);
+                const MaterialSerializer serializer(material);
+                auto p = m_currentDirectory / std::filesystem::path(m_inputText);
+                serializer.serialize(p);
+                m_inputText.clear();
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::EndPopup();
         }
 
         ImGui::Columns(1);

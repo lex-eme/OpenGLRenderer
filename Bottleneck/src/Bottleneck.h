@@ -7,6 +7,11 @@
 #include "Bottleneck/Core/Input.h"
 #include "Bottleneck/Core/Layer.h"
 #include "Bottleneck/Core/Timestep.h"
+
+#include "Bottleneck/Event/ApplicationEvent.h"
+#include "Bottleneck/Event/KeyEvent.h"
+#include "Bottleneck/Event/MouseEvent.h"
+
 #include "Bottleneck/Imgui/ImGuiLayer.h"
 
 #include "Bottleneck/Renderer/Renderer.h"

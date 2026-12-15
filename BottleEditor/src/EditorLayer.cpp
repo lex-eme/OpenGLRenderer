@@ -36,7 +36,7 @@ namespace Bottleneck {
         if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1) {
             const auto sceneFilePath = commandLineArgs[1];
             SceneSerializer serializer(m_activeScene);
-            serializer.Deserialize(sceneFilePath);
+            serializer.deserialize(sceneFilePath);
         }
 
         m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
@@ -176,7 +176,7 @@ namespace Bottleneck {
         ImGui::PopStyleVar();
 
         m_sceneHierarchyPanel.onImGuiRender();
-        m_ContentBrowserPanel.OnImGuiRender();
+        m_ContentBrowserPanel.onImGuiRender();
 
         ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
@@ -322,7 +322,7 @@ namespace Bottleneck {
         }
 
         const Ref<Scene> newScene = CreateRef<Scene>();
-        if (SceneSerializer serializer(newScene); serializer.Deserialize(path.string())) {
+        if (SceneSerializer serializer(newScene); serializer.deserialize(path.string())) {
             m_activeScene = newScene;
             m_activeScene->onViewportResize(static_cast<uint32_t>(m_viewportSize.x),
                                             static_cast<uint32_t>(m_viewportSize.y));
@@ -354,6 +354,6 @@ namespace Bottleneck {
 
     void EditorLayer::serializeScene(const Ref<Scene>& scene, const std::filesystem::path& path) {
         const SceneSerializer serializer(scene);
-        serializer.Serialize(path.string());
+        serializer.serialize(path.string());
     }
 }

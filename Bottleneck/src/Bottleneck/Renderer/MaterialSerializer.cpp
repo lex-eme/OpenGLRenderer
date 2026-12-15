@@ -27,7 +27,7 @@ namespace Bottleneck {
         : m_material(material) {
     }
 
-    void MaterialSerializer::Serialize(const std::filesystem::path& filepath) const {
+    void MaterialSerializer::serialize(std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
         YAML::Emitter out;
@@ -36,36 +36,38 @@ namespace Bottleneck {
 
         // Shader
         out << YAML::Key << "Shader" << YAML::Value << YAML::BeginMap;
-        out << YAML::Key << "Name" << m_material->getShader()->getName();
-        out << YAML::Key << "Path" << m_material->getShader()->getPath().string();
+        if (m_material->getShader()) {
+            out << YAML::Key << "Name" << YAML::Value << m_material->getShader()->getName();
+            out << YAML::Key << "Path" << YAML::Value << m_material->getShader()->getPath().string();
+        }
         out << YAML::EndMap;
 
         // Properties
         out << YAML::Key << "SavedProperties" << YAML::BeginMap;
 
-        out << YAML::Key << "Ints" << YAML::Value << YAML::BeginMap;
+        out << YAML::Key << "Ints" << YAML::Value << YAML::BeginSeq;
         for (auto& [name, value]: m_material->m_savedProperties.Ints) {
-            out << YAML::Key << name << YAML::Value << value;
+            out << YAML::BeginMap << YAML::Key << name << YAML::Value << value << YAML::EndMap;
         }
-        out << YAML::EndMap;
+        out << YAML::EndSeq;
 
-        out << YAML::Key << "Floats" << YAML::Value << YAML::BeginMap;
+        out << YAML::Key << "Floats" << YAML::Value << YAML::BeginSeq;
         for (auto& [name, value]: m_material->m_savedProperties.Floats) {
-            out << YAML::Key << name << YAML::Value << value;
+            out << YAML::BeginMap << YAML::Key << name << YAML::Value << value << YAML::EndMap;
         }
-        out << YAML::EndMap;
+        out << YAML::EndSeq;
 
-        out << YAML::Key << "Vec3s" << YAML::Value << YAML::BeginMap;
+        out << YAML::Key << "Vec3s" << YAML::Value << YAML::BeginSeq;
         for (auto& [name, value]: m_material->m_savedProperties.Float3s) {
-            out << YAML::Key << name << YAML::Value << value;
+            out << YAML::BeginMap << YAML::Key << name << YAML::Value << value << YAML::EndMap;
         }
-        out << YAML::EndMap;
+        out << YAML::EndSeq;
 
-        out << YAML::Key << "Vec4s" << YAML::Value << YAML::BeginMap;
+        out << YAML::Key << "Vec4s" << YAML::Value << YAML::BeginSeq;
         for (auto& [name, value]: m_material->m_savedProperties.Float4s) {
-            out << YAML::Key << name << YAML::Value << value;
+            out << YAML::BeginMap << YAML::Key << name << YAML::Value << value << YAML::EndMap;
         }
-        out << YAML::EndMap;
+        out << YAML::EndSeq;
 
         out << YAML::Key << "Textures2D" << YAML::Value << YAML::BeginSeq;
         for (auto& [name, value]: m_material->m_savedProperties.Textures) {
@@ -80,16 +82,17 @@ namespace Bottleneck {
 
         out << YAML::EndMap;
 
+        filepath.replace_extension(".mat");
         std::ofstream fout(filepath);
         fout << out.c_str();
     }
 
-    void MaterialSerializer::SerializeRuntime(const std::filesystem::path& filepath) {
+    void MaterialSerializer::serializeRuntime(std::filesystem::path& filepath) {
         BN_CORE_ERROR("Material runtime serializer not implemented");
         assert(false);
     }
 
-    bool MaterialSerializer::Deserialize(const std::filesystem::path& filepath) const {
+    bool MaterialSerializer::deserialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
         YAML::Node data = YAML::LoadFile(filepath);
@@ -172,7 +175,7 @@ namespace Bottleneck {
         return true;
     }
 
-    bool MaterialSerializer::DeserializeRuntime(const std::filesystem::path& filepath) {
+    bool MaterialSerializer::deserializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Material runtime deserializer not implemented");
         assert(false);
     }

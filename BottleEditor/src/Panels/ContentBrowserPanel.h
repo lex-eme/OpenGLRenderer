@@ -7,6 +7,7 @@
 namespace Bottleneck {
     class ContentBrowserPanel {
         std::filesystem::path m_currentDirectory;
+        std::string m_inputText;
 
         Ref<Texture2D> m_directoryIcon;
         Ref<Texture2D> m_fileIcon;
@@ -14,6 +15,6 @@ namespace Bottleneck {
     public:
         ContentBrowserPanel();
 
-        void OnImGuiRender();
+        void onImGuiRender();
     };
 }

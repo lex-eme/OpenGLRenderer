@@ -6,7 +6,6 @@
 #include "Bottleneck/Core/LayerStack.h"
 #include "Bottleneck/Core/Window.h"
 #include "Bottleneck/Event/ApplicationEvent.h"
-#include "Bottleneck/Event/KeyEvent.h"
 
 
 namespace Bottleneck {
@@ -59,7 +58,6 @@ namespace Bottleneck {
     private:
         bool onWindowClose(WindowCloseEvent& event);
         bool onWindowResize(const WindowResizeEvent& event);
-        bool onKeyPress(const KeyPressedEvent& event);
     };
 
     // To be defined in client application

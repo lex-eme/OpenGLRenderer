@@ -21,6 +21,7 @@ namespace Bottleneck {
 
     public:
         Material() = default;
+        explicit Material(const std::string& name);
         Material(const Ref<Shader>& shader, const std::string& name);
         ~Material() = default;
 
@@ -38,8 +39,8 @@ namespace Bottleneck {
             m_savedProperties.Textures[name] = value;
         }
 
-        const Ref<Shader>& getShader() const { return m_shader; }
-        const SavedProperties& getProperties() const { return m_savedProperties; }
-        const std::string& getName() const { return m_name; }
+        [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
+        [[nodiscard]] const SavedProperties& getProperties() const { return m_savedProperties; }
+        [[nodiscard]] const std::string& getName() const { return m_name; }
     };
 }

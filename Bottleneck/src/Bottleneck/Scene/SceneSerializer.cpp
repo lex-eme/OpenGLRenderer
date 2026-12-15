@@ -67,7 +67,7 @@ namespace YAML {
 
 namespace Bottleneck {
     SceneSerializer::SceneSerializer(const Ref<Scene>& scene)
-        : m_Scene(scene) {
+        : m_scene(scene) {
     }
 
     static void SerializeEntity(YAML::Emitter& out, Entity entity) {
@@ -133,15 +133,15 @@ namespace Bottleneck {
         out << YAML::EndMap; // Entity
     }
 
-    void SceneSerializer::Serialize(const std::filesystem::path& filepath) const {
+    void SceneSerializer::serialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
         YAML::Emitter out;
         out << YAML::BeginMap;
         out << YAML::Key << "Scene" << YAML::Value << "Untitled";
         out << YAML::Key << "Entities" << YAML::Value << YAML::BeginSeq;
-        m_Scene->m_registry.view<entt::entity>().each([&](auto entityID) {
-            const Entity entity = {entityID, m_Scene.get()};
+        m_scene->m_registry.view<entt::entity>().each([&](auto entityID) {
+            const Entity entity = {entityID, m_scene.get()};
             if (!entity)
                 return;
 
@@ -154,12 +154,12 @@ namespace Bottleneck {
         fout << out.c_str();
     }
 
-    void SceneSerializer::SerializeRuntime(const std::filesystem::path& filepath) {
+    void SceneSerializer::serializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Scene runtime serializer not implemented");
         assert(false);
     }
 
-    bool SceneSerializer::Deserialize(const std::filesystem::path& filepath) {
+    bool SceneSerializer::deserialize(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
         YAML::Node data = YAML::LoadFile(filepath);
@@ -181,7 +181,7 @@ namespace Bottleneck {
 
                 BN_CORE_TRACE("Deserialized entity with ID = {0}, name = {1}", uuid, name);
 
-                Entity deserializedEntity = m_Scene->createEntity(name);
+                Entity deserializedEntity = m_scene->createEntity(name);
 
                 auto transformComponent = entity["TransformComponent"];
                 if (transformComponent) {
@@ -222,7 +222,7 @@ namespace Bottleneck {
         return true;
     }
 
-    bool SceneSerializer::DeserializeRuntime(const std::filesystem::path& filepath) {
+    bool SceneSerializer::deserializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Scene runtime deserializer not implemented");
         assert(false);
     }

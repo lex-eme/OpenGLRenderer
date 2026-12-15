@@ -7,15 +7,15 @@
 
 namespace Bottleneck {
     class SceneSerializer {
-        Ref<Scene> m_Scene;
+        Ref<Scene> m_scene;
 
     public:
         SceneSerializer(const Ref<Scene>& scene);
 
-        void Serialize(const std::filesystem::path& filepath) const;
-        void SerializeRuntime(const std::filesystem::path& filepath);
+        void serialize(const std::filesystem::path& filepath) const;
+        void serializeRuntime(const std::filesystem::path& filepath);
 
-        bool Deserialize(const std::filesystem::path& filepath);
-        bool DeserializeRuntime(const std::filesystem::path& filepath);
+        bool deserialize(const std::filesystem::path& filepath);
+        bool deserializeRuntime(const std::filesystem::path& filepath);
     };
 }

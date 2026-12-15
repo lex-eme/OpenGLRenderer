@@ -9,10 +9,10 @@ namespace Bottleneck {
     public:
         MaterialSerializer(const Ref<Material>& material);
 
-        void Serialize(const std::filesystem::path& filepath) const;
-        void SerializeRuntime(const std::filesystem::path& filepath);
+        void serialize(std::filesystem::path& filepath) const;
+        void serializeRuntime(std::filesystem::path& filepath);
 
-        bool Deserialize(const std::filesystem::path& filepath) const;
-        bool DeserializeRuntime(const std::filesystem::path& filepath);
+        bool deserialize(const std::filesystem::path& filepath) const;
+        bool deserializeRuntime(const std::filesystem::path& filepath);
     };
 }

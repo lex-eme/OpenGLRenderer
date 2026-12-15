@@ -3,8 +3,13 @@
 #include "Material.h"
 
 namespace Bottleneck {
+    Material::Material(const std::string& name)
+        : m_name(name) {
+    }
+
     Material::Material(const Ref<Shader>& shader, const std::string& name)
         : m_name(name), m_shader(shader) {
+        // TODO: find a better way to set this up
         m_shader->setInt("u_Material.albedo", 0);
     }
 
