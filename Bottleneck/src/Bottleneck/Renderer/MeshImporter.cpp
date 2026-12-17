@@ -84,7 +84,7 @@ namespace Bottleneck {
             return nullptr;
         }
 
-        auto mesh = CreateRef<Mesh>();
+        auto mesh = CreateRef<Mesh>(path);
 
         for (int i = 0; i < scene->mNumMeshes; i += 1) {
             processMesh(scene->mMeshes[i], mesh);

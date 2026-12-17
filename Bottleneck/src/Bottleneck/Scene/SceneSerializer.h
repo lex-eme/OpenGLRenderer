@@ -15,7 +15,7 @@ namespace Bottleneck {
         void serialize(const std::filesystem::path& filepath) const;
         void serializeRuntime(const std::filesystem::path& filepath);
 
-        bool deserialize(const std::filesystem::path& filepath);
+        bool deserialize(const std::filesystem::path& filepath) const;
         bool deserializeRuntime(const std::filesystem::path& filepath);
     };
 }

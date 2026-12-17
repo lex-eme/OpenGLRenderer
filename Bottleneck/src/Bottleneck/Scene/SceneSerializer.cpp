@@ -3,6 +3,8 @@
 #include <yaml-cpp/yaml.h>
 
 #include "Bottleneck/Scene/SceneSerializer.h"
+
+#include "Bottleneck/Renderer/MeshImporter.h"
 #include "Bottleneck/Scene/Components.h"
 #include "Bottleneck/Scene/Entity.h"
 
@@ -130,6 +132,17 @@ namespace Bottleneck {
             out << YAML::EndMap; // SpriteRendererComponent
         }
 
+        if (entity.hasComponent<MeshRendererComponent>()) {
+            out << YAML::Key << "MeshRendererComponent";
+            out << YAML::BeginMap; // MeshRendererComponent
+
+            const auto& meshRendererComponent = entity.getComponent<MeshRendererComponent>();
+            out << YAML::Key << "Mesh" << YAML::Value << meshRendererComponent.Mesh->getPath();
+            out << YAML::Key << "Material" << YAML::Value << meshRendererComponent.Material->getPath();
+
+            out << YAML::EndMap; // MeshRendererComponent
+        }
+
         out << YAML::EndMap; // Entity
     }
 
@@ -159,7 +172,7 @@ namespace Bottleneck {
         assert(false);
     }
 
-    bool SceneSerializer::deserialize(const std::filesystem::path& filepath) {
+    bool SceneSerializer::deserialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
         YAML::Node data = YAML::LoadFile(filepath);
@@ -215,6 +228,13 @@ namespace Bottleneck {
                 if (spriteRendererComponent) {
                     auto& src = deserializedEntity.addComponent<SpriteRendererComponent>();
                     src.Color = spriteRendererComponent["Color"].as<glm::vec4>();
+                }
+
+                auto meshRendererComponent = entity["MeshRendererComponent"];
+                if (meshRendererComponent) {
+                    auto& src = deserializedEntity.addComponent<MeshRendererComponent>();
+                    src.Mesh = MeshImporter::Import(meshRendererComponent["Mesh"].as<std::string>());
+                    src.Material = MaterialLibrary::Load(meshRendererComponent["Material"].as<std::string>());
                 }
             }
         }

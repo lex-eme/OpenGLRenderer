@@ -8,4 +8,8 @@ namespace Bottleneck {
         BufferElement(ShaderDataType::Float2, "a_TexCoord", false),
         BufferElement(ShaderDataType::Float3, "a_Normal", false)
     };
+
+    Mesh::Mesh(const std::filesystem::path& path)
+        : m_path(path) {
+    }
 }

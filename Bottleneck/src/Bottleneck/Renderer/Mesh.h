@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <filesystem>
 
 #include "VertexArray.h"
 #include "Buffer.h"
@@ -17,13 +18,16 @@ namespace Bottleneck {
     class Mesh {
         friend class MeshImporter;
 
+        std::filesystem::path m_path;
+
         std::vector<Ref<VertexArray>> m_vertexArrays;
         std::vector<uint32_t> m_materialIndices;
 
     public:
-        Mesh() = default;
+        Mesh(const std::filesystem::path& path);
         ~Mesh() = default;
 
+        const std::filesystem::path getPath() const { return m_path; }
         const std::vector<Ref<VertexArray>>& getVertexArrays() const { return m_vertexArrays; }
         const std::vector<uint32_t>& getMaterialIndices() const { return m_materialIndices; }
 
