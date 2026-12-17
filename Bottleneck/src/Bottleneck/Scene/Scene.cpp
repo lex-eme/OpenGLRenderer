@@ -77,7 +77,7 @@ namespace Bottleneck {
             auto [transform, meshRenderer] = group.get<TransformComponent, MeshRendererComponent>(entity);
 
             if (meshRenderer.Mesh)
-                Renderer::Submit(meshRenderer.Mesh, meshRenderer.Material, transform.getTransform(), static_cast<int>(entity));
+                Renderer::Submit(meshRenderer, transform.getTransform(), static_cast<int>(entity));
         }
 
         Renderer::EndScene();

@@ -7,9 +7,9 @@
 namespace Bottleneck {
     class OpenGLTexture2D final : public Texture2D {
         std::filesystem::path m_path;
-        uint32_t m_width;
-        uint32_t m_height;
-        uint32_t m_RendererID;
+        int32_t m_width;
+        int32_t m_height;
+        uint32_t m_RendererID{};
         GLint m_internalFormat;
         GLenum m_dataFormat;
         bool m_isLoaded = false;

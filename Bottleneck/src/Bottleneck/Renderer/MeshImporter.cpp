@@ -24,7 +24,7 @@ namespace Bottleneck {
         return to;
     }
 
-    static Ref<Mesh> processMesh(const aiMesh* mesh) {
+    static void processMesh(const aiMesh* mesh, const Ref<Mesh>& outMesh) {
         std::vector<MeshVertex> vertices;
         std::vector<uint32_t> indices;
 
@@ -59,19 +59,21 @@ namespace Bottleneck {
             }
         }
 
-        auto vertexArray = VertexArray::Create();
-        const auto vertexBuffer = VertexBuffer::Create(reinterpret_cast<float*>(vertices.data()), vertices.size() * sizeof(MeshVertex));
+        const auto vertexArray = VertexArray::Create();
+        const auto vertexBuffer = VertexBuffer::Create(reinterpret_cast<float*>(vertices.data()),
+                                                       vertices.size() * sizeof(MeshVertex));
         vertexBuffer->setLayout(MeshVertex::s_layout);
         const auto indexBuffer = IndexBuffer::Create(indices.data(), indices.size());
 
         vertexArray->addVertexBuffer(vertexBuffer);
         vertexArray->setIndexBuffer(indexBuffer);
 
-        return CreateRef<Mesh>(vertexArray);
+        outMesh->addVertexArray(vertexArray, mesh->mMaterialIndex);
     }
 
     Ref<Mesh> MeshImporter::Import(const std::filesystem::path& path) {
-        const unsigned int flags = aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_OptimizeMeshes | aiProcess_OptimizeGraph;
+        const unsigned int flags = aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_OptimizeMeshes |
+                                   aiProcess_OptimizeGraph;
 
         Assimp::Importer importer;
         const aiScene* scene = importer.ReadFile(path, flags);
@@ -82,12 +84,12 @@ namespace Bottleneck {
             return nullptr;
         }
 
-        auto directory = path.parent_path();
+        auto mesh = CreateRef<Mesh>();
 
-        if (scene->mNumMeshes > 0) {
-            return processMesh(scene->mMeshes[0]);
+        for (int i = 0; i < scene->mNumMeshes; i += 1) {
+            processMesh(scene->mMeshes[i], mesh);
         }
 
-        return nullptr;
+        return mesh;
     }
 }

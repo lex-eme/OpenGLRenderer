@@ -52,6 +52,9 @@ namespace Bottleneck {
             } else if (channels == 3) {
                 internalFormat = GL_RGB8;
                 dataFormat = GL_RGB;
+            } else if (channels == 1) {
+                internalFormat = GL_RED;
+                dataFormat = GL_RED;
             }
 
             assert(internalFormat > 0 && dataFormat > 0);

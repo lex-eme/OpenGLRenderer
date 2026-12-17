@@ -51,20 +51,24 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
     }
 
-    void Renderer::Submit(const Ref<Mesh>& mesh, const Ref<Material>& material, const glm::mat4& transform,
-                          const int entityID) {
-        material->bind();
+    void Renderer::Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform, int entityID) {
+        auto& vertexArrays = meshRenderer.Mesh->getVertexArrays();
+        auto& materialIndices = meshRenderer.Mesh->getMaterialIndices();
 
-        auto& shader = material->getShader();
-        shader->setMat4("u_Model", transform);
-        shader->setInt("u_EntityID", entityID);
+        for (int i = 0; i < vertexArrays.size(); i += 1) {
+            meshRenderer.Material->bind();
 
-        auto& vertexArray = mesh->getVertexArray();
-        vertexArray->bind();
-        RenderCommand::DrawIndexed(vertexArray);
+            auto& shader = meshRenderer.Material->getShader();
+            shader->setMat4("u_Model", transform);
+            shader->setInt("u_EntityID", entityID);
 
-        s_Data.Stats.DrawCalls += 1;
-        s_Data.Stats.IndexCount += mesh->getVertexArray()->getIndexBuffer()->getCount();
+            vertexArrays[i]->bind();
+
+            RenderCommand::DrawIndexed(vertexArrays[i]);
+
+            s_Data.Stats.DrawCalls += 1;
+            s_Data.Stats.IndexCount += vertexArrays[i]->getIndexBuffer()->getCount();
+        }
     }
 
     void Renderer::ResetStats() {
