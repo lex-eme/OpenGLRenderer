@@ -34,13 +34,18 @@ namespace Bottleneck {
                     const Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
 
                     if (texture->isLoaded()) {
-                        m_selectedMaterial->setTexture2D("u_Material.albedo", texture);
+                        m_selectedMaterial->setAlbedo(texture);
                     } else {
                         BN_WARN("Could not load texture: '{0}'", texturePath.filename().string());
                     }
                 }
                 ImGui::EndDragDropTarget();
             }
+
+            ImGui::SameLine();
+            ImGui::Text(m_selectedMaterial->m_albedo
+                            ? m_selectedMaterial->m_albedo->getPath().filename().c_str()
+                            : "None");
 
             ImGui::Columns(1);
 

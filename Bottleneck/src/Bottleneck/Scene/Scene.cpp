@@ -18,7 +18,7 @@ namespace Bottleneck {
         const Ref<Texture2D> texture = Texture2D::Create(1, 1);
         uint32_t whiteTextureData = 0xffff00ff;
         texture->setData(&whiteTextureData, sizeof(uint32_t));
-        m_material->setTexture2D("u_Material.albedo", texture);
+        m_material->setAlbedo(texture);
     }
 
     Entity Scene::createEntity(const std::string& name) {

@@ -54,7 +54,6 @@ namespace Bottleneck {
     void Renderer::Submit(const Ref<Mesh>& mesh, const Ref<Material>& material, const glm::mat4& transform,
                           const int entityID) {
         material->bind();
-        material->bindUniforms();
 
         auto& shader = material->getShader();
         shader->setMat4("u_Model", transform);
