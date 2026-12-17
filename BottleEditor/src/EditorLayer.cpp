@@ -9,9 +9,14 @@
 #include "imgui/ImGuizmo.h"
 
 #include "Bottleneck/Math/Math.h"
+#include "Bottleneck/Renderer/MeshImporter.h"
 
 namespace Bottleneck {
     extern const std::filesystem::path g_AssetPath;
+
+    static bool IsMeshExtension(const std::filesystem::path& extension) {
+        return extension == ".fbx" || extension == ".obj";
+    }
 
     EditorLayer::EditorLayer()
         : Layer("Editor") {
@@ -124,8 +129,22 @@ namespace Bottleneck {
 
         if (ImGui::BeginDragDropTarget()) {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                const char* path = static_cast<const char*>(payload->Data);
-                openScene(std::filesystem::path(g_AssetPath) / path);
+                const char* pathString = static_cast<const char*>(payload->Data);
+
+                auto path = std::filesystem::path(g_AssetPath) / pathString;
+
+                if (IsMeshExtension(path.extension())) {
+                    Entity entity = m_activeScene->createEntity("Mesh");
+                    auto& component = entity.addComponent<MeshRendererComponent>();
+                    component.Mesh = MeshImporter::Import(path);
+                } else if (path.extension() == ".mat") {
+                    if (m_hoveredEntity && m_hoveredEntity.hasComponent<MeshRendererComponent>()) {
+                        auto& component = m_hoveredEntity.getComponent<MeshRendererComponent>();
+                        component.Material = MaterialLibrary::Load(path);
+                    }
+                } else {
+                    openScene(path);
+                }
             }
             ImGui::EndDragDropTarget();
         }
