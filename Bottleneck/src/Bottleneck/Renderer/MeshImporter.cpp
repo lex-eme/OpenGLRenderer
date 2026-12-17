@@ -59,10 +59,10 @@ namespace Bottleneck {
             }
         }
 
+        auto vertexArray = VertexArray::Create();
         const auto vertexBuffer = VertexBuffer::Create(reinterpret_cast<float*>(vertices.data()), vertices.size() * sizeof(MeshVertex));
         vertexBuffer->setLayout(MeshVertex::s_layout);
         const auto indexBuffer = IndexBuffer::Create(indices.data(), indices.size());
-        auto vertexArray = VertexArray::Create();
 
         vertexArray->addVertexBuffer(vertexBuffer);
         vertexArray->setIndexBuffer(indexBuffer);
@@ -71,7 +71,7 @@ namespace Bottleneck {
     }
 
     Ref<Mesh> MeshImporter::Import(const std::filesystem::path& path) {
-        const unsigned int flags = aiProcess_Triangulate | aiProcess_JoinIdenticalVertices;
+        const unsigned int flags = aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_OptimizeMeshes | aiProcess_OptimizeGraph;
 
         Assimp::Importer importer;
         const aiScene* scene = importer.ReadFile(path, flags);
@@ -84,17 +84,10 @@ namespace Bottleneck {
 
         auto directory = path.parent_path();
 
-        std::vector<Ref<Mesh>> meshes;
-        meshes.reserve(scene->mNumMeshes);
-
-        for (int i = 0; i < scene->mNumMeshes; i += 1) {
-            meshes.push_back(processMesh(scene->mMeshes[i]));
+        if (scene->mNumMeshes > 0) {
+            return processMesh(scene->mMeshes[0]);
         }
 
-        if (meshes.empty()) {
-            BN_CORE_ERROR("Mesh import failed: Mesh is empty");
-            assert(false);
-        }
-        return meshes[0];
+        return nullptr;
     }
 }

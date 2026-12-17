@@ -134,9 +134,10 @@ namespace Bottleneck {
                 auto path = std::filesystem::path(g_AssetPath) / pathString;
 
                 if (IsMeshExtension(path.extension())) {
-                    Entity entity = m_activeScene->createEntity("Mesh");
+                    Entity entity = m_activeScene->createEntity(path.filename().replace_extension().string());
                     auto& component = entity.addComponent<MeshRendererComponent>();
                     component.Mesh = MeshImporter::Import(path);
+                    m_sceneHierarchyPanel.setSelectedEntity(entity);
                 } else if (path.extension() == ".mat") {
                     if (m_hoveredEntity && m_hoveredEntity.hasComponent<MeshRendererComponent>()) {
                         auto& component = m_hoveredEntity.getComponent<MeshRendererComponent>();

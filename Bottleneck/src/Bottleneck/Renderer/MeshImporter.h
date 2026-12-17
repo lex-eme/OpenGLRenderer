@@ -1,4 +1,7 @@
 #pragma once
+
+#include <filesystem>
+
 #include "Bottleneck/Core/Core.h"
 #include "Mesh.h"
 
