@@ -12,9 +12,8 @@
 
 namespace Bottleneck {
     Scene::Scene() {
-        Ref<Shader> shader = Shader::Create("assets/shaders/Unlit.glsl");
-        shader->setUniformBufferBinding("Camera", 0);
-        m_material = CreateRef<Material>(shader, "Scene");
+        m_material = CreateRef<Material>();
+        m_material->setName("Scene");
 
         const Ref<Texture2D> texture = Texture2D::Create(1, 1);
         uint32_t whiteTextureData = 0xffff00ff;

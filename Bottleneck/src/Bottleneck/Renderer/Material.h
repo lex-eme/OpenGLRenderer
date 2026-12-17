@@ -14,15 +14,18 @@ namespace Bottleneck {
 
     class Material {
         friend class MaterialSerializer;
+        friend class MaterialPanel;
+        friend class MaterialLibrary;
 
         std::string m_name;
+        std::filesystem::path m_path;
         Ref<Shader> m_shader;
         SavedProperties m_savedProperties;
 
     public:
-        Material() = default;
-        explicit Material(const std::string& name);
-        Material(const Ref<Shader>& shader, const std::string& name);
+        Material();
+        explicit Material(const std::filesystem::path& path);
+        Material(const Ref<Shader>& shader, const std::filesystem::path& path);
         ~Material() = default;
 
         void bind() const;
@@ -41,6 +44,15 @@ namespace Bottleneck {
 
         [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
         [[nodiscard]] const SavedProperties& getProperties() const { return m_savedProperties; }
+        [[nodiscard]] const std::filesystem::path& getPath() const { return m_path; }
         [[nodiscard]] const std::string& getName() const { return m_name; }
+        void setName(const std::string& name) { m_name = name; }
+    };
+
+    class MaterialLibrary {
+        inline static std::unordered_map<std::string, Ref<Material>> s_materials = {};
+
+    public:
+        static Ref<Material> Load(const std::filesystem::path& filepath);
     };
 }

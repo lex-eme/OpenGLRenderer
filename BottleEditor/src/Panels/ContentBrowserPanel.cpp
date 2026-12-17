@@ -14,8 +14,8 @@ namespace Bottleneck {
 
     ContentBrowserPanel::ContentBrowserPanel()
         : m_currentDirectory(g_AssetPath) {
-        m_directoryIcon = Texture2D::Create("Resources/Icons/ContentBrowser/DirectoryIcon.png");
-        m_fileIcon = Texture2D::Create("Resources/Icons/ContentBrowser/FileIcon.png");
+        m_directoryIcon = TextureLibrary::Load("Resources/Icons/ContentBrowser/DirectoryIcon.png");
+        m_fileIcon = TextureLibrary::Load("Resources/Icons/ContentBrowser/FileIcon.png");
     }
 
     void ContentBrowserPanel::onImGuiRender() {
@@ -46,8 +46,14 @@ namespace Bottleneck {
 
             const Ref<Texture2D> icon = directoryEntry.is_directory() ? m_directoryIcon : m_fileIcon;
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
-            ImGui::ImageButton(filenameString.c_str(), icon->getRendererID(), {thumbnailSize, thumbnailSize}, {0, 1},
-                               {1, 0});
+            if (ImGui::ImageButton(filenameString.c_str(), icon->getRendererID(), {thumbnailSize, thumbnailSize},
+                                   {0, 1}, {1, 0})) {
+                if (path.extension() == ".mat" && m_materialPanel != nullptr) {
+                    if (auto material = MaterialLibrary::Load(path)) {
+                        m_materialPanel->setSelectedMaterial(material);
+                    }
+                }
+            }
 
             if (ImGui::BeginDragDropSource()) {
                 auto relativePath = std::filesystem::relative(path, g_AssetPath);
@@ -89,14 +95,12 @@ namespace Bottleneck {
                 ImGui::SetKeyboardFocusHere();
             }
 
-            const bool enter_pressed = ImGui::InputText("##value", &m_inputText, ImGuiInputTextFlags_EnterReturnsTrue);
-
-            if (enter_pressed || ImGui::Button("OK", ImVec2(120, 0))) {
-                BN_INFO("Material name: {0}", m_inputText);
-                const Ref<Material> material = CreateRef<Material>(m_inputText);
+            if (ImGui::InputText("##value", &m_inputText, ImGuiInputTextFlags_EnterReturnsTrue)
+                || ImGui::Button("OK", ImVec2(120, 0))) {
+                auto materialPath = m_currentDirectory / std::filesystem::path(m_inputText);
+                const Ref<Material> material = CreateRef<Material>(materialPath);
                 const MaterialSerializer serializer(material);
-                auto p = m_currentDirectory / std::filesystem::path(m_inputText);
-                serializer.serialize(p);
+                serializer.serialize(materialPath);
                 m_inputText.clear();
                 ImGui::CloseCurrentPopup();
             }

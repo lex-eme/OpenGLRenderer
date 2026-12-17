@@ -2,6 +2,7 @@
 
 #include "Bottleneck.h"
 #include "Panels/ContentBrowserPanel.h"
+#include "Panels/MaterialPanel.h"
 #include "Panels/SceneHierarchyPanel.h"
 
 
@@ -25,7 +26,8 @@ namespace Bottleneck {
         bool m_gizmoLocal = true;
 
         SceneHierarchyPanel m_sceneHierarchyPanel;
-        ContentBrowserPanel m_ContentBrowserPanel;
+        ContentBrowserPanel m_contentBrowserPanel;
+        MaterialPanel m_materialPanel;
 
     public:
         EditorLayer();

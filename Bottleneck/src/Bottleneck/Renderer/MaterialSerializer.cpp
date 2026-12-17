@@ -30,6 +30,8 @@ namespace Bottleneck {
     void MaterialSerializer::serialize(std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
+        filepath.replace_extension(".mat");
+
         YAML::Emitter out;
         out << YAML::BeginMap;
         out << YAML::Key << "Material" << YAML::Value << m_material->m_name;
@@ -82,7 +84,6 @@ namespace Bottleneck {
 
         out << YAML::EndMap;
 
-        filepath.replace_extension(".mat");
         std::ofstream fout(filepath);
         fout << out.c_str();
     }
@@ -96,8 +97,9 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         YAML::Node data = YAML::LoadFile(filepath);
-        if (!data["Material"])
+        if (!data["Material"]) {
             return false;
+        }
 
         auto materialName = data["Material"].as<std::string>();
         BN_CORE_TRACE("Deserializing material '{0}'", materialName);
@@ -113,7 +115,7 @@ namespace Bottleneck {
             return false;
         }
 
-        auto shader = Shader::Create(shaderPath);
+        auto shader = ShaderLibrary::Load(shaderPath);
         m_material->setShader(shader);
 
         // Properties
@@ -167,7 +169,7 @@ namespace Bottleneck {
                     return false;
                 }
 
-                Ref<Texture2D> texture = Texture2D::Create(path);
+                Ref<Texture2D> texture = TextureLibrary::Load(path);
                 m_material->setTexture2D(name, texture);
             }
         }

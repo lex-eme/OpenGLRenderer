@@ -34,15 +34,9 @@ namespace Bottleneck {
     };
 
     class ShaderLibrary {
-        std::unordered_map<std::string, Ref<Shader>> m_shaders;
+        inline static std::unordered_map<std::string, Ref<Shader>> s_shaders = {};
 
     public:
-        void add(const std::string& name, const Ref<Shader>& shader);
-        void add(const Ref<Shader>& shader);
-
-        Ref<Shader> load(const std::filesystem::path& filepath);
-        Ref<Shader> load(const std::string& name, const std::filesystem::path& filepath);
-
-        Ref<Shader> get(const std::string& name);
+        static Ref<Shader> Load(const std::filesystem::path& filepath);
     };
 }

@@ -33,34 +33,19 @@ namespace Bottleneck {
         return nullptr;
     }
 
-    void ShaderLibrary::add(const std::string& name, const Ref<Shader>& shader) {
-        if (m_shaders.contains(name)) {
-            BN_CORE_WARN("Shader library already contains a shader named '{0}'", name);
+    Ref<Shader> ShaderLibrary::Load(const std::filesystem::path& filepath) {
+        if (is_directory(filepath)) {
+            BN_CORE_WARN("'{0}' is not a file", filepath.string());
+            return nullptr;
         }
-        m_shaders[name] = shader;
-    }
 
-    void ShaderLibrary::add(const Ref<Shader>& shader) {
-        auto& name = shader->getName();
-        add(name, shader);
-    }
-
-    Ref<Shader> ShaderLibrary::load(const std::filesystem::path& filepath) {
-        Ref<Shader> shader = Shader::Create(filepath);
-        add(shader);
-        return shader;
-    }
-
-    Ref<Shader> ShaderLibrary::load(const std::string& name, const std::filesystem::path& filepath) {
-        Ref<Shader> shader = Shader::Create(filepath);
-        add(name, shader);
-        return shader;
-    }
-
-    Ref<Shader> ShaderLibrary::get(const std::string& name) {
-        if (!m_shaders.contains(name)) {
-            BN_CORE_WARN("Shader library does not contain a shader named '{0}'", name);
+        if (s_shaders.contains(filepath.filename().string())) {
+            return s_shaders[filepath.filename().string()];
         }
-        return m_shaders[name];
+
+        Ref<Shader> shader = Shader::Create(filepath);
+        s_shaders[filepath.filename().string()] = shader;
+
+        return shader;
     }
 }

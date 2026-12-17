@@ -27,4 +27,17 @@ namespace Bottleneck {
 
         assert(false);
     }
+
+    Ref<Texture2D> TextureLibrary::Load(const std::filesystem::path& filepath) {
+        if (is_directory(filepath)) {
+            BN_CORE_WARN("'{0}' is not a file", filepath.string());
+            return nullptr;
+        }
+
+        if (s_textures.contains(filepath.filename().string())) {
+            return s_textures[filepath.filename().string()];
+        }
+
+        return Texture2D::Create(filepath);
+    }
 }

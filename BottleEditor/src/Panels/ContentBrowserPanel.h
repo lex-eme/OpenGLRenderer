@@ -1,6 +1,7 @@
 #pragma once
 #include <filesystem>
 
+#include "MaterialPanel.h"
 #include "Bottleneck/Core/Core.h"
 #include "Bottleneck/Renderer/Texture.h"
 
@@ -12,9 +13,12 @@ namespace Bottleneck {
         Ref<Texture2D> m_directoryIcon;
         Ref<Texture2D> m_fileIcon;
 
+        MaterialPanel* m_materialPanel;
+
     public:
         ContentBrowserPanel();
 
+        void setContext(MaterialPanel* materialPanel) { m_materialPanel = materialPanel; }
         void onImGuiRender();
     };
 }

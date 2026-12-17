@@ -104,15 +104,16 @@ namespace Bottleneck {
         ImGui::PushMultiItemsWidths(3, ImGui::CalcItemWidth());
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2{0, 0});
 
-        float lineHeight = ImGui::GetFontBaked()->Size + GImGui->Style.FramePadding.y * 2.0f;
-        ImVec2 buttonSize = {lineHeight + 3.0f, lineHeight};
+        const float lineHeight = ImGui::GetFontBaked()->Size + GImGui->Style.FramePadding.y * 2.0f;
+        const ImVec2 buttonSize = {lineHeight + 3.0f, lineHeight};
 
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.8f, 0.1f, 0.15f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{0.9f, 0.2f, 0.2f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{0.8f, 0.1f, 0.15f, 1.0f});
         ImGui::PushFont(boldFont);
-        if (ImGui::Button("X", buttonSize))
+        if (ImGui::Button("X", buttonSize)) {
             values.x = resetValue;
+        }
         ImGui::PopStyleColor(3);
         ImGui::PopFont();
 
@@ -125,8 +126,9 @@ namespace Bottleneck {
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{0.3f, 0.8f, 0.3f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{0.2f, 0.7f, 0.2f, 1.0f});
         ImGui::PushFont(boldFont);
-        if (ImGui::Button("Y", buttonSize))
+        if (ImGui::Button("Y", buttonSize)) {
             values.y = resetValue;
+        }
         ImGui::PopStyleColor(3);
         ImGui::PopFont();
 
@@ -139,8 +141,9 @@ namespace Bottleneck {
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{0.2f, 0.35f, 0.9f, 1.0f});
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{0.1f, 0.25f, 0.8f, 1.0f});
         ImGui::PushFont(boldFont);
-        if (ImGui::Button("Z", buttonSize))
+        if (ImGui::Button("Z", buttonSize)) {
             values.z = resetValue;
+        }
         ImGui::PopStyleColor(3);
         ImGui::PopFont();
 
@@ -289,7 +292,7 @@ namespace Bottleneck {
                     const char* path = static_cast<const char*>(payload->Data);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
 
-                    Ref<Texture2D> texture = Texture2D::Create(texturePath.string());
+                    Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
 
                     if (texture->isLoaded()) {
                         component.Texture = texture;
@@ -319,11 +322,11 @@ namespace Bottleneck {
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
                     const char* path = static_cast<const char*>(payload->Data);
-                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / path;
 
-                    auto material = CreateRef<Material>();
+                    auto material = MaterialLibrary::Load(materialPath);
 
-                    if (const MaterialSerializer serializer(material); serializer.deserialize(texturePath)) {
+                    if (material) {
                         component.Material = material;
                     }
                 }

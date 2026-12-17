@@ -32,7 +32,7 @@ TestLayer::TestLayer()
     //indexBuffer.reset(Bottleneck::IndexBuffer::Create(indices, 3));
     m_vertexArray->setIndexBuffer(indexBuffer);
 
-    m_shader = m_shaderLibrary.load("assets/shaders/Texture.glsl");
+    m_shader = m_shaderLibrary.Load("assets/shaders/Texture.glsl");
 
     m_texture = Bottleneck::Texture2D::Create("assets/textures/vince.png");
     m_texture->bind(0);
@@ -68,7 +68,7 @@ void TestLayer::onUpdate(const Bottleneck::Timestep timestep) {
     const glm::mat4 transform = glm::translate(glm::mat4(1.0f), m_trianglePosition);
 
     Bottleneck::Renderer::BeginScene(m_cameraController.getCamera());
-    Bottleneck::Renderer::Submit(m_shader, m_vertexArray, transform);
+    //Bottleneck::Renderer::Submit(m_shader, m_vertexArray, transform);
     Bottleneck::Renderer::EndScene();
 }
 

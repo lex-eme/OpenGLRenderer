@@ -41,6 +41,7 @@ namespace Bottleneck {
 
         m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
         m_sceneHierarchyPanel.setContext(m_activeScene);
+        m_contentBrowserPanel.setContext(&m_materialPanel);
     }
 
     void EditorLayer::onDetach() {
@@ -176,7 +177,8 @@ namespace Bottleneck {
         ImGui::PopStyleVar();
 
         m_sceneHierarchyPanel.onImGuiRender();
-        m_ContentBrowserPanel.onImGuiRender();
+        m_contentBrowserPanel.onImGuiRender();
+        m_materialPanel.onImGuiRender();
 
         ImGui::Begin("Stats", nullptr, ImGuiWindowFlags_MenuBar);
         if (ImGui::BeginMenuBar()) {
