@@ -129,9 +129,9 @@ namespace Bottleneck {
 
         if (ImGui::BeginDragDropTarget()) {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                const char* pathString = static_cast<const char*>(payload->Data);
-
-                auto path = std::filesystem::path(g_AssetPath) / pathString;
+                const std::filesystem::path::value_type* pathString = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                std::filesystem::path relPath = std::filesystem::path(pathString);
+                const std::filesystem::path path = std::filesystem::path(g_AssetPath) / relPath;
 
                 if (IsMeshExtension(path.extension())) {
                     Entity entity = m_activeScene->createEntity(path.filename().replace_extension().string());
@@ -331,7 +331,7 @@ namespace Bottleneck {
     void EditorLayer::openScene() {
         BN_TRACE("Open scene");
         //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
-        const std::string filepath = FileDialogs::OpenFile(nullptr);
+        const std::filesystem::path filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         if (!filepath.empty()) {
             openScene(filepath);
         }
@@ -366,7 +366,7 @@ namespace Bottleneck {
     void EditorLayer::saveSceneAs() {
         BN_TRACE("Save scene as");
         //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
-        auto filepath = FileDialogs::SaveFile(nullptr);
+        auto filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
         if (!filepath.empty()) {
             filepath.replace_extension(".bottle");
             serializeScene(m_activeScene, filepath);

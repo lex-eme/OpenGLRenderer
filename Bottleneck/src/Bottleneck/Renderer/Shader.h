@@ -29,8 +29,6 @@ namespace Bottleneck {
         [[nodiscard]] virtual const std::filesystem::path& getPath() const = 0;
 
         static Ref<Shader> Create(const std::filesystem::path& filepath);
-        static Ref<Shader> Create(const std::string& name, const std::filesystem::path& vertexSrc,
-                                  const std::filesystem::path& fragmentSrc);
     };
 
     class ShaderLibrary {

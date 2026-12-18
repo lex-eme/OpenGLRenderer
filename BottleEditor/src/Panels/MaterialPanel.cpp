@@ -28,8 +28,9 @@ namespace Bottleneck {
 
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const char* path = static_cast<const char*>(payload->Data);
-                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
 
                     const Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
 
@@ -44,7 +45,7 @@ namespace Bottleneck {
 
             ImGui::SameLine();
             ImGui::Text(m_selectedMaterial->m_albedo
-                            ? m_selectedMaterial->m_albedo->getPath().filename().c_str()
+                            ? m_selectedMaterial->m_albedo->getPath().filename().string().c_str()
                             : "None");
 
             ImGui::Columns(1);

@@ -57,7 +57,8 @@ namespace Bottleneck {
 
             if (ImGui::BeginDragDropSource()) {
                 auto relativePath = std::filesystem::relative(path, g_AssetPath);
-                ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", relativePath.c_str(),
+                const std::filesystem::path::value_type* itemPath = relativePath.c_str();
+                ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", itemPath,
                                           (relativePath.native().size() + 1) * sizeof(
                                               std::filesystem::path::value_type));
                 ImGui::EndDragDropSource();

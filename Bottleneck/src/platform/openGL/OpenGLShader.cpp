@@ -28,19 +28,6 @@ namespace Bottleneck {
         checkOpenGLError();
     }
 
-    OpenGLShader::OpenGLShader(const std::string& name, const std::filesystem::path& vertexSrc,
-                               const std::filesystem::path& fragmentSrc)
-        : m_path(vertexSrc), m_name(name) {
-        BN_PROFILE_FUNCTION();
-
-        std::unordered_map<GLenum, std::string> shaderSources;
-        shaderSources[GL_VERTEX_SHADER] = vertexSrc;
-        shaderSources[GL_FRAGMENT_SHADER] = fragmentSrc;
-        compile(shaderSources);
-
-        checkOpenGLError();
-    }
-
     OpenGLShader::~OpenGLShader() {
         BN_PROFILE_FUNCTION();
 
@@ -83,7 +70,7 @@ namespace Bottleneck {
         checkOpenGLError();
     }
 
-    void OpenGLShader::uploadUniformIntArray(const std::string& name, int* values, uint32_t count) {
+    void OpenGLShader::uploadUniformIntArray(const std::string& name, int* values, const uint32_t count) {
         BN_PROFILE_FUNCTION();
 
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
@@ -146,7 +133,7 @@ namespace Bottleneck {
         checkOpenGLError();
     }
 
-    std::string OpenGLShader::readFile(const std::string& filepath) {
+    std::string OpenGLShader::readFile(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
         std::ifstream in(filepath, std::ios::in | std::ios::binary);
@@ -158,7 +145,7 @@ namespace Bottleneck {
             in.seekg(0, std::ios::beg);
             in.read(&result[0], result.size());
         } else {
-            BN_CORE_ERROR("Could not open file '{0}'", filepath);
+            BN_CORE_ERROR("Could not open file '{0}'", filepath.string());
         }
 
         return result;

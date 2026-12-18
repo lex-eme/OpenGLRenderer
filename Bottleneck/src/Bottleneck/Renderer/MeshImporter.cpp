@@ -76,7 +76,7 @@ namespace Bottleneck {
                                    aiProcess_OptimizeGraph;
 
         Assimp::Importer importer;
-        const aiScene* scene = importer.ReadFile(path, flags);
+        const aiScene* scene = importer.ReadFile(path.string().c_str(), flags);
 
         if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
             BN_CORE_ERROR("Mesh import failed: {0}", importer.GetErrorString());

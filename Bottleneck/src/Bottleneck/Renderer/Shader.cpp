@@ -19,20 +19,6 @@ namespace Bottleneck {
         return nullptr;
     }
 
-    Ref<Shader> Shader::Create(const std::string& name, const std::filesystem::path& vertexSrc,
-                               const std::filesystem::path& fragmentSrc) {
-        switch (Renderer::GetAPI()) {
-            case RendererAPI::API::None:
-                assert(false);
-                return nullptr;
-            case RendererAPI::API::OpenGL:
-                return CreateRef<OpenGLShader>(name, vertexSrc, fragmentSrc);
-        }
-
-        assert(false);
-        return nullptr;
-    }
-
     Ref<Shader> ShaderLibrary::Load(const std::filesystem::path& filepath) {
         if (is_directory(filepath)) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());

@@ -289,8 +289,9 @@ namespace Bottleneck {
             ImGui::Button("Texture", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const char* path = static_cast<const char*>(payload->Data);
-                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
 
                     Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
 
@@ -311,8 +312,9 @@ namespace Bottleneck {
             ImGui::Button("Mesh", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const char* path = static_cast<const char*>(payload->Data);
-                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / path;
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
                     component.Mesh = MeshImporter::Import(texturePath.string());
                 }
                 ImGui::EndDragDropTarget();
@@ -321,8 +323,9 @@ namespace Bottleneck {
             ImGui::Button("Material", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const char* path = static_cast<const char*>(payload->Data);
-                    const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / path;
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / relPath;
 
                     auto material = MaterialLibrary::Load(materialPath);
 

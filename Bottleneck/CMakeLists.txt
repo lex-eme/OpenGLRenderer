@@ -63,8 +63,6 @@ set(SOURCES
         src/Bottleneck/event/MouseEvent.h
         src/Bottleneck/core/Window.cpp
         src/Bottleneck/core/Window.h
-        src/platform/macOS/MacWindow.cpp
-        src/platform/macOS/MacWindow.h
         src/Bottleneck/core/Application.cpp
         src/Bottleneck/core/Application.h
         src/Bottleneck/core/Core.h
@@ -79,7 +77,6 @@ set(SOURCES
         src/Bottleneck/imgui/ImGuiLayer.cpp
         src/Bottleneck/imgui/ImGuiLayer.h
         src/Bottleneck/core/Input.h
-        src/platform/macOS/MacInput.cpp
         src/Bottleneck/Renderer/GraphicsContext.cpp
         src/Bottleneck/Renderer/GraphicsContext.h
         src/platform/openGL/OpenGLContext.cpp
@@ -128,10 +125,6 @@ set(SOURCES
         src/Bottleneck/Scene/SceneSerializer.cpp
         src/Bottleneck/Scene/SceneSerializer.h
         src/Bottleneck/Utils/PlatformUtils.h
-        src/platform/macOS/MacPlatformUtils.cpp
-        src/platform/macOS/FileDialog.mm
-        src/platform/macOS/FileDialog.h
-        src/platform/Windows/WindowsPlatformUtils.cpp
         src/Bottleneck/Math/Math.cpp
         src/Bottleneck/Math/Math.h
         src/Bottleneck/Renderer/EditorCamera.cpp
@@ -151,6 +144,24 @@ set(SOURCES
         src/Bottleneck/Renderer/MaterialSerializer.h
 )
 
+if (APPLE)
+    list(APPEND SOURCES
+            src/platform/macOS/MacInput.cpp
+            src/platform/macOS/MacWindow.cpp
+            src/platform/macOS/MacWindow.h
+            src/platform/macOS/MacPlatformUtils.cpp
+            src/platform/macOS/FileDialog.mm
+            src/platform/macOS/FileDialog.h
+    )
+elseif (WIN32)
+    list(APPEND SOURCES
+            src/platform/Windows/WindowsPlatformUtils.cpp
+            src/platform/Windows/WindowsWindow.cpp
+            src/platform/Windows/WindowsWindow.h
+            src/platform/Windows/WindowsInput.cpp
+    )
+endif ()
+
 find_package(OpenGL REQUIRED)
 
 if (WIN32 AND MINGW)
@@ -169,12 +180,6 @@ if (APPLE)
     target_link_libraries(Bottleneck PRIVATE OpenGL::GL ${COCOA_LIBRARY} ${UT_LIBRARY})
     target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_APPLE)
 elseif (WIN32)
-    target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_WINDOWS BN_BUILD_DLL)
+    target_compile_definitions(Bottleneck PRIVATE BN_PLATFORM_WINDOWS)
     target_link_libraries(Bottleneck PRIVATE opengl32)
-    add_custom_command(TARGET Bottleneck POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:Bottleneck>
-            $<TARGET_FILE_DIR:Bottleneck>
-            COMMAND_EXPAND_LISTS
-    )
 endif ()

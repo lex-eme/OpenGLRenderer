@@ -13,8 +13,6 @@ namespace Bottleneck {
 
     public:
         explicit OpenGLShader(const std::filesystem::path& filepath);
-        OpenGLShader(const std::string& name, const std::filesystem::path& vertexSrc,
-                     const std::filesystem::path& fragmentSrc);
         ~OpenGLShader() override;
 
         void bind() const override;
@@ -48,7 +46,7 @@ namespace Bottleneck {
         [[nodiscard]] const std::filesystem::path& getPath() const override { return m_path; }
 
     private:
-        static std::string readFile(const std::string& filepath);
+        static std::string readFile(const std::filesystem::path& filepath);
         static std::unordered_map<unsigned int, std::string> preProcess(const std::string& source);
 
         void compile(const std::unordered_map<unsigned int, std::string>& shaderSources);

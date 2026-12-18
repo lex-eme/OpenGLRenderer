@@ -45,7 +45,7 @@ namespace Bottleneck {
         out << YAML::EndMap;
 
         if (m_material->m_albedo) {
-            out << YAML::Key << "Albedo" << YAML::Value << m_material->m_albedo->getPath();
+            out << YAML::Key << "Albedo" << YAML::Value << m_material->m_albedo->getPath().string();
         }
 
         std::ofstream fout(filepath);
@@ -60,7 +60,7 @@ namespace Bottleneck {
     bool MaterialSerializer::deserialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
-        YAML::Node data = YAML::LoadFile(filepath);
+        YAML::Node data = YAML::LoadFile(filepath.string());
         if (!data["Material"]) {
             return false;
         }

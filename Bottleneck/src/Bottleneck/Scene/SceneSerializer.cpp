@@ -137,8 +137,8 @@ namespace Bottleneck {
             out << YAML::BeginMap; // MeshRendererComponent
 
             const auto& meshRendererComponent = entity.getComponent<MeshRendererComponent>();
-            out << YAML::Key << "Mesh" << YAML::Value << meshRendererComponent.Mesh->getPath();
-            out << YAML::Key << "Material" << YAML::Value << meshRendererComponent.Material->getPath();
+            out << YAML::Key << "Mesh" << YAML::Value << meshRendererComponent.Mesh->getPath().string();
+            out << YAML::Key << "Material" << YAML::Value << meshRendererComponent.Material->getPath().string();
 
             out << YAML::EndMap; // MeshRendererComponent
         }
@@ -175,7 +175,7 @@ namespace Bottleneck {
     bool SceneSerializer::deserialize(const std::filesystem::path& filepath) const {
         BN_PROFILE_FUNCTION();
 
-        YAML::Node data = YAML::LoadFile(filepath);
+        YAML::Node data = YAML::LoadFile(filepath.string());
         if (!data["Scene"])
             return false;
 

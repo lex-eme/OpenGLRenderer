@@ -37,7 +37,8 @@ namespace Bottleneck {
         stbi_set_flip_vertically_on_load(1);
         stbi_uc* data = nullptr; {
             BN_PROFILE_SCOPE("stbi_load - OpenGLTexture2D::OpenGLTexture2D(const std::string& path)");
-            data = stbi_load(path.c_str(), &width, &height, &channels, 0);
+            const auto p = path.string();
+            data = stbi_load(p.c_str(), &width, &height, &channels, 0);
         }
 
         if (data) {

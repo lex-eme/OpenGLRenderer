@@ -1,5 +1,9 @@
 include(FetchContent)
 
+set(YAML_BUILD_SHARED_LIBS FALSE)
+set(SPDLOG_BUILD_SHARED FALSE)
+set(BUILD_SHARED_LIBS FALSE)
+
 FetchContent_Declare(
         glm
         GIT_REPOSITORY https://github.com/g-truc/glm

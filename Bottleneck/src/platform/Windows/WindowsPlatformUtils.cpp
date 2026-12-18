@@ -12,13 +12,13 @@
 
 namespace Bottleneck {
 
-    std::string FileDialogs::OpenFile(const char* filter)
+    std::filesystem::path FileDialogs::OpenFile(const char* filter)
     {
         OPENFILENAMEA ofn;
         CHAR szFile[260] = { 0 };
         ZeroMemory(&ofn, sizeof(OPENFILENAME));
         ofn.lStructSize = sizeof(OPENFILENAME);
-        ofn.hwndOwner = glfwGetWin32Window((GLFWwindow*)Application::Get().GetWindow().GetNativeWindow());
+        ofn.hwndOwner = glfwGetWin32Window((GLFWwindow*)Application::get().getWindow().getNativeWindow());
         ofn.lpstrFile = szFile;
         ofn.nMaxFile = sizeof(szFile);
         ofn.lpstrFilter = filter;
@@ -31,13 +31,13 @@ namespace Bottleneck {
         return std::string();
     }
 
-    std::string FileDialogs::SaveFile(const char* filter)
+    std::filesystem::path FileDialogs::SaveFile(const char* filter)
     {
         OPENFILENAMEA ofn;
         CHAR szFile[260] = { 0 };
         ZeroMemory(&ofn, sizeof(OPENFILENAME));
         ofn.lStructSize = sizeof(OPENFILENAME);
-        ofn.hwndOwner = glfwGetWin32Window((GLFWwindow*)Application::Get().GetWindow().GetNativeWindow());
+        ofn.hwndOwner = glfwGetWin32Window((GLFWwindow*)Application::get().getWindow().getNativeWindow());
         ofn.lpstrFile = szFile;
         ofn.nMaxFile = sizeof(szFile);
         ofn.lpstrFilter = filter;
