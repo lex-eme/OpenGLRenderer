@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "OpenGLUtils.h"
 #include "OpenGLVertexArray.h"
 
 namespace Bottleneck {
@@ -28,34 +29,26 @@ namespace Bottleneck {
     OpenGLVertexArray::OpenGLVertexArray() {
         BN_PROFILE_FUNCTION();
 
-        glGenVertexArrays(1, &m_rendererID);
-        glBindVertexArray(m_rendererID);
-
-        checkOpenGLError();
+        glCall(glGenVertexArrays(1, &m_rendererID));
+        glCall(glBindVertexArray(m_rendererID));
     }
 
     OpenGLVertexArray::~OpenGLVertexArray() {
         BN_PROFILE_FUNCTION();
 
-        glDeleteVertexArrays(1, &m_rendererID);
-
-        checkOpenGLError();
+        glCall(glDeleteVertexArrays(1, &m_rendererID));
     }
 
     void OpenGLVertexArray::bind() const {
         BN_PROFILE_FUNCTION();
 
-        glBindVertexArray(m_rendererID);
-
-        checkOpenGLError();
+        glCall(glBindVertexArray(m_rendererID));
     }
 
     void OpenGLVertexArray::unbind() const {
         BN_PROFILE_FUNCTION();
 
-        glBindVertexArray(0);
-
-        checkOpenGLError();
+        glCall(glBindVertexArray(0));
     }
 
     void OpenGLVertexArray::addVertexBuffer(const Ref<VertexBuffer>& vertexBuffer) {
@@ -63,7 +56,7 @@ namespace Bottleneck {
 
         assert(!vertexBuffer->getLayout().getElements().empty());
 
-        glBindVertexArray(m_rendererID);
+        glCall(glBindVertexArray(m_rendererID));
         vertexBuffer->bind();
 
         const auto& layout = vertexBuffer->getLayout();
@@ -73,13 +66,13 @@ namespace Bottleneck {
                 case ShaderDataType::Float2:
                 case ShaderDataType::Float3:
                 case ShaderDataType::Float4: {
-                    glEnableVertexAttribArray(m_vertexBufferIndex);
-                    glVertexAttribPointer(m_vertexBufferIndex,
+                    glCall(glEnableVertexAttribArray(m_vertexBufferIndex));
+                    glCall(glVertexAttribPointer(m_vertexBufferIndex,
                                           element.getComponentCount(),
                                           shaderDataTypeToOpenGLBaseType(element.type),
                                           element.normalized ? GL_TRUE : GL_FALSE,
                                           layout.getStride(),
-                                          (const void*) element.offset);
+                                          (const void*) element.offset));
                     m_vertexBufferIndex += 1;
                     break;
                 }
@@ -88,12 +81,12 @@ namespace Bottleneck {
                 case ShaderDataType::Int3:
                 case ShaderDataType::Int4:
                 case ShaderDataType::Bool: {
-                    glEnableVertexAttribArray(m_vertexBufferIndex);
-                    glVertexAttribIPointer(m_vertexBufferIndex,
+                    glCall(glEnableVertexAttribArray(m_vertexBufferIndex));
+                    glCall(glVertexAttribIPointer(m_vertexBufferIndex,
                                            element.getComponentCount(),
                                            shaderDataTypeToOpenGLBaseType(element.type),
                                            layout.getStride(),
-                                           (const void*) element.offset);
+                                           (const void*) element.offset));
                     m_vertexBufferIndex += 1;
                     break;
                 }
@@ -101,14 +94,14 @@ namespace Bottleneck {
                 case ShaderDataType::Mat4: {
                     const uint8_t count = element.getComponentCount();
                     for (uint8_t i = 0; i < count; i += 1) {
-                        glEnableVertexAttribArray(m_vertexBufferIndex);
-                        glVertexAttribPointer(m_vertexBufferIndex,
+                        glCall(glEnableVertexAttribArray(m_vertexBufferIndex));
+                        glCall(glVertexAttribPointer(m_vertexBufferIndex,
                                               count,
                                               shaderDataTypeToOpenGLBaseType(element.type),
                                               element.normalized ? GL_TRUE : GL_FALSE,
                                               layout.getStride(),
-                                              (const void*) (element.offset + sizeof(float) * count * i));
-                        glVertexAttribDivisor(m_vertexBufferIndex, 1);
+                                              (const void*) (element.offset + sizeof(float) * count * i)));
+                        glCall(glVertexAttribDivisor(m_vertexBufferIndex, 1));
                         m_vertexBufferIndex += 1;
                     }
                     break;
@@ -120,17 +113,13 @@ namespace Bottleneck {
         }
 
         m_vertexBuffers.push_back(vertexBuffer);
-
-        checkOpenGLError();
     }
 
     void OpenGLVertexArray::setIndexBuffer(const Ref<IndexBuffer>& indexBuffer) {
         BN_PROFILE_FUNCTION();
 
-        glBindVertexArray(m_rendererID);
+        glCall(glBindVertexArray(m_rendererID));
         indexBuffer->bind();
         m_indexBuffer = indexBuffer;
-
-        checkOpenGLError();
     }
 }

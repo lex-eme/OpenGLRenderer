@@ -1,0 +1,12 @@
+Scene: Untitled
+Entities:
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Castle
+    TransformComponent:
+      Translation: [-6.0972214, 1.0200733e-06, -17.11399]
+      Rotation: [-1.5707954, 1.1418377, 4.2991982e-07]
+      Scale: [1, 0.99996984, 0.999968]
+    MeshRendererComponent:
+      Mesh: assets/models/fantasy town/Castle.fbx
+      Material: assets/textures/Ice.mat

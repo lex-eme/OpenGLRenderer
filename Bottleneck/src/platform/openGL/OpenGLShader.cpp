@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "OpenGLUtils.h"
 #include "OpenGLShader.h"
 
 namespace Bottleneck {
@@ -24,113 +25,96 @@ namespace Bottleneck {
         const auto shaderSources = preProcess(source);
         compile(shaderSources);
         m_name = filepath.filename().replace_extension().string();
-
-        checkOpenGLError();
     }
 
     OpenGLShader::~OpenGLShader() {
         BN_PROFILE_FUNCTION();
 
-        glDeleteProgram(m_rendererID);
-
-        checkOpenGLError();
+        glCall(glDeleteProgram(m_rendererID));
     }
 
     void OpenGLShader::bind() const {
         BN_PROFILE_FUNCTION();
 
-        glUseProgram(m_rendererID);
-
-        checkOpenGLError();
+        glCall(glUseProgram(m_rendererID));
     }
 
     void OpenGLShader::unbind() const {
         BN_PROFILE_FUNCTION();
 
-        glUseProgram(0);
-
-        checkOpenGLError();
+        glCall(glUseProgram(0));
     }
 
     void OpenGLShader::setUniformBufferBinding(const std::string& name, const uint32_t bindingPoint) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const unsigned int index = glGetUniformBlockIndex(m_rendererID, name.c_str());
-        glUniformBlockBinding(m_rendererID, index, bindingPoint);
-
-        checkOpenGLError();
+        glCall(glUniformBlockBinding(m_rendererID, index, bindingPoint));
     }
 
     void OpenGLShader::uploadUniformInt(const std::string& name, const int value) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform1i(m_rendererID, location, value);
-
-        checkOpenGLError();
+        glCall(glProgramUniform1i(m_rendererID, location, value));
     }
 
     void OpenGLShader::uploadUniformIntArray(const std::string& name, int* values, const uint32_t count) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform1iv(m_rendererID, location, count, values);
-
-        checkOpenGLError();
+        glCall(glProgramUniform1iv(m_rendererID, location, count, values));
     }
 
     void OpenGLShader::uploadUniformFloat(const std::string& name, const float value) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform1f(m_rendererID, location, value);
-
-        checkOpenGLError();
+        glCall(glProgramUniform1f(m_rendererID, location, value));
     }
 
     void OpenGLShader::uploadUniformFloat2(const std::string& name, const glm::vec2& value) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform2fv(m_rendererID, location, 1, glm::value_ptr(value));
-
-        checkOpenGLError();
+        glCall(glProgramUniform2fv(m_rendererID, location, 1, glm::value_ptr(value)));
     }
 
     void OpenGLShader::uploadUniformFloat3(const std::string& name, const glm::vec3& value) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform3fv(m_rendererID, location, 1, glm::value_ptr(value));
-
-        checkOpenGLError();
+        glCall(glProgramUniform3fv(m_rendererID, location, 1, glm::value_ptr(value)));
     }
 
     void OpenGLShader::uploadUniformFloat4(const std::string& name, const glm::vec4& value) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniform4fv(m_rendererID, location, 1, glm::value_ptr(value));
-
-        checkOpenGLError();
+        glCall(glProgramUniform4fv(m_rendererID, location, 1, glm::value_ptr(value)));
     }
 
     void OpenGLShader::uploadUniformMat3(const std::string& name, const glm::mat3& matrix) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniformMatrix3fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix));
-
-        checkOpenGLError();
+        glCall(glProgramUniformMatrix3fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix)));
     }
 
     void OpenGLShader::uploadUniformMat4(const std::string& name, const glm::mat4& matrix) {
         BN_PROFILE_FUNCTION();
 
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLint location = glGetUniformLocation(m_rendererID, name.c_str());
-        glProgramUniformMatrix4fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix));
-
-        checkOpenGLError();
+        glCall(glProgramUniformMatrix4fv(m_rendererID, location, 1, GL_FALSE, glm::value_ptr(matrix)));
     }
 
     std::string OpenGLShader::readFile(const std::filesystem::path& filepath) {
@@ -183,36 +167,38 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         assert(shaderSources.size() <= 2);
+        // TODO: find a way to check for OpenGL errors and still get the return value
         const GLuint program = glCreateProgram();
         std::array<GLenum, 2> glShaderIDs;
         int glShaderIDIndex = 0;
 
         for (const auto& [type, source]: shaderSources) {
+            // TODO: find a way to check for OpenGL errors and still get the return value
             const GLuint shader = glCreateShader(type);
 
             const GLchar* sourceCStr = source.c_str();
-            glShaderSource(shader, 1, &sourceCStr, 0);
-            glCompileShader(shader);
+            glCall(glShaderSource(shader, 1, &sourceCStr, 0));
+            glCall(glCompileShader(shader));
 
             GLint isCompiled = 0;
-            glGetShaderiv(shader, GL_COMPILE_STATUS, &isCompiled);
+            glCall(glGetShaderiv(shader, GL_COMPILE_STATUS, &isCompiled));
             if (isCompiled == GL_FALSE) {
                 GLint maxLength = 0;
-                glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &maxLength);
+                glCall(glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &maxLength));
 
                 // The maxLength includes the NULL character
                 std::vector<GLchar> infoLog(maxLength);
-                glGetShaderInfoLog(shader, maxLength, &maxLength, &infoLog[0]);
+                glCall(glGetShaderInfoLog(shader, maxLength, &maxLength, &infoLog[0]));
 
                 // We don't need the shader anymore.
-                glDeleteShader(shader);
-                glDeleteProgram(program);
+                glCall(glDeleteShader(shader));
+                glCall(glDeleteProgram(program));
 
                 BN_CORE_ERROR("{0}", infoLog.data());
                 assert(false);
             }
 
-            glAttachShader(program, shader);
+            glCall(glAttachShader(program, shader));
             glShaderIDs[glShaderIDIndex] = shader;
             glShaderIDIndex += 1;
         }
@@ -220,24 +206,24 @@ namespace Bottleneck {
         m_rendererID = program;
 
         // Link our program
-        glLinkProgram(program);
+        glCall(glLinkProgram(program));
 
         // Note the different functions here: glGetProgram* instead of glGetShader*.
         GLint isLinked = 0;
-        glGetProgramiv(program, GL_LINK_STATUS, (int*) &isLinked);
+        glCall(glGetProgramiv(program, GL_LINK_STATUS, (int*) &isLinked));
         if (isLinked == GL_FALSE) {
             GLint maxLength = 0;
-            glGetProgramiv(program, GL_INFO_LOG_LENGTH, &maxLength);
+            glCall(glGetProgramiv(program, GL_INFO_LOG_LENGTH, &maxLength));
 
             // The maxLength includes the NULL character
             std::vector<GLchar> infoLog(maxLength);
-            glGetProgramInfoLog(program, maxLength, &maxLength, &infoLog[0]);
+            glCall(glGetProgramInfoLog(program, maxLength, &maxLength, &infoLog[0]));
 
             // We don't need the program anymore.
-            glDeleteProgram(program);
+            glCall(glDeleteProgram(program));
             // Don't leak shaders either.
             for (int i = 0; i < glShaderIDIndex; i += 1) {
-                glDeleteShader(glShaderIDs[i]);
+                glCall(glDeleteShader(glShaderIDs[i]));
             }
 
             BN_CORE_ERROR("{0}", infoLog.data());
@@ -245,7 +231,7 @@ namespace Bottleneck {
         }
 
         for (int i = 0; i < glShaderIDIndex; i += 1) {
-            glDetachShader(program, glShaderIDs[i]);
+            glCall(glDetachShader(program, glShaderIDs[i]));
         }
     }
 }

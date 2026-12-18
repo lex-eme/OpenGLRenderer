@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "OpenGLUtils.h"
 #include "OpenGLTexture.h"
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -13,17 +14,17 @@ namespace Bottleneck {
         m_internalFormat = GL_RGBA8;
         m_dataFormat = GL_RGBA;
 
-        glGenTextures(1, &m_RendererID);
-        glBindTexture(GL_TEXTURE_2D, m_RendererID);
+        glCall(glGenTextures(1, &m_RendererID));
+        glCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
 
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
+        glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
 
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
+        glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
 
-        glTexImage2D(GL_TEXTURE_2D, 0, m_internalFormat, m_width, m_height, 0, m_dataFormat, GL_UNSIGNED_BYTE, nullptr);
-        glGenerateMipmap(GL_TEXTURE_2D);
+        glCall(glTexImage2D(GL_TEXTURE_2D, 0, m_internalFormat, m_width, m_height, 0, m_dataFormat, GL_UNSIGNED_BYTE, nullptr));
+        glCall(glGenerateMipmap(GL_TEXTURE_2D));
     }
 
     OpenGLTexture2D::OpenGLTexture2D(const std::filesystem::path& path)
@@ -63,23 +64,23 @@ namespace Bottleneck {
             m_internalFormat = internalFormat;
             m_dataFormat = dataFormat;
 
-            glGenTextures(1, &m_RendererID);
-            glBindTexture(GL_TEXTURE_2D, m_RendererID);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glCall(glGenTextures(1, &m_RendererID));
+            glCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
+            glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
+            glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
+            glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR));
+            glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
 
             if (GLAD_GL_EXT_texture_filter_anisotropic) {
                 GLfloat anisoSetting = 0.0f;
-                glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSetting);
-                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisoSetting);
+                glCall(glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisoSetting));
+                glCall(glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisoSetting));
             }
 
             assert(internalFormat != 0 && dataFormat != 0);
 
-            glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
-            glGenerateMipmap(GL_TEXTURE_2D);
+            glCall(glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, dataFormat, GL_UNSIGNED_BYTE, data));
+            glCall(glGenerateMipmap(GL_TEXTURE_2D));
 
             stbi_image_free(data);
         }
@@ -88,20 +89,20 @@ namespace Bottleneck {
     OpenGLTexture2D::~OpenGLTexture2D() {
         BN_PROFILE_FUNCTION();
 
-        glDeleteTextures(1, &m_RendererID);
+        glCall(glDeleteTextures(1, &m_RendererID));
     }
 
     void OpenGLTexture2D::setData(void* data, const uint32_t size) {
         const uint32_t bytesPerPixel = m_dataFormat == GL_RGBA ? 4 : 3;
         assert(size == (m_width * m_height * bytesPerPixel));
-        glBindTexture(GL_TEXTURE_2D, m_RendererID);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_width, m_height, m_dataFormat, GL_UNSIGNED_BYTE, data);
+        glCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
+        glCall(glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_width, m_height, m_dataFormat, GL_UNSIGNED_BYTE, data));
     }
 
     void OpenGLTexture2D::bind(const uint32_t slot) const {
         BN_PROFILE_FUNCTION();
 
-        glActiveTexture(GL_TEXTURE0 + slot);
-        glBindTexture(GL_TEXTURE_2D, m_RendererID);
+        glCall(glActiveTexture(GL_TEXTURE0 + slot));
+        glCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
     }
 }
