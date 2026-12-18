@@ -142,6 +142,7 @@ set(SOURCES
         src/Bottleneck/Renderer/MeshImporter.h
         src/Bottleneck/Renderer/MaterialSerializer.cpp
         src/Bottleneck/Renderer/MaterialSerializer.h
+        src/platform/openGL/OpenGLUtils.h
 )
 
 if (APPLE)

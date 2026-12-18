@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "OpenGLUtils.h"
 #include "OpenGLUniformBuffer.h"
 
 namespace Bottleneck {
@@ -7,13 +8,13 @@ namespace Bottleneck {
         : m_bindingPoint(binding) {
         BN_PROFILE_FUNCTION();
 
-        glGenBuffers(1, &m_rendererID);
-        glBindBuffer(GL_UNIFORM_BUFFER, m_rendererID);
-        glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW);
-        glBindBuffer(GL_UNIFORM_BUFFER, 0);
+        glCall(glGenBuffers(1, &m_rendererID));
+        glCall(glBindBuffer(GL_UNIFORM_BUFFER, m_rendererID));
+        glCall(glBufferData(GL_UNIFORM_BUFFER, size, nullptr, GL_DYNAMIC_DRAW));
+        glCall(glBindBuffer(GL_UNIFORM_BUFFER, 0));
 
         //glBindBufferRange(GL_UNIFORM_BUFFER, bindingPoint, ubo, 0, 2 * sizeof(glm::mat4));
-        glBindBufferBase(GL_UNIFORM_BUFFER, binding, m_rendererID);
+        glCall(glBindBufferBase(GL_UNIFORM_BUFFER, binding, m_rendererID));
 
         checkOpenGLError();
     }
@@ -21,12 +22,12 @@ namespace Bottleneck {
     OpenGLUniformBuffer::~OpenGLUniformBuffer() {
         BN_PROFILE_FUNCTION();
 
-        glDeleteBuffers(1, &m_rendererID);
+        glCall(glDeleteBuffers(1, &m_rendererID));
 
         checkOpenGLError();
     }
 
-    void OpenGLUniformBuffer::setData(const void* data, const uint32_t size, const uint32_t offset) {
+    void OpenGLUniformBuffer::setData(const void *data, const uint32_t size, const uint32_t offset) {
         BN_PROFILE_FUNCTION();
 
         glBindBuffer(GL_UNIFORM_BUFFER, m_rendererID);
