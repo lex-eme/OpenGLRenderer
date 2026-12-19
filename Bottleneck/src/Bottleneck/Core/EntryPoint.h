@@ -20,6 +20,10 @@ int main(int argc, char** argv) {
     BN_PROFILE_BEGIN_SESSION("Shutdown", "BottleneckProfile-Shutdown.json");
     delete app;
     BN_PROFILE_END_SESSION();
+
+    BN_CORE_INFO("Last line of main()");
+
+    return 0;
 }
 #endif
 
