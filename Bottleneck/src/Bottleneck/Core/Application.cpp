@@ -8,6 +8,7 @@
 
 #include "Bottleneck/Imgui/ImGuiLayer.h"
 #include "Bottleneck/Renderer/Renderer.h"
+#include "Bottleneck/Utils/PlatformUtils.h"
 
 namespace Bottleneck {
     Application* Application::s_instance = nullptr;
@@ -33,6 +34,10 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         Renderer::Shutdown();
+
+        MaterialLibrary::Clear();
+        TextureLibrary::Clear();
+        ShaderLibrary::Clear();
     }
 
     void Application::run() {
@@ -40,8 +45,8 @@ namespace Bottleneck {
 
         while (m_running) {
             BN_PROFILE_SCOPE("RunLoop");
-            // should be in a class like Platform::GetTime() which should have a MacPlatform::GetTime()
-            const float time = static_cast<float>(glfwGetTime());
+
+            const float time = Time::GetTime();
             const Timestep timestep(time - m_lastFrameTime);
             m_lastFrameTime = time;
 

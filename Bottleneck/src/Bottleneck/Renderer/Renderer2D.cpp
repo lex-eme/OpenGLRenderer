@@ -121,6 +121,7 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         delete[] s_Data.QuadVertexBufferBase;
+        s_Data = Renderer2DData();
     }
 
     void Renderer2D::BeginScene(const Camera& camera, const glm::mat4& transform) {

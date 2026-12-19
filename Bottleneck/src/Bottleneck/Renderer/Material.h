@@ -38,5 +38,6 @@ namespace Bottleneck {
 
     public:
         static Ref<Material> Load(const std::filesystem::path& filepath);
+        static void Clear();
     };
 }

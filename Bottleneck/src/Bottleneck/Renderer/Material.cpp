@@ -19,6 +19,8 @@ namespace Bottleneck {
     }
 
     void Material::bind() const {
+        BN_PROFILE_FUNCTION();
+
         m_shader->bind();
 
         if (m_albedo) {
@@ -28,6 +30,8 @@ namespace Bottleneck {
     }
 
     Ref<Material> MaterialLibrary::Load(const std::filesystem::path& filepath) {
+        BN_PROFILE_FUNCTION();
+
         if (is_directory(filepath)) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());
             return nullptr;
@@ -53,5 +57,11 @@ namespace Bottleneck {
         BN_CORE_INFO("Add material '{0}' to library", material->getName());
         s_materials[filepath.filename().string()] = material;
         return material;
+    }
+
+    void MaterialLibrary::Clear() {
+        BN_PROFILE_FUNCTION();
+
+        s_materials.clear();
     }
 }

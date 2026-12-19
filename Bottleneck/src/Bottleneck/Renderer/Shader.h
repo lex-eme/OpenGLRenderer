@@ -36,5 +36,6 @@ namespace Bottleneck {
 
     public:
         static Ref<Shader> Load(const std::filesystem::path& filepath);
+        static void Clear();
     };
 }

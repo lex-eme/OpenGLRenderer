@@ -33,5 +33,6 @@ namespace Bottleneck {
 
     public:
         static Ref<Texture2D> Load(const std::filesystem::path& filepath);
+        static void Clear();
     };
 }

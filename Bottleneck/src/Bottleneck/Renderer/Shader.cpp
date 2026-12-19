@@ -20,6 +20,8 @@ namespace Bottleneck {
     }
 
     Ref<Shader> ShaderLibrary::Load(const std::filesystem::path& filepath) {
+        BN_PROFILE_FUNCTION();
+
         if (is_directory(filepath)) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());
             return nullptr;
@@ -33,5 +35,11 @@ namespace Bottleneck {
         s_shaders[filepath.filename().string()] = shader;
 
         return shader;
+    }
+
+    void ShaderLibrary::Clear() {
+        BN_PROFILE_FUNCTION();
+
+        s_shaders.clear();
     }
 }

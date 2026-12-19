@@ -34,6 +34,7 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         //Renderer2D::Shutdown();
+        s_Data = RendererData();
     }
 
     void Renderer::OnWindowResize(const uint32_t width, const uint32_t height) {

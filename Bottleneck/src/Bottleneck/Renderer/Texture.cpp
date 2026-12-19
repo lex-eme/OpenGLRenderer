@@ -29,6 +29,8 @@ namespace Bottleneck {
     }
 
     Ref<Texture2D> TextureLibrary::Load(const std::filesystem::path& filepath) {
+        BN_PROFILE_FUNCTION();
+
         if (is_directory(filepath)) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());
             return nullptr;
@@ -39,5 +41,11 @@ namespace Bottleneck {
         }
 
         return Texture2D::Create(filepath);
+    }
+
+    void TextureLibrary::Clear() {
+        BN_PROFILE_FUNCTION();
+
+        s_textures.clear();
     }
 }

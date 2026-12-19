@@ -36,10 +36,3 @@
 #include "Bottleneck/Core/Log.h"
 
 #include "Bottleneck/Debug/Instrumentor.h"
-
-#ifdef BN_PLATFORM_WINDOWS
-#include <Windows.h>
-#elif BN_PLATFORM_APPLE
-#else
-#error Only Windows and MacOS supported
-#endif
