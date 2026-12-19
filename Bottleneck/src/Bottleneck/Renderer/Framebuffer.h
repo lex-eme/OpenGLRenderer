@@ -60,8 +60,11 @@ namespace Bottleneck {
         virtual void resize(uint32_t width, uint32_t height) = 0;
         virtual int readPixel(uint32_t attachmentIndex, int x, int y) = 0;
 
+        virtual void blitFramebufferIn(const Ref<Framebuffer>& dst) = 0;
+
         virtual void clearAttachment(uint32_t attachmentIndex, int value) = 0;
 
+        [[nodiscard]] virtual uint32_t getRendererID() const = 0;
         [[nodiscard]] virtual uint32_t getColorAttachmentRendererID() const = 0;
         [[nodiscard]] virtual uint32_t getColorAttachmentRendererID(uint32_t index) const = 0;
 

@@ -57,7 +57,7 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         // Resize
-        if (FramebufferSpecification spec = m_framebuffer->getSpecification();
+        if (const FramebufferSpecification spec = m_framebuffer->getSpecification();
             m_viewportSize.x > 0.0f && m_viewportSize.y > 0.0f && // zero sized framebuffer is invalid
             (spec.Width != m_viewportSize.x || spec.Height != m_viewportSize.y)) {
             m_framebuffer->resize(static_cast<uint32_t>(m_viewportSize.x), static_cast<uint32_t>(m_viewportSize.y));

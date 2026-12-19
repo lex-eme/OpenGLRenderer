@@ -7,14 +7,12 @@ namespace Bottleneck {
     static constexpr uint32_t s_MaxFramebufferSize = 8192;
 
     namespace Utils {
-        static GLenum TextureTarget(bool multisampled) {
-            //return multisampled ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
-            return GL_TEXTURE_2D;
+        static GLenum TextureTarget(const bool multisampled) {
+            return multisampled ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
         }
 
         static void CreateTextures(bool multisampled, uint32_t* outID, const uint32_t count) {
             glCall(glGenTextures(count, outID));
-            //glBindTexture(TextureTarget(multisampled), *outID);
         }
 
         static void CreateRenderBuffers(bool multisampled, uint32_t* outID, const uint32_t count) {
@@ -22,7 +20,7 @@ namespace Bottleneck {
             glCall(glBindRenderbuffer(GL_RENDERBUFFER, *outID));
         }
 
-        static void BindTexture(bool multisampled, const uint32_t id) {
+        static void BindTexture(const bool multisampled, const uint32_t id) {
             glCall(glBindTexture(TextureTarget(multisampled), id));
         }
 
@@ -30,14 +28,18 @@ namespace Bottleneck {
             glCall(glBindRenderbuffer(GL_RENDERBUFFER, id));
         }
 
-        static void AttachColorTexture(const uint32_t id, const int samples, const GLenum internalFormat,
+        static void AttachColorTexture(const uint32_t id, int samples, const GLenum internalFormat,
                                        const GLenum format, const uint32_t width, const uint32_t height,
                                        const int index) {
             const bool multisampled = samples > 1;
             if (multisampled) {
-                glCall(glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, internalFormat, width, height, GL_FALSE));
+                glCall(
+                    glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, internalFormat, width, height, GL_TRUE))
+                ;
             } else {
-                glCall(glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, nullptr));
+                glCall(
+                    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, nullptr))
+                ;
 
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
@@ -46,13 +48,16 @@ namespace Bottleneck {
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
             }
 
-            glCall(glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + index, TextureTarget(multisampled), id, 0));
+            glCall(
+                glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + index, TextureTarget(multisampled), id, 0
+                ));
         }
 
-        static void AttachDepthTexture(const uint32_t id, const int samples, const GLenum format, const GLenum attachmentType, const uint32_t width,const uint32_t height) {
-            bool multisampled = samples > 1;
+        static void AttachDepthTexture(const uint32_t id, const int samples, const GLenum format,
+                                       const GLenum attachmentType, const uint32_t width, const uint32_t height) {
+            const bool multisampled = samples > 1;
             if (multisampled) {
-                glCall(glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, format, width, height, GL_FALSE));
+                glCall(glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, format, width, height));
             } else {
                 // Depth and stencil buffer as renderbuffer
                 glCall(glRenderbufferStorage(GL_RENDERBUFFER, format, width, height));
@@ -232,6 +237,14 @@ namespace Bottleneck {
         int pixelData;
         glCall(glReadPixels(x, y, 1, 1, GL_RED_INTEGER, GL_INT, &pixelData));
         return pixelData;
+    }
+
+    void OpenGLFramebuffer::blitFramebufferIn(const Ref<Framebuffer>& dst) {
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, m_rendererID);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dst->getRendererID());
+        glBlitFramebuffer(0, 0, m_specification.Width, m_specification.Height, 0, 0,
+                          dst->getSpecification().Width, dst->getSpecification().Height, GL_COLOR_BUFFER_BIT,
+                          GL_NEAREST);
     }
 
     void OpenGLFramebuffer::clearAttachment(const uint32_t attachmentIndex, const int value) {

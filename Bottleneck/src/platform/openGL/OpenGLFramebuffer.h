@@ -24,7 +24,11 @@ namespace Bottleneck {
         void resize(uint32_t width, uint32_t height) override;
         int readPixel(uint32_t attachmentIndex, int x, int y) override;
 
+        void blitFramebufferIn(const Ref<Framebuffer>& dst) override;
+
         void clearAttachment(uint32_t attachmentIndex, int value) override;
+
+        [[nodiscard]] uint32_t getRendererID() const override { return m_rendererID; }
         [[nodiscard]] uint32_t getColorAttachmentRendererID() const override { return m_colorAttachments[0]; }
 
         [[nodiscard]] uint32_t getColorAttachmentRendererID(const uint32_t index) const override {
