@@ -31,10 +31,10 @@ namespace Bottleneck {
     }
 
     std::pair<float, float> EditorCamera::panSpeed() const {
-        const float x = (std::min)(m_viewportWidth / 1000.0f, 2.4f); // max = 2.4f
+        const float x = std::min(m_viewportWidth / 1000.0f, 2.4f); // max = 2.4f
         float xFactor = 0.0366f * (x * x) - 0.1778f * x + 0.3021f;
 
-        const float y = (std::min)(m_viewportHeight / 1000.0f, 2.4f); // max = 2.4f
+        const float y = std::min(m_viewportHeight / 1000.0f, 2.4f); // max = 2.4f
         float yFactor = 0.0366f * (y * y) - 0.1778f * y + 0.3021f;
 
         return {xFactor, yFactor};
@@ -46,9 +46,9 @@ namespace Bottleneck {
 
     float EditorCamera::zoomSpeed() const {
         float distance = m_distance * 0.2f;
-        distance = (std::max)(distance, 0.0f);
+        distance = std::max(distance, 0.0f);
         float speed = distance * distance;
-        speed = (std::min)(speed, 100.0f); // max speed = 100
+        speed = std::min(speed, 100.0f); // max speed = 100
         return speed;
     }
 
