@@ -94,5 +94,6 @@ namespace Bottleneck {
     bool MaterialSerializer::deserializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Material runtime deserializer not implemented");
         assert(false);
+        return false;
     }
 }

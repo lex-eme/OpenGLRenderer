@@ -245,5 +245,6 @@ namespace Bottleneck {
     bool SceneSerializer::deserializeRuntime(const std::filesystem::path& filepath) {
         BN_CORE_ERROR("Scene runtime deserializer not implemented");
         assert(false);
+        return false;
     }
 }
