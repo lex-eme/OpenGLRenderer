@@ -1,6 +1,8 @@
 #ifdef BN_PLATFORM_WINDOWS
 
 #include "pch.h"
+
+#include <Windows.h>
 #include "Bottleneck/Utils/PlatformUtils.h"
 
 #include <commdlg.h>
@@ -11,6 +13,9 @@
 #include "Bottleneck/Core/Application.h"
 
 namespace Bottleneck {
+    float Time::GetTime() {
+        return glfwGetTime();
+    }
 
     std::filesystem::path FileDialogs::OpenFile(const char* filter)
     {
