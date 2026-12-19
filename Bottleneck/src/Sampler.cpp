@@ -41,7 +41,7 @@ void Sampler::setAnisotropicFilter(const float level) const {
     if (GL_EXT_texture_filter_anisotropic) {
         float maxAnisotropy = 1.0f;
         glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAnisotropy);
-        glSamplerParameterf(id, GL_TEXTURE_MAX_ANISOTROPY_EXT, glm::min(level, maxAnisotropy));
+        glSamplerParameterf(id, GL_TEXTURE_MAX_ANISOTROPY_EXT, NULL /*glm::min(level, maxAnisotropy)*/);
     }
 }
 
