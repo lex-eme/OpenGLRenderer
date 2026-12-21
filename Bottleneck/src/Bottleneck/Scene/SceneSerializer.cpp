@@ -138,7 +138,13 @@ namespace Bottleneck {
 
             const auto& meshRendererComponent = entity.getComponent<MeshRendererComponent>();
             out << YAML::Key << "Mesh" << YAML::Value << meshRendererComponent.Mesh->getPath().string();
-            out << YAML::Key << "Material" << YAML::Value << meshRendererComponent.Material->getPath().string();
+            out << YAML::Key << "Materials" << YAML::Value;
+
+            out << YAML::BeginSeq;
+            for (auto& mat : meshRendererComponent.Materials) {
+                out << YAML::Value << mat->getPath().string();
+            }
+            out << YAML::EndSeq;
 
             out << YAML::EndMap; // MeshRendererComponent
         }
@@ -243,9 +249,16 @@ namespace Bottleneck {
 
                 auto meshRendererComponent = entity["MeshRendererComponent"];
                 if (meshRendererComponent) {
-                    auto& src = deserializedEntity.addComponent<MeshRendererComponent>();
-                    src.Mesh = MeshImporter::Import(meshRendererComponent["Mesh"].as<std::string>());
-                    src.Material = MaterialLibrary::Load(meshRendererComponent["Material"].as<std::string>());
+                    auto mesh = MeshImporter::Import(meshRendererComponent["Mesh"].as<std::string>());
+                    auto& src = deserializedEntity.addComponent<MeshRendererComponent>(mesh);
+
+                    if (meshRendererComponent["Materials"].size() == mesh->getMaterialIndices().size()) {
+                        int index = 0;
+                        for (auto mat : meshRendererComponent["Materials"]) {
+                            src.Materials[index] = MaterialLibrary::Load(mat.as<std::string>());
+                            index += 1;
+                        }
+                    }
                 }
 
                 auto directionalLightComponent = entity["DirectionalLightComponent"];

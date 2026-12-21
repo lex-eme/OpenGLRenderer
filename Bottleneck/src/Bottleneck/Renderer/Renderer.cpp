@@ -85,9 +85,10 @@ namespace Bottleneck {
         auto& materialIndices = meshRenderer.Mesh->getMaterialIndices();
 
         for (int i = 0; i < vertexArrays.size(); i += 1) {
-            meshRenderer.Material->bind();
+            auto& mat = meshRenderer.Materials[materialIndices[i]];
+            mat->bind();
 
-            auto& shader = meshRenderer.Material->getShader();
+            auto& shader = mat->getShader();
             shader->setMat4("u_Model", transform);
             shader->setInt("u_EntityID", entityID);
 

@@ -5,6 +5,7 @@
 #include <glm/gtx/quaternion.hpp>
 
 #include <string>
+#include <vector>
 
 #include "Bottleneck/Scene/SceneCamera.h"
 #include "Bottleneck/Renderer/Texture.h"
@@ -68,7 +69,7 @@ namespace Bottleneck {
 
     struct MeshRendererComponent {
         Ref<Mesh> Mesh;
-        Ref<Material> Material;
+        std::vector<Ref<Material>> Materials;
 
         MeshRendererComponent() = default;
         MeshRendererComponent(const MeshRendererComponent&) = default;

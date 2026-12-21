@@ -88,6 +88,7 @@ namespace Bottleneck {
 
         for (int i = 0; i < scene->mNumMeshes; i += 1) {
             processMesh(scene->mMeshes[i], mesh);
+            mesh->m_materialNames.emplace_back(scene->mMaterials[mesh->getMaterialIndices()[i]]->GetName().C_Str());
         }
 
         return mesh;

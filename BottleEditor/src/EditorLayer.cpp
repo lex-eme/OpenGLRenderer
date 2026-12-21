@@ -135,13 +135,13 @@ namespace Bottleneck {
 
                 if (IsMeshExtension(path.extension())) {
                     Entity entity = m_activeScene->createEntity(path.filename().replace_extension().string());
-                    auto& component = entity.addComponent<MeshRendererComponent>();
-                    component.Mesh = MeshImporter::Import(path);
+                    auto mesh = MeshImporter::Import(path);
+                    entity.addComponent<MeshRendererComponent>(mesh);
                     m_sceneHierarchyPanel.setSelectedEntity(entity);
                 } else if (path.extension() == ".mat") {
                     if (m_hoveredEntity && m_hoveredEntity.hasComponent<MeshRendererComponent>()) {
                         auto& component = m_hoveredEntity.getComponent<MeshRendererComponent>();
-                        component.Material = MaterialLibrary::Load(path);
+                        component.Materials[0] = MaterialLibrary::Load(path);
                     }
                 } else {
                     openScene(path);
