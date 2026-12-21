@@ -1,5 +1,0 @@
-Material: Battery
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Lit.glsl
-Albedo: assets/models/battery/Battery_Albedo.tga

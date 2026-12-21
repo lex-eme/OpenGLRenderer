@@ -1,0 +1,27 @@
+Scene: Untitled
+Entities:
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Stronghold
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [-1.5707964, 0, 0]
+      Scale: [0.1, 0.1, 0.1]
+    MeshRendererComponent:
+      Mesh: assets/models/Stronghold/Stronghold.fbx
+      Materials:
+        - assets/models/Stronghold/Fortress.mat
+        - assets/models/Stronghold/Environment.mat
+        - assets/models/Stronghold/Sand.mat
+        - assets/models/Stronghold/Sea.mat
+        - assets/models/Stronghold/Sky.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Directional Light
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [-0.82377344, 0.22353783, -1.9101715e-07]
+      Scale: [0.9999457, 0.9999754, 0.99996597]
+    DirectionalLightComponent:
+      Color: [1, 1, 1]
+      Intensity: [0.23, 0.13, 1]

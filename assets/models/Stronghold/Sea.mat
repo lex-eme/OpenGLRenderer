@@ -1,5 +1,4 @@
-Material: Sea
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Sea
+  Type: 0
 Albedo: assets/models/Stronghold/texture_sea.jpeg

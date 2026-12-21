@@ -5,13 +5,29 @@
 #include "MaterialSerializer.h"
 
 namespace Bottleneck {
-    Material::Material() {
-        m_shader = ShaderLibrary::Load("assets/shaders/Unlit.glsl");
+    static Ref<Shader> GetShaderFromMaterialType(const MaterialType type) {
+        std::filesystem::path shaderPath;
+
+        switch (type) {
+            case MaterialType::Unlit:
+                shaderPath = "assets/shaders/Unlit.glsl";
+                break;
+            case MaterialType::Lit:
+                shaderPath = "assets/shaders/Lit.glsl";
+                break;
+        }
+
+        return ShaderLibrary::Load(shaderPath);
     }
 
-    Material::Material(const std::filesystem::path& path)
-        : m_name(path.filename().string()), m_path(path) {
-        m_shader = ShaderLibrary::Load("assets/shaders/Unlit.glsl");
+    Material::Material(const MaterialType type)
+        : m_type(type){
+        m_shader = GetShaderFromMaterialType(m_type);
+    }
+
+    Material::Material(const std::filesystem::path& path, const MaterialType type)
+        : m_name(path.filename().string()), m_path(path), m_type(type) {
+        m_shader = GetShaderFromMaterialType(m_type);
     }
 
     Material::Material(const Ref<Shader>& shader, const std::filesystem::path& path)
@@ -27,6 +43,11 @@ namespace Bottleneck {
             m_shader->setInt("u_Material.albedo", 0);
             m_albedo->bind(0);
         }
+    }
+
+    void Material::setType(const MaterialType type) {
+        m_type = type;
+        m_shader = GetShaderFromMaterialType(m_type);
     }
 
     Ref<Material> MaterialLibrary::Load(const std::filesystem::path& filepath) {

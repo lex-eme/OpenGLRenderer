@@ -1,5 +1,4 @@
-Material: Backpack
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Backpack
+  Type: 0
 Albedo: assets/models/backpack/diffuse.jpg

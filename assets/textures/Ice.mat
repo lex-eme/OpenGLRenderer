@@ -1,5 +1,4 @@
-Material: Ice
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Ice
+  Type: 0
 Albedo: assets/textures/ice.jpg

@@ -1,5 +1,4 @@
-Material: Environment
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Environment
+  Type: 1
 Albedo: assets/models/Stronghold/texture_environment.jpg

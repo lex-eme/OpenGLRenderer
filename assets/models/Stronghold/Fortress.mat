@@ -1,5 +1,4 @@
-Material: Fortress
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Fortress
+  Type: 1
 Albedo: assets/models/Stronghold/texture_building.jpeg

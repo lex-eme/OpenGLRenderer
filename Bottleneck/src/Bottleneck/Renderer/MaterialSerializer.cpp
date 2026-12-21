@@ -34,14 +34,11 @@ namespace Bottleneck {
 
         YAML::Emitter out;
         out << YAML::BeginMap;
-        out << YAML::Key << "Material" << YAML::Value << m_material->m_name;
 
         // Shader
-        out << YAML::Key << "Shader" << YAML::Value << YAML::BeginMap;
-        if (m_material->getShader()) {
-            out << YAML::Key << "Name" << YAML::Value << m_material->getShader()->getName();
-            out << YAML::Key << "Path" << YAML::Value << m_material->getShader()->getPath().string();
-        }
+        out << YAML::Key << "Material" << YAML::Value << YAML::BeginMap;
+        out << YAML::Key << "Name" << YAML::Value << m_material->m_name;
+        out << YAML::Key << "Type" << YAML::Value << static_cast<int>(m_material->m_type);
         out << YAML::EndMap;
 
         if (m_material->m_albedo) {
@@ -65,22 +62,12 @@ namespace Bottleneck {
             return false;
         }
 
-        auto materialName = data["Material"].as<std::string>();
-        BN_CORE_TRACE("Deserializing material '{0}'", materialName);
-        m_material->m_name = materialName;
-
-        // Shader
-        auto shaderNode = data["Shader"];
-        auto shaderName = shaderNode["Name"].as<std::string>();
-        std::filesystem::path shaderPath = shaderNode["Path"].as<std::string>();
-
-        if (!std::filesystem::exists(shaderPath)) {
-            BN_CORE_WARN("Shader at path '{0}' doesn't exist", shaderPath.string());
-            return false;
-        }
-
-        auto shader = ShaderLibrary::Load(shaderPath);
-        m_material->setShader(shader);
+        auto material = data["Material"];
+        auto name = material["Name"].as<std::string>();
+        BN_CORE_TRACE("Deserializing material '{0}'", name);
+        m_material->m_name = name;
+        int type = material["Type"].as<int>();
+        m_material->setType(static_cast<MaterialType>(type));
 
         // Properties
         if (auto albedoNode = data["Albedo"]) {

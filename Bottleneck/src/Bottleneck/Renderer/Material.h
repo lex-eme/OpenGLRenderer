@@ -4,6 +4,8 @@
 #include "Bottleneck/Core/Core.h"
 
 namespace Bottleneck {
+    enum class MaterialType { Unlit = 0, Lit = 1 };
+
     class Material {
         friend class MaterialSerializer;
         friend class MaterialPanel;
@@ -15,9 +17,11 @@ namespace Bottleneck {
 
         Ref<Texture2D> m_albedo;
 
+        MaterialType m_type = MaterialType::Unlit;
+
     public:
-        Material();
-        explicit Material(const std::filesystem::path& path);
+        Material(MaterialType type = MaterialType::Unlit);
+        Material(const std::filesystem::path& path, MaterialType type = MaterialType::Unlit);
         Material(const Ref<Shader>& shader, const std::filesystem::path& path);
         ~Material() = default;
 
@@ -30,7 +34,10 @@ namespace Bottleneck {
         [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
         [[nodiscard]] const std::filesystem::path& getPath() const { return m_path; }
         [[nodiscard]] const std::string& getName() const { return m_name; }
+        [[nodiscard]] MaterialType getType() const { return m_type; }
+
         void setName(const std::string& name) { m_name = name; }
+        void setType(MaterialType type);
     };
 
     class MaterialLibrary {

@@ -1,5 +1,4 @@
-Material: Vince
-Shader:
-  Name: Unlit
-  Path: assets/shaders/Unlit.glsl
+Material:
+  Name: Vince
+  Type: 0
 Albedo: assets/textures/vince.png

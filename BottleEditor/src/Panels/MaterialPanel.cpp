@@ -22,10 +22,29 @@ namespace Bottleneck {
 
             ImGui::NextColumn();
             ImGui::Text(m_selectedMaterial->getName().c_str());
+
+            // Type combo box
+            const char* matType[] = {"Unlit", "Lit"};
+            const char* currentMaterialTypeString = matType[static_cast<int>(m_selectedMaterial->getType())];
+            if (ImGui::BeginCombo("Projection", currentMaterialTypeString)) {
+                for (int i = 0; i < 2; i++) {
+                    const bool isSelected = currentMaterialTypeString == matType[i];
+                    if (ImGui::Selectable(matType[i], isSelected)) {
+                        currentMaterialTypeString = matType[i];
+                        m_selectedMaterial->setType(static_cast<MaterialType>(i));
+                    }
+
+                    if (isSelected)
+                        ImGui::SetItemDefaultFocus();
+                }
+
+                ImGui::EndCombo();
+            }
+
+            // Albedo texture
             if (ImGui::Button("tex")) {
                 BN_INFO("Texture button clicked!");
             }
-
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
                     const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
