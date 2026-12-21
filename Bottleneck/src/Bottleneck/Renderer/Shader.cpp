@@ -34,6 +34,9 @@ namespace Bottleneck {
         Ref<Shader> shader = Shader::Create(filepath);
         s_shaders[filepath.filename().string()] = shader;
 
+        shader->setUniformBufferBinding("Camera", 0);
+        shader->setUniformBufferBinding("DirectionalLight", 1);
+
         return shader;
     }
 

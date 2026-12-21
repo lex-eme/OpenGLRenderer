@@ -69,7 +69,6 @@ namespace Bottleneck {
     struct MeshRendererComponent {
         Ref<Mesh> Mesh;
         Ref<Material> Material;
-        // bool CastShadows = false;
 
         MeshRendererComponent() = default;
         MeshRendererComponent(const MeshRendererComponent&) = default;
@@ -77,5 +76,13 @@ namespace Bottleneck {
         MeshRendererComponent(const Ref<class Mesh>& mesh)
             : Mesh(mesh) {
         }
+    };
+
+    struct DirectionalLightComponent {
+        glm::vec3 Color {1.0f, 1.0f, 1.0f};
+        glm::vec3 Intensity {0.2f, 0.5f, 1.0f};
+
+        DirectionalLightComponent() = default;
+        DirectionalLightComponent(const DirectionalLightComponent&) = default;
     };
 }

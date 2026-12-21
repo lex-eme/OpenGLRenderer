@@ -19,6 +19,9 @@ namespace Bottleneck {
         uint32_t whiteTextureData = 0xffff00ff;
         texture->setData(&whiteTextureData, sizeof(uint32_t));
         m_material->setAlbedo(texture);
+
+        m_registry.on_construct<CameraComponent>().connect<&Scene::cameraComponentAdded>(this);
+        m_registry.on_construct<MeshRendererComponent>().connect<&Scene::meshRendererComponentAdded>(this);
     }
 
     Entity Scene::createEntity(const std::string& name) {
@@ -35,6 +38,19 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         m_registry.destroy(entity);
+    }
+
+    void Scene::cameraComponentAdded(entt::registry& reg, const entt::entity entity) {
+        auto& cameraComp = m_registry.get<CameraComponent>(entity);
+        if (m_viewportWidth > 0 && m_viewportHeight > 0) {
+            cameraComp.Camera.setViewportSize(m_viewportWidth, m_viewportHeight);
+        }
+    }
+
+    void Scene::meshRendererComponentAdded(entt::registry& reg, const entt::entity entity) {
+        BN_CORE_INFO("Mesh Render Component added");
+        auto& component = m_registry.get<MeshRendererComponent>(entity);
+        component.Material = m_material;
     }
 
     void Scene::onUpdateRuntime(Timestep timestep) {
@@ -70,7 +86,20 @@ namespace Bottleneck {
     }
 
     void Scene::onUpdateEditor(Timestep ts, const EditorCamera& camera) {
-        Renderer::BeginScene(camera);
+        const auto dirLightGroup = m_registry.group<DirectionalLightComponent>(entt::get<TransformComponent>);
+
+        if (dirLightGroup.size() < 1) {
+            Renderer::BeginScene(camera);
+        } else {
+            for (const auto entity: dirLightGroup) {
+                const auto& [dirLight, transform] = dirLightGroup.get(entity);
+
+                const glm::vec3 direction = glm::normalize(
+                    glm::quat(transform.Rotation) * glm::vec3(0.0f, 0.0f, -1.0f)); // local forward is -Z
+                Renderer::BeginScene(camera, dirLight, direction);
+                break;
+            }
+        }
 
         const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
         for (const auto entity: group) {
@@ -118,35 +147,5 @@ namespace Bottleneck {
                 return Entity{entity, this};
         }
         return {};
-    }
-
-    template<typename T>
-    void Scene::onComponentAdded(Entity entity, T& component) {
-        static_assert(false);
-    }
-
-    template<>
-    void Scene::onComponentAdded<TransformComponent>(Entity entity, TransformComponent& component) {
-    }
-
-    template<>
-    void Scene::onComponentAdded<CameraComponent>(Entity entity, CameraComponent& component) {
-        if (m_viewportWidth > 0 && m_viewportHeight > 0) {
-            component.Camera.setViewportSize(m_viewportWidth, m_viewportHeight);
-        }
-    }
-
-    template<>
-    void Scene::onComponentAdded<SpriteRendererComponent>(Entity entity, SpriteRendererComponent& component) {
-    }
-
-    template<>
-    void Scene::onComponentAdded<MeshRendererComponent>(Entity entity, MeshRendererComponent& component) {
-        BN_CORE_INFO("Mesh Render Component added");
-        component.Material = m_material;
-    }
-
-    template<>
-    void Scene::onComponentAdded<TagComponent>(Entity entity, TagComponent& component) {
     }
 }

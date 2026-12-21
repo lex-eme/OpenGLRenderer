@@ -21,6 +21,7 @@ namespace Bottleneck {
         static void OnWindowResize(uint32_t width, uint32_t height);
 
         static void BeginScene(const EditorCamera& camera); // set camera, lights, environments, etc
+        static void BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light, const glm::vec3& direction); // set camera, lights, environments, etc
         static void EndScene();
 
         static void Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform = glm::mat4(1.0f), int entityID = -1);

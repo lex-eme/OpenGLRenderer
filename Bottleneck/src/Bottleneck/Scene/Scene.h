@@ -27,14 +27,13 @@ namespace Bottleneck {
         Entity createEntity(const std::string& name = std::string());
         void destroyEntity(Entity entity);
 
+        void cameraComponentAdded(entt::registry& reg, entt::entity entity);
+        void meshRendererComponentAdded(entt::registry& reg, entt::entity entity);
+
         void onUpdateRuntime(Timestep ts);
         void onUpdateEditor(Timestep ts, const EditorCamera& camera);
         void onViewportResize(uint32_t width, uint32_t height);
 
         Entity getPrimaryCameraEntity();
-
-    private:
-        template<typename T>
-        void onComponentAdded(Entity entity, T& component);
     };
 }

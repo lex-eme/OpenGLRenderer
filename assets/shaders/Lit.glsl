@@ -1,0 +1,68 @@
+#type vertex
+#version 410 core
+
+layout(location = 0) in vec3 a_Position;
+layout(location = 1) in vec2 a_TexCoord;
+layout(location = 2) in vec3 a_Normal;
+
+layout(std140) uniform Camera {
+    mat4 u_ViewProjection;
+    vec3 u_CameraPos;
+};
+
+uniform mat4 u_Model;
+//uniform mat3 u_ModelNormal;
+uniform int u_EntityID;
+
+out vec2 v_TexCoord;
+out vec3 v_Normal;
+out vec3 v_WorldPosition;
+
+void main() {
+    v_TexCoord = a_TexCoord;
+    //v_Normal = u_ModelNormal * a_Normal;
+    v_Normal = transpose(inverse(mat3(u_Model))) * a_Normal;
+    v_WorldPosition = vec3(u_Model * vec4(a_Position, 1.0));
+    gl_Position = u_ViewProjection * u_Model * vec4(a_Position, 1.0);
+}
+
+#type fragment
+#version 410 core
+layout(std140) uniform Camera {
+    mat4 u_ViewProjection;
+    vec3 u_CameraPos;
+};
+
+layout(std140) uniform DirectionalLight {
+    vec3 dirDirection;
+    vec3 dirColor;
+    vec3 dirIntensity;
+};
+
+struct Material {
+    sampler2D albedo;
+};
+
+layout(location = 0) out vec4 color;
+layout(location = 1) out int id;
+
+uniform Material u_Material;
+uniform int u_EntityID;
+
+in vec2 v_TexCoord;
+in vec3 v_Normal;
+in vec3 v_WorldPosition;
+
+void main() {
+    vec3 norm = normalize(v_Normal);
+    vec3 viewDir = normalize(u_CameraPos - v_WorldPosition);
+
+    vec3 lightDir = normalize(-dirDirection);
+    float diff = max(dot(v_Normal, lightDir), 0.0);
+    vec3 reflectDir = reflect(-lightDir, v_Normal);
+    vec3 ambient = dirColor * vec3(texture(u_Material.albedo, v_TexCoord)) * dirIntensity.x;
+    vec3 diffuse = diff * dirIntensity.y * dirColor * vec3(texture(u_Material.albedo, v_TexCoord));
+    color = vec4(ambient + diffuse, 1.0);
+
+    id = u_EntityID;
+}

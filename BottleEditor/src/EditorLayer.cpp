@@ -326,6 +326,11 @@ namespace Bottleneck {
         m_sceneHierarchyPanel.setContext(m_activeScene);
 
         m_editorScenePath = std::filesystem::path();
+
+        auto entity = m_activeScene->createEntity("Directional Light");
+        entity.addComponent<DirectionalLightComponent>();
+        auto& transform = entity.getComponent<TransformComponent>();
+        transform.Rotation.x = glm::radians(-45.0f);
     }
 
     void EditorLayer::openScene() {

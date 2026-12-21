@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Bottleneck/Core/Log.h"
 #include "Bottleneck/Scene/Scene.h"
 
 namespace Bottleneck {
@@ -17,7 +16,6 @@ namespace Bottleneck {
         T& addComponent(Args&&... args) {
             assert(!hasComponent<T>());
             T& component = m_scene->m_registry.emplace<T>(m_entityHandle, std::forward<Args>(args)...);
-            m_scene->onComponentAdded<T>(*this, component);
             return component;
         }
 

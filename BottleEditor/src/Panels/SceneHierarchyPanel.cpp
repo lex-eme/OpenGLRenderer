@@ -43,6 +43,12 @@ namespace Bottleneck {
                 setSelectedEntity(entity);
             }
 
+            if (ImGui::MenuItem("Create Directional Light")) {
+                auto entity = m_context->createEntity("Directional Light");
+                entity.addComponent<DirectionalLightComponent>();
+                setSelectedEntity(entity);
+            }
+
             ImGui::EndPopup();
         }
 
@@ -289,7 +295,8 @@ namespace Bottleneck {
             ImGui::Button("Texture", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
                     std::filesystem::path relPath = std::filesystem::path(path);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
 
@@ -312,7 +319,8 @@ namespace Bottleneck {
             ImGui::Button("Mesh", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
                     std::filesystem::path relPath = std::filesystem::path(path);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
                     component.Mesh = MeshImporter::Import(texturePath.string());
@@ -323,7 +331,8 @@ namespace Bottleneck {
             ImGui::Button("Material", ImVec2(100.0f, 0.0f));
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
                     std::filesystem::path relPath = std::filesystem::path(path);
                     const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / relPath;
 
@@ -337,6 +346,12 @@ namespace Bottleneck {
             }
             ImGui::SameLine();
             ImGui::Text(component.Material->getName().c_str());
+        });
+
+        DrawComponent<DirectionalLightComponent>("Directional Light", entity, [](auto& component) {
+            ImGui::ColorEdit3("Light Color", glm::value_ptr(component.Color));
+            ImGui::DragFloat("Ambient intensity", &component.Intensity.x, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat("Diffuse intensity", &component.Intensity.y, 0.01f, 0.0f, 1.0f);
         });
     }
 

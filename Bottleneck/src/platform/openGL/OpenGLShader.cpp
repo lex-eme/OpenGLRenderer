@@ -50,7 +50,11 @@ namespace Bottleneck {
 
         // TODO: find a way to check for OpenGL errors and still get the return value
         const unsigned int index = glGetUniformBlockIndex(m_rendererID, name.c_str());
-        glCall(glUniformBlockBinding(m_rendererID, index, bindingPoint));
+        if (index != GL_INVALID_INDEX) {
+            glCall(glUniformBlockBinding(m_rendererID, index, bindingPoint));
+        } else {
+            BN_CORE_WARN("Shader '{0}' does not contain uniform block '{1}'", m_name, name);
+        }
     }
 
     void OpenGLShader::uploadUniformInt(const std::string& name, const int value) {

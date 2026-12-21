@@ -143,6 +143,17 @@ namespace Bottleneck {
             out << YAML::EndMap; // MeshRendererComponent
         }
 
+        if (entity.hasComponent<DirectionalLightComponent>()) {
+            out << YAML::Key << "DirectionalLightComponent";
+            out << YAML::BeginMap; // DirectionalLightComponent
+
+            const auto& directionalLightComponent = entity.getComponent<DirectionalLightComponent>();
+            out << YAML::Key << "Color" << YAML::Value << directionalLightComponent.Color;
+            out << YAML::Key << "Intensity" << YAML::Value << directionalLightComponent.Intensity;
+
+            out << YAML::EndMap; // DirectionalLightComponent
+        }
+
         out << YAML::EndMap; // Entity
     }
 
@@ -235,6 +246,13 @@ namespace Bottleneck {
                     auto& src = deserializedEntity.addComponent<MeshRendererComponent>();
                     src.Mesh = MeshImporter::Import(meshRendererComponent["Mesh"].as<std::string>());
                     src.Material = MaterialLibrary::Load(meshRendererComponent["Material"].as<std::string>());
+                }
+
+                auto directionalLightComponent = entity["DirectionalLightComponent"];
+                if (directionalLightComponent) {
+                    auto& src = deserializedEntity.addComponent<DirectionalLightComponent>();
+                    src.Color = directionalLightComponent["Color"].as<glm::vec3>();
+                    src.Intensity = directionalLightComponent["Intensity"].as<glm::vec3>();
                 }
             }
         }

@@ -21,7 +21,6 @@ namespace Bottleneck {
         BN_PROFILE_FUNCTION();
 
         glCall(glDeleteBuffers(1, &m_rendererID));
-        BN_CORE_INFO("Uniform buffer deleted");
     }
 
     void OpenGLUniformBuffer::setData(const void *data, const uint32_t size, const uint32_t offset) {

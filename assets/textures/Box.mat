@@ -1,0 +1,5 @@
+Material: Box
+Shader:
+  Name: Unlit
+  Path: assets/shaders/Unlit.glsl
+Albedo: assets/textures/container.png
