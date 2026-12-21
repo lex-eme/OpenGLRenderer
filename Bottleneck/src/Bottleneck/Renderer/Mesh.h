@@ -22,6 +22,7 @@ namespace Bottleneck {
 
         std::vector<Ref<VertexArray>> m_vertexArrays;
         std::vector<uint32_t> m_materialIndices;
+        std::vector<std::string> m_materialNames;
 
     public:
         Mesh(const std::filesystem::path& path);
@@ -30,6 +31,7 @@ namespace Bottleneck {
         const std::filesystem::path getPath() const { return m_path; }
         const std::vector<Ref<VertexArray>>& getVertexArrays() const { return m_vertexArrays; }
         const std::vector<uint32_t>& getMaterialIndices() const { return m_materialIndices; }
+        const std::vector<std::string>& getMaterialNames() const { return m_materialNames; }
 
         void addVertexArray(const Ref<VertexArray>& vertexArray, const uint32_t materialIndex) {
             m_vertexArrays.push_back(vertexArray);

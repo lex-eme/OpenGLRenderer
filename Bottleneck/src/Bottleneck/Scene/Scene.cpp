@@ -14,6 +14,7 @@ namespace Bottleneck {
     Scene::Scene() {
         m_material = CreateRef<Material>();
         m_material->setName("Scene");
+        m_material->setShader(ShaderLibrary::Load("assets/shaders/Lit.glsl"));
 
         const Ref<Texture2D> texture = Texture2D::Create(1, 1);
         uint32_t whiteTextureData = 0xffff00ff;
@@ -50,7 +51,9 @@ namespace Bottleneck {
     void Scene::meshRendererComponentAdded(entt::registry& reg, const entt::entity entity) {
         BN_CORE_INFO("Mesh Render Component added");
         auto& component = m_registry.get<MeshRendererComponent>(entity);
-        component.Material = m_material;
+        for (int i = 0; i < component.Mesh->getMaterialIndices().size(); i += 1) {
+            component.Materials.push_back(m_material);
+        }
     }
 
     void Scene::onUpdateRuntime(Timestep timestep) {

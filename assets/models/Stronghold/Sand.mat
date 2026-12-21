@@ -1,0 +1,5 @@
+Material: Sand
+Shader:
+  Name: Unlit
+  Path: assets/shaders/Unlit.glsl
+Albedo: assets/models/Stronghold/texture_sand.jpeg

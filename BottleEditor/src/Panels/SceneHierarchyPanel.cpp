@@ -328,24 +328,30 @@ namespace Bottleneck {
                 ImGui::EndDragDropTarget();
             }
 
-            ImGui::Button("Material", ImVec2(100.0f, 0.0f));
-            if (ImGui::BeginDragDropTarget()) {
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
-                        payload->Data);
-                    std::filesystem::path relPath = std::filesystem::path(path);
-                    const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / relPath;
+            int matIndex = 0;
+            for (auto& mat: component.Materials) {
+                ImGui::PushID(matIndex);
+                ImGui::Button(component.Mesh->getMaterialNames()[matIndex].c_str(), ImVec2(100.0f, 0.0f));
+                if (ImGui::BeginDragDropTarget()) {
+                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                        const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                            payload->Data);
+                        auto relPath = std::filesystem::path(path);
+                        const std::filesystem::path materialPath = std::filesystem::path(g_AssetPath) / relPath;
 
-                    auto material = MaterialLibrary::Load(materialPath);
+                        auto material = MaterialLibrary::Load(materialPath);
 
-                    if (material) {
-                        component.Material = material;
+                        if (material) {
+                            mat = material;
+                        }
                     }
+                    ImGui::EndDragDropTarget();
                 }
-                ImGui::EndDragDropTarget();
+                ImGui::SameLine();
+                ImGui::Text(mat->getName().c_str());
+                ImGui::PopID();
+                matIndex += 1;
             }
-            ImGui::SameLine();
-            ImGui::Text(component.Material->getName().c_str());
         });
 
         DrawComponent<DirectionalLightComponent>("Directional Light", entity, [](auto& component) {
