@@ -42,6 +42,7 @@ layout(std140) uniform DirectionalLight {
 struct Material {
     sampler2D albedo;
     sampler2D opacity;
+    sampler2D emissive;
 };
 
 layout(location = 0) out vec4 color;
@@ -67,9 +68,10 @@ void main() {
     vec3 lightDir = normalize(-dirDirection);
     float diff = max(dot(v_Normal, lightDir), 0.0);
     vec3 reflectDir = reflect(-lightDir, v_Normal);
-    vec3 ambient = dirColor * vec3(texture(u_Material.albedo, v_TexCoord)) * dirIntensity.x;
+    vec3 ambient = dirIntensity.x * dirColor * vec3(texture(u_Material.albedo, v_TexCoord));
     vec3 diffuse = diff * dirIntensity.y * dirColor * vec3(texture(u_Material.albedo, v_TexCoord));
-    color = vec4(ambient + diffuse, 1.0);
+    vec3 emission = texture(u_Material.emissive, v_TexCoord).rgb;
+    color = vec4(ambient + diffuse + emission, 1.0);
 
     id = u_EntityID;
 }

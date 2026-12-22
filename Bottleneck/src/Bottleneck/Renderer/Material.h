@@ -17,6 +17,7 @@ namespace Bottleneck {
 
         Ref<Texture2D> m_albedo;
         Ref<Texture2D> m_opacity;
+        Ref<Texture2D> m_emissive;
 
         MaterialType m_type = MaterialType::Unlit;
 
@@ -32,6 +33,7 @@ namespace Bottleneck {
 
         void setAlbedo(const Ref<Texture2D>& albedo) { m_albedo = albedo; }
         void setOpacity(const Ref<Texture2D>& opacity) { m_opacity = opacity; }
+        void setEmissive(const Ref<Texture2D>& emissive) { m_emissive = emissive; }
 
         [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
         [[nodiscard]] const std::filesystem::path& getPath() const { return m_path; }

@@ -26,6 +26,7 @@ namespace Bottleneck {
 
         m_albedo = TextureLibrary::Get("White");
         m_opacity = TextureLibrary::Get("White");
+        m_emissive = TextureLibrary::Get("Black");
     }
 
     Material::Material(const std::filesystem::path& path, const MaterialType type)
@@ -33,12 +34,14 @@ namespace Bottleneck {
         m_shader = GetShaderFromMaterialType(m_type);
         m_albedo = TextureLibrary::Get("White");
         m_opacity = TextureLibrary::Get("White");
+        m_emissive = TextureLibrary::Get("Black");
     }
 
     Material::Material(const Ref<Shader>& shader, const std::filesystem::path& path)
         : m_name(path.filename().string()), m_path(path), m_shader(shader) {
         m_albedo = TextureLibrary::Get("White");
         m_opacity = TextureLibrary::Get("White");
+        m_emissive = TextureLibrary::Get("Black");
     }
 
     void Material::bind() const {
@@ -50,6 +53,8 @@ namespace Bottleneck {
         m_albedo->bind(0);
         m_shader->setInt("u_Material.opacity", 1);
         m_opacity->bind(1);
+        m_shader->setInt("u_Material.emissive", 2);
+        m_emissive->bind(2);
     }
 
     void Material::setType(const MaterialType type) {

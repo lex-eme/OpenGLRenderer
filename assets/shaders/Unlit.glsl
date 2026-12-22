@@ -28,6 +28,7 @@ void main() {
 struct Material {
     sampler2D albedo;
     sampler2D opacity;
+    sampler2D emissive;
 };
 
 layout(location = 0) out vec4 color;

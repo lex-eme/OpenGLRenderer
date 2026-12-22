@@ -14,19 +14,23 @@ namespace Bottleneck {
         ImGui::Begin("Material");
 
         if (m_selectedMaterial) {
+            static float columnWidth = 75.0f;
+
             ImGui::Columns(2);
-            ImGui::SetColumnWidth(0, 75);
+            ImGui::SetColumnWidth(0, columnWidth);
 
             ImGui::Text("Name");
-            ImGui::Text("Albedo");
-
             ImGui::NextColumn();
             ImGui::Text(m_selectedMaterial->getName().c_str());
+            ImGui::NextColumn();
+
+            ImGui::Text("Type");
+            ImGui::NextColumn();
 
             // Type combo box
             const char* matType[] = {"Unlit", "Lit"};
             const char* currentMaterialTypeString = matType[static_cast<int>(m_selectedMaterial->getType())];
-            if (ImGui::BeginCombo("Projection", currentMaterialTypeString)) {
+            if (ImGui::BeginCombo("##Type", currentMaterialTypeString)) {
                 for (int i = 0; i < 2; i++) {
                     const bool isSelected = currentMaterialTypeString == matType[i];
                     if (ImGui::Selectable(matType[i], isSelected)) {
@@ -40,6 +44,10 @@ namespace Bottleneck {
 
                 ImGui::EndCombo();
             }
+            ImGui::NextColumn();
+
+            ImGui::Text("Albedo");
+            ImGui::NextColumn();
 
             // Albedo texture
             if (ImGui::Button("Albedo")) {
@@ -65,6 +73,10 @@ namespace Bottleneck {
 
             ImGui::SameLine();
             ImGui::Text(m_selectedMaterial->m_albedo->getName().c_str());
+            ImGui::NextColumn();
+
+            ImGui::Text("Opacity");
+            ImGui::NextColumn();
 
             // Opacity texture
             if (ImGui::Button("Opacity")) {
@@ -90,6 +102,35 @@ namespace Bottleneck {
 
             ImGui::SameLine();
             ImGui::Text(m_selectedMaterial->m_opacity->getName().c_str());
+            ImGui::NextColumn();
+
+            ImGui::Text("Emissive");
+            ImGui::NextColumn();
+
+            // Emissive texture
+            if (ImGui::Button("Emissive")) {
+                m_selectedMaterial->setEmissive(TextureLibrary::Get("Black"));
+            }
+            if (ImGui::BeginDragDropTarget()) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
+
+                    const Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
+
+                    if (texture->isLoaded()) {
+                        m_selectedMaterial->setEmissive(texture);
+                    } else {
+                        BN_WARN("Could not load texture: '{0}'", texturePath.filename().string());
+                    }
+                }
+                ImGui::EndDragDropTarget();
+            }
+
+            ImGui::SameLine();
+            ImGui::Text(m_selectedMaterial->m_emissive->getName().c_str());
 
             ImGui::Columns(1);
 
