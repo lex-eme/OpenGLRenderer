@@ -49,10 +49,12 @@ namespace Bottleneck {
 
             GLint internalFormat = 0, dataFormat = 0;
             if (channels == 4) {
-                internalFormat = GL_RGBA8;
+                // TODO: Add texture description files to set this correctly
+                internalFormat = GL_SRGB_ALPHA;
                 dataFormat = GL_RGBA;
             } else if (channels == 3) {
-                internalFormat = GL_RGB8;
+                // TODO: Add texture description files to set this correctly
+                internalFormat = GL_SRGB8;
                 dataFormat = GL_RGB;
             } else if (channels == 1) {
                 internalFormat = GL_RED;

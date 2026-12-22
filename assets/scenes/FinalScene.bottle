@@ -20,8 +20,8 @@ Entities:
       Tag: Directional Light
     TransformComponent:
       Translation: [-15.656714, 16.38879, 13.403788]
-      Rotation: [-0.6717863, -0.8627689, 0]
-      Scale: [0.9999384, 0.9999643, 0.9999586]
+      Rotation: [-0.67179084, 0.88069314, 4.8848307e-07]
+      Scale: [0.99992096, 0.99995184, 0.9999392]
     DirectionalLightComponent:
       Color: [1, 1, 1]
-      Intensity: [0.13, 0.12, 1]
+      Intensity: [0.25, 0.15, 1]

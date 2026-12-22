@@ -3,6 +3,4 @@ Material:
   Type: 0
   Shininess: 32
   Albedo: assets/models/backpack/diffuse.jpg
-  Opacity: ""
-  Emissive: ""
-  Specular: ""
+  Specular: assets/models/backpack/specular.jpg

@@ -41,19 +41,19 @@ namespace Bottleneck {
         out << YAML::Key << "Type" << YAML::Value << static_cast<int>(m_material->m_type);
         out << YAML::Key << "Shininess" << YAML::Value << m_material->m_shininess;
 
-        if (m_material->m_albedo) {
+        if (!m_material->m_albedo->getPath().empty()) {
             out << YAML::Key << "Albedo" << YAML::Value << m_material->m_albedo->getPath().string();
         }
 
-        if (m_material->m_opacity) {
+        if (!m_material->m_opacity->getPath().empty()) {
             out << YAML::Key << "Opacity" << YAML::Value << m_material->m_opacity->getPath().string();
         }
 
-        if (m_material->m_emissive) {
+        if (!m_material->m_emissive->getPath().empty()) {
             out << YAML::Key << "Emissive" << YAML::Value << m_material->m_emissive->getPath().string();
         }
 
-        if (m_material->m_specular) {
+        if (!m_material->m_specular->getPath().empty()) {
             out << YAML::Key << "Specular" << YAML::Value << m_material->m_specular->getPath().string();
         }
         out << YAML::EndMap;

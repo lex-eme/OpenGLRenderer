@@ -4,5 +4,3 @@ Material:
   Shininess: 32
   Albedo: assets/models/Stronghold/texture_sea.jpeg
   Opacity: assets/models/Stronghold/texture_sea_opacity.jpeg
-  Emissive: ""
-  Specular: ""

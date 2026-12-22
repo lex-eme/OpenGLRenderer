@@ -116,7 +116,6 @@ namespace Bottleneck {
 
         ImGui::Columns(1);
 
-        // TODO: status bar
         ImGui::End();
     }
 }

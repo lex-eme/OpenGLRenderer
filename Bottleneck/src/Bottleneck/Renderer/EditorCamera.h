@@ -6,10 +6,10 @@
 #include "Bottleneck/Event/MouseEvent.h"
 
 namespace Bottleneck {
-    class EditorCamera : public Camera {
+    class EditorCamera final : public Camera {
         float m_FOV = 45.0f, m_aspectRatio = 1.778f, m_nearClip = 0.1f, m_farClip = 1000.0f;
 
-        glm::mat4 m_viewMatrix;
+        glm::mat4 m_viewMatrix{};
         glm::vec3 m_position = {0.0f, 0.0f, 0.0f};
         glm::vec3 m_focalPoint = {0.0f, 0.0f, 0.0f};
 

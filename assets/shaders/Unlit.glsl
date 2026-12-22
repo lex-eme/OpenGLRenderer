@@ -51,5 +51,8 @@ void main() {
     }
 
     color = texture(u_Material.albedo, v_TexCoord);
+    float gamma = 2.2;
+    color.rgb = pow(color.rgb, vec3(1.0/gamma));
+
     id = u_EntityID;
 }

@@ -1,7 +1,7 @@
 Material:
   Name: Fortress
   Type: 1
-  Shininess: 46
+  Shininess: 128
   Albedo: assets/models/Stronghold/texture_building.jpeg
   Opacity: assets/models/Stronghold/texture_building_opacity.jpeg
   Emissive: assets/models/Stronghold/texture_building_emission.jpg

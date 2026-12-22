@@ -69,15 +69,18 @@ void main() {
     vec3 viewDir = normalize(u_CameraPos - v_WorldPosition);
 
     vec3 lightDir = normalize(-dirDirection);
-    vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), u_Material.shininess);
+    vec3 halfwayDir = normalize(lightDir + viewDir);
+    float spec = pow(max(dot(norm, halfwayDir), 0.0), u_Material.shininess);
 
     float diff = max(dot(v_Normal, lightDir), 0.0);
     vec3 ambient = dirIntensity.x * dirColor * vec3(texture(u_Material.albedo, v_TexCoord));
     vec3 diffuse = diff * dirIntensity.y * dirColor * vec3(texture(u_Material.albedo, v_TexCoord));
     vec3 specular = dirIntensity.z * spec * vec3(texture(u_Material.specular, v_TexCoord));
     vec3 emission = texture(u_Material.emissive, v_TexCoord).rgb;
+
     color = vec4(ambient + diffuse + specular + emission, opacity);
+    float gamma = 2.2;
+    color.rgb = pow(color.rgb, vec3(1.0/gamma));
 
     id = u_EntityID;
 }
