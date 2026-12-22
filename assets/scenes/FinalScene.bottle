@@ -2,16 +2,6 @@ Scene: Untitled
 Entities:
   - Entity: 12837192831273
     TagComponent:
-      Tag: Directional Light
-    TransformComponent:
-      Translation: [0, 0, 0]
-      Rotation: [2.3178234, 0.45308766, -3.1415908]
-      Scale: [0.99994284, 0.99997276, 0.99996203]
-    DirectionalLightComponent:
-      Color: [1, 1, 1]
-      Intensity: [0.06, 0.07, 1]
-  - Entity: 12837192831273
-    TagComponent:
       Tag: Stronghold
     TransformComponent:
       Translation: [0, 0, 0]
@@ -25,3 +15,13 @@ Entities:
         - assets/models/Stronghold/Sand.mat
         - assets/models/Stronghold/Sea.mat
         - assets/models/Stronghold/Sky.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Directional Light
+    TransformComponent:
+      Translation: [-15.656714, 16.38879, 13.403788]
+      Rotation: [-0.6717863, -0.8627689, 0]
+      Scale: [0.9999384, 0.9999643, 0.9999586]
+    DirectionalLightComponent:
+      Color: [1, 1, 1]
+      Intensity: [0.13, 0.12, 1]

@@ -18,6 +18,9 @@ namespace Bottleneck {
         Ref<Texture2D> m_albedo;
         Ref<Texture2D> m_opacity;
         Ref<Texture2D> m_emissive;
+        Ref<Texture2D> m_specular;
+
+        float m_shininess = 32.0f;
 
         MaterialType m_type = MaterialType::Unlit;
 
@@ -34,6 +37,7 @@ namespace Bottleneck {
         void setAlbedo(const Ref<Texture2D>& albedo) { m_albedo = albedo; }
         void setOpacity(const Ref<Texture2D>& opacity) { m_opacity = opacity; }
         void setEmissive(const Ref<Texture2D>& emissive) { m_emissive = emissive; }
+        void setSpecular(const Ref<Texture2D>& specular) { m_specular = specular; }
 
         [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
         [[nodiscard]] const std::filesystem::path& getPath() const { return m_path; }
@@ -42,6 +46,9 @@ namespace Bottleneck {
 
         void setName(const std::string& name) { m_name = name; }
         void setType(MaterialType type);
+
+    private:
+        void setDefaultTextures();
     };
 
     class MaterialLibrary {

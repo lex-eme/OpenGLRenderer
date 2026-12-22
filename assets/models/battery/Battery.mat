@@ -1,4 +1,8 @@
 Material:
   Name: Battery
   Type: 0
-Albedo: assets/models/battery/Battery_Albedo.tga
+  Shininess: 32
+  Albedo: assets/models/battery/Battery_Albedo.tga
+  Opacity: ""
+  Emissive: ""
+  Specular: ""

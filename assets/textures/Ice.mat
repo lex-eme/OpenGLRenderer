@@ -1,4 +1,8 @@
 Material:
   Name: Ice
   Type: 0
-Albedo: assets/textures/ice.jpg
+  Shininess: 32
+  Albedo: assets/textures/ice.jpg
+  Opacity: ""
+  Emissive: ""
+  Specular: ""

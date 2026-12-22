@@ -1,4 +1,8 @@
 Material:
   Name: Sea
-  Type: 0
-Albedo: assets/models/Stronghold/texture_sea.jpeg
+  Type: 1
+  Shininess: 32
+  Albedo: assets/models/Stronghold/texture_sea.jpeg
+  Opacity: assets/models/Stronghold/texture_sea_opacity.jpeg
+  Emissive: ""
+  Specular: ""

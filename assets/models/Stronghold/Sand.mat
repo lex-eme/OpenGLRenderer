@@ -1,4 +1,8 @@
 Material:
   Name: Sand
-  Type: 0
-Albedo: assets/models/Stronghold/texture_sand.jpeg
+  Type: 1
+  Shininess: 32
+  Albedo: assets/models/Stronghold/texture_sand.jpeg
+  Opacity: ""
+  Emissive: ""
+  Specular: ""

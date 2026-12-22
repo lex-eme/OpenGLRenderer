@@ -1,4 +1,8 @@
 Material:
   Name: Box
   Type: 0
-Albedo: assets/textures/container.png
+  Shininess: 32
+  Albedo: assets/textures/container.png
+  Opacity: ""
+  Emissive: ""
+  Specular: assets/textures/container_specular.png

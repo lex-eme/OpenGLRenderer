@@ -358,6 +358,7 @@ namespace Bottleneck {
             ImGui::ColorEdit3("Light Color", glm::value_ptr(component.Color));
             ImGui::DragFloat("Ambient intensity", &component.Intensity.x, 0.01f, 0.0f, 1.0f);
             ImGui::DragFloat("Diffuse intensity", &component.Intensity.y, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat("Specular intensity", &component.Intensity.z, 0.01f, 0.0f, 1.0f);
         });
     }
 

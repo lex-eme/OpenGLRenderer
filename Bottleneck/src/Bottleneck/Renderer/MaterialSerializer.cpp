@@ -39,7 +39,7 @@ namespace Bottleneck {
         out << YAML::Key << "Material" << YAML::Value << YAML::BeginMap;
         out << YAML::Key << "Name" << YAML::Value << m_material->m_name;
         out << YAML::Key << "Type" << YAML::Value << static_cast<int>(m_material->m_type);
-        out << YAML::EndMap;
+        out << YAML::Key << "Shininess" << YAML::Value << m_material->m_shininess;
 
         if (m_material->m_albedo) {
             out << YAML::Key << "Albedo" << YAML::Value << m_material->m_albedo->getPath().string();
@@ -52,6 +52,11 @@ namespace Bottleneck {
         if (m_material->m_emissive) {
             out << YAML::Key << "Emissive" << YAML::Value << m_material->m_emissive->getPath().string();
         }
+
+        if (m_material->m_specular) {
+            out << YAML::Key << "Specular" << YAML::Value << m_material->m_specular->getPath().string();
+        }
+        out << YAML::EndMap;
 
         std::ofstream fout(filepath);
         fout << out.c_str();
@@ -76,23 +81,36 @@ namespace Bottleneck {
         m_material->m_name = name;
         int type = material["Type"].as<int>();
         m_material->setType(static_cast<MaterialType>(type));
+        m_material->m_shininess = material["Shininess"].as<float>();
 
         // Properties
-        if (auto albedoNode = data["Albedo"]) {
-            std::filesystem::path albedoPath = albedoNode.as<std::string>();
-            m_material->m_albedo = TextureLibrary::Load(albedoPath);
+        if (auto albedoNode = material["Albedo"]) {
+            std::filesystem::path texturePath = albedoNode.as<std::string>();
+            if (auto texture = TextureLibrary::Load(texturePath)) {
+                m_material->m_albedo = texture;
+            }
         }
 
-        if (auto opacityNode = data["Opacity"]) {
-            std::filesystem::path opacityPath = opacityNode.as<std::string>();
-            m_material->m_opacity = TextureLibrary::Load(opacityPath);
+        if (auto opacityNode = material["Opacity"]) {
+            std::filesystem::path texturePath = opacityNode.as<std::string>();
+            if (auto texture = TextureLibrary::Load(texturePath)) {
+                m_material->m_opacity = texture;
+            }
         }
 
-        if (auto opacityNode = data["Emissive"]) {
-            std::filesystem::path emissivePath = opacityNode.as<std::string>();
-            m_material->m_emissive = TextureLibrary::Load(emissivePath);
+        if (auto emissiveNode = material["Emissive"]) {
+            std::filesystem::path texturePath = emissiveNode.as<std::string>();
+            if (auto texture = TextureLibrary::Load(texturePath)) {
+                m_material->m_emissive = texture;
+            }
         }
 
+        if (auto specularNode = material["Specular"]) {
+            std::filesystem::path texturePath = specularNode.as<std::string>();
+            if (auto texture = TextureLibrary::Load(texturePath)) {
+                m_material->m_specular = texture;
+            }
+        }
 
         return true;
     }

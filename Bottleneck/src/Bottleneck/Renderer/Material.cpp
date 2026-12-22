@@ -24,24 +24,18 @@ namespace Bottleneck {
         : m_type(type) {
         m_shader = GetShaderFromMaterialType(m_type);
 
-        m_albedo = TextureLibrary::Get("White");
-        m_opacity = TextureLibrary::Get("White");
-        m_emissive = TextureLibrary::Get("Black");
+        setDefaultTextures();
     }
 
     Material::Material(const std::filesystem::path& path, const MaterialType type)
         : m_name(path.filename().string()), m_path(path), m_type(type) {
         m_shader = GetShaderFromMaterialType(m_type);
-        m_albedo = TextureLibrary::Get("White");
-        m_opacity = TextureLibrary::Get("White");
-        m_emissive = TextureLibrary::Get("Black");
+        setDefaultTextures();
     }
 
     Material::Material(const Ref<Shader>& shader, const std::filesystem::path& path)
         : m_name(path.filename().string()), m_path(path), m_shader(shader) {
-        m_albedo = TextureLibrary::Get("White");
-        m_opacity = TextureLibrary::Get("White");
-        m_emissive = TextureLibrary::Get("Black");
+        setDefaultTextures();
     }
 
     void Material::bind() const {
@@ -55,11 +49,21 @@ namespace Bottleneck {
         m_opacity->bind(1);
         m_shader->setInt("u_Material.emissive", 2);
         m_emissive->bind(2);
+        m_shader->setInt("u_Material.specular", 3);
+        m_specular->bind(3);
+        m_shader->setFloat("u_Material.shininess", m_shininess);
     }
 
     void Material::setType(const MaterialType type) {
         m_type = type;
         m_shader = GetShaderFromMaterialType(m_type);
+    }
+
+    void Material::setDefaultTextures() {
+        m_albedo = TextureLibrary::Get("White");
+        m_opacity = TextureLibrary::Get("White");
+        m_emissive = TextureLibrary::Get("Black");
+        m_specular = TextureLibrary::Get("Black");
     }
 
     void MaterialLibrary::Add(const std::string& name, const Ref<Material>& material) {

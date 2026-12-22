@@ -1,4 +1,8 @@
 Material:
   Name: Backpack
   Type: 0
-Albedo: assets/models/backpack/diffuse.jpg
+  Shininess: 32
+  Albedo: assets/models/backpack/diffuse.jpg
+  Opacity: ""
+  Emissive: ""
+  Specular: ""

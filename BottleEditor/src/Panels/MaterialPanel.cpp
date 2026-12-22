@@ -131,8 +131,40 @@ namespace Bottleneck {
 
             ImGui::SameLine();
             ImGui::Text(m_selectedMaterial->m_emissive->getName().c_str());
+            ImGui::NextColumn();
+
+            ImGui::Text("Specular");
+            ImGui::NextColumn();
+
+            // Specular texture
+            if (ImGui::Button("Specular")) {
+                m_selectedMaterial->setSpecular(TextureLibrary::Get("Black"));
+            }
+            if (ImGui::BeginDragDropTarget()) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
+
+                    const Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
+
+                    if (texture->isLoaded()) {
+                        m_selectedMaterial->setSpecular(texture);
+                    } else {
+                        BN_WARN("Could not load texture: '{0}'", texturePath.filename().string());
+                    }
+                }
+                ImGui::EndDragDropTarget();
+            }
+
+            ImGui::SameLine();
+            ImGui::Text(m_selectedMaterial->m_specular->getName().c_str());
+            ImGui::NextColumn();
 
             ImGui::Columns(1);
+
+            ImGui::DragFloat("Shininess", &m_selectedMaterial->m_shininess, 2.0f, 8.0f, 256.0f);
 
             if (ImGui::Button("Save")) {
                 const MaterialSerializer serializer(m_selectedMaterial);
