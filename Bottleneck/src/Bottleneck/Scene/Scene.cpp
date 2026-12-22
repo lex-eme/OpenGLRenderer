@@ -16,10 +16,12 @@ namespace Bottleneck {
         m_material->setName("Scene");
         m_material->setShader(ShaderLibrary::Load("assets/shaders/Lit.glsl"));
 
-        const Ref<Texture2D> texture = Texture2D::Create(1, 1);
-        uint32_t whiteTextureData = 0xffff00ff;
-        texture->setData(&whiteTextureData, sizeof(uint32_t));
+        const Ref<Texture2D> texture = Texture2D::Create("Cyan", 1, 1);
+        uint32_t cyanTextureData = 0xffff00ff;
+        texture->setData(&cyanTextureData, sizeof(uint32_t));
+        TextureLibrary::Add(texture);
         m_material->setAlbedo(texture);
+        m_material->setOpacity(texture);
 
         m_registry.on_construct<CameraComponent>().connect<&Scene::cameraComponentAdded>(this);
         m_registry.on_construct<MeshRendererComponent>().connect<&Scene::meshRendererComponentAdded>(this);

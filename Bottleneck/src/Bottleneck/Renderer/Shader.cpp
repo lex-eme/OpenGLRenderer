@@ -22,7 +22,7 @@ namespace Bottleneck {
     Ref<Shader> ShaderLibrary::Load(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
-        if (is_directory(filepath)) {
+        if (is_directory(filepath) || filepath.empty()) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());
             return nullptr;
         }

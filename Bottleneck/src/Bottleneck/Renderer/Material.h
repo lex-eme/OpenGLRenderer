@@ -16,6 +16,7 @@ namespace Bottleneck {
         Ref<Shader> m_shader;
 
         Ref<Texture2D> m_albedo;
+        Ref<Texture2D> m_opacity;
 
         MaterialType m_type = MaterialType::Unlit;
 
@@ -30,6 +31,7 @@ namespace Bottleneck {
         void setShader(const Ref<Shader>& shader) { m_shader = shader; }
 
         void setAlbedo(const Ref<Texture2D>& albedo) { m_albedo = albedo; }
+        void setOpacity(const Ref<Texture2D>& opacity) { m_opacity = opacity; }
 
         [[nodiscard]] const Ref<Shader>& getShader() const { return m_shader; }
         [[nodiscard]] const std::filesystem::path& getPath() const { return m_path; }
@@ -44,7 +46,9 @@ namespace Bottleneck {
         inline static std::unordered_map<std::string, Ref<Material>> s_materials = {};
 
     public:
+        static void Add(const std::string& name, const Ref<Material>& material);
         static Ref<Material> Load(const std::filesystem::path& filepath);
+        static Ref<Material> Get(const std::string& name);
         static void Clear();
     };
 }

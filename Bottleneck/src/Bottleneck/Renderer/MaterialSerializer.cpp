@@ -45,6 +45,10 @@ namespace Bottleneck {
             out << YAML::Key << "Albedo" << YAML::Value << m_material->m_albedo->getPath().string();
         }
 
+        if (m_material->m_opacity) {
+            out << YAML::Key << "Opacity" << YAML::Value << m_material->m_opacity->getPath().string();
+        }
+
         std::ofstream fout(filepath);
         fout << out.c_str();
     }
@@ -73,6 +77,17 @@ namespace Bottleneck {
         if (auto albedoNode = data["Albedo"]) {
             std::filesystem::path albedoPath = albedoNode.as<std::string>();
             m_material->m_albedo = TextureLibrary::Load(albedoPath);
+        }
+        if (!m_material->m_albedo) {
+            m_material->m_albedo = TextureLibrary::Get("White");
+        }
+
+        if (auto opacityNode = data["Opacity"]) {
+            std::filesystem::path opacityPath = opacityNode.as<std::string>();
+            m_material->m_opacity = TextureLibrary::Load(opacityPath);
+        }
+        if (!m_material->m_opacity) {
+            m_material->m_opacity = TextureLibrary::Get("White");
         }
 
         return true;

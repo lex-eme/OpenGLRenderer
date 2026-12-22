@@ -88,9 +88,7 @@ namespace Bottleneck {
         s_Data.QuadVertexArray->setIndexBuffer(quadIB);
         delete[] quadIndices;
 
-        s_Data.WhiteTexture = Texture2D::Create(1, 1);
-        uint32_t whiteTextureData = 0xffffffff;
-        s_Data.WhiteTexture->setData(&whiteTextureData, sizeof(uint32_t));
+        s_Data.WhiteTexture = TextureLibrary::Get("White");
 
         int32_t samplers[Renderer2DData::MaxTextureSlots];
         for (uint32_t i = 0; i < Renderer2DData::MaxTextureSlots; i += 1)
@@ -114,7 +112,6 @@ namespace Bottleneck {
         s_Data.QuadVertexPositions[1] = {0.5f, -0.5f, 0.0f, 1.0f};
         s_Data.QuadVertexPositions[2] = {0.5f, 0.5f, 0.0f, 1.0f};
         s_Data.QuadVertexPositions[3] = {-0.5f, 0.5f, 0.0f, 1.0f};
-
     }
 
     void Renderer2D::Shutdown() {

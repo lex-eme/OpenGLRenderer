@@ -21,17 +21,24 @@ namespace Bottleneck {
     }
 
     Material::Material(const MaterialType type)
-        : m_type(type){
+        : m_type(type) {
         m_shader = GetShaderFromMaterialType(m_type);
+
+        m_albedo = TextureLibrary::Get("White");
+        m_opacity = TextureLibrary::Get("White");
     }
 
     Material::Material(const std::filesystem::path& path, const MaterialType type)
         : m_name(path.filename().string()), m_path(path), m_type(type) {
         m_shader = GetShaderFromMaterialType(m_type);
+        m_albedo = TextureLibrary::Get("White");
+        m_opacity = TextureLibrary::Get("White");
     }
 
     Material::Material(const Ref<Shader>& shader, const std::filesystem::path& path)
         : m_name(path.filename().string()), m_path(path), m_shader(shader) {
+        m_albedo = TextureLibrary::Get("White");
+        m_opacity = TextureLibrary::Get("White");
     }
 
     void Material::bind() const {
@@ -39,10 +46,10 @@ namespace Bottleneck {
 
         m_shader->bind();
 
-        if (m_albedo) {
-            m_shader->setInt("u_Material.albedo", 0);
-            m_albedo->bind(0);
-        }
+        m_shader->setInt("u_Material.albedo", 0);
+        m_albedo->bind(0);
+        m_shader->setInt("u_Material.opacity", 1);
+        m_opacity->bind(1);
     }
 
     void Material::setType(const MaterialType type) {
@@ -50,10 +57,14 @@ namespace Bottleneck {
         m_shader = GetShaderFromMaterialType(m_type);
     }
 
+    void MaterialLibrary::Add(const std::string& name, const Ref<Material>& material) {
+        s_materials[name] = material;
+    }
+
     Ref<Material> MaterialLibrary::Load(const std::filesystem::path& filepath) {
         BN_PROFILE_FUNCTION();
 
-        if (is_directory(filepath)) {
+        if (is_directory(filepath) || filepath.empty()) {
             BN_CORE_WARN("'{0}' is not a file", filepath.string());
             return nullptr;
         }
@@ -78,6 +89,14 @@ namespace Bottleneck {
         BN_CORE_INFO("Add material '{0}' to library", material->getName());
         s_materials[filepath.filename().string()] = material;
         return material;
+    }
+
+    Ref<Material> MaterialLibrary::Get(const std::string& name) {
+        if (s_materials.contains(name)) {
+            return s_materials[name];
+        }
+
+        return nullptr;
     }
 
     void MaterialLibrary::Clear() {

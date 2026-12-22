@@ -42,12 +42,13 @@ namespace Bottleneck {
             }
 
             // Albedo texture
-            if (ImGui::Button("tex")) {
-                BN_INFO("Texture button clicked!");
+            if (ImGui::Button("Albedo")) {
+                m_selectedMaterial->setAlbedo(TextureLibrary::Get("White"));
             }
             if (ImGui::BeginDragDropTarget()) {
                 if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
                     std::filesystem::path relPath = std::filesystem::path(path);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
 
@@ -63,9 +64,32 @@ namespace Bottleneck {
             }
 
             ImGui::SameLine();
-            ImGui::Text(m_selectedMaterial->m_albedo
-                            ? m_selectedMaterial->m_albedo->getPath().filename().string().c_str()
-                            : "None");
+            ImGui::Text(m_selectedMaterial->m_albedo->getName().c_str());
+
+            // Opacity texture
+            if (ImGui::Button("Opacity")) {
+                m_selectedMaterial->setOpacity(TextureLibrary::Get("White"));
+            }
+            if (ImGui::BeginDragDropTarget()) {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
+                    const std::filesystem::path::value_type* path = static_cast<std::filesystem::path::value_type*>(
+                        payload->Data);
+                    std::filesystem::path relPath = std::filesystem::path(path);
+                    const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
+
+                    const Ref<Texture2D> texture = TextureLibrary::Load(texturePath.string());
+
+                    if (texture->isLoaded()) {
+                        m_selectedMaterial->setOpacity(texture);
+                    } else {
+                        BN_WARN("Could not load texture: '{0}'", texturePath.filename().string());
+                    }
+                }
+                ImGui::EndDragDropTarget();
+            }
+
+            ImGui::SameLine();
+            ImGui::Text(m_selectedMaterial->m_opacity->getName().c_str());
 
             ImGui::Columns(1);
 

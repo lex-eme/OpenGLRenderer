@@ -7,8 +7,8 @@
 #include "stb_image.h"
 
 namespace Bottleneck {
-    OpenGLTexture2D::OpenGLTexture2D(const uint32_t width, const uint32_t height)
-        : m_width(width), m_height(height) {
+    OpenGLTexture2D::OpenGLTexture2D(const std::string& name, const uint32_t width, const uint32_t height)
+        : m_name(name), m_width(width), m_height(height) {
         BN_PROFILE_FUNCTION();
 
         m_internalFormat = GL_RGBA8;
@@ -28,7 +28,7 @@ namespace Bottleneck {
     }
 
     OpenGLTexture2D::OpenGLTexture2D(const std::filesystem::path& path)
-        : m_path(path) {
+        : m_path(path), m_name(path.filename().string()) {
         BN_PROFILE_FUNCTION();
 
         int width;
@@ -97,6 +97,7 @@ namespace Bottleneck {
         assert(size == (m_width * m_height * bytesPerPixel));
         glCall(glBindTexture(GL_TEXTURE_2D, m_RendererID));
         glCall(glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_width, m_height, m_dataFormat, GL_UNSIGNED_BYTE, data));
+        m_isLoaded = true;
     }
 
     void OpenGLTexture2D::bind(const uint32_t slot) const {

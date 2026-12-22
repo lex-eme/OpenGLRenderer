@@ -27,6 +27,7 @@ void main() {
 
 struct Material {
     sampler2D albedo;
+    sampler2D opacity;
 };
 
 layout(location = 0) out vec4 color;
@@ -39,6 +40,12 @@ in vec2 v_TexCoord;
 in vec3 v_Normal;
 
 void main() {
+    float opacity = texture(u_Material.opacity, v_TexCoord).r;
+
+    if (opacity < 0.1f) {
+        discard;
+    }
+
     color = texture(u_Material.albedo, v_TexCoord);
     id = u_EntityID;
 }

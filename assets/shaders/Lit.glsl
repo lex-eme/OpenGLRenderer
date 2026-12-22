@@ -41,6 +41,7 @@ layout(std140) uniform DirectionalLight {
 
 struct Material {
     sampler2D albedo;
+    sampler2D opacity;
 };
 
 layout(location = 0) out vec4 color;
@@ -54,6 +55,12 @@ in vec3 v_Normal;
 in vec3 v_WorldPosition;
 
 void main() {
+    float opacity = texture(u_Material.opacity, v_TexCoord).r;
+
+    if (opacity < 0.1f) {
+        discard;
+    }
+
     vec3 norm = normalize(v_Normal);
     vec3 viewDir = normalize(u_CameraPos - v_WorldPosition);
 

@@ -17,6 +17,7 @@ namespace Bottleneck {
         virtual void bind(uint32_t slot) const = 0;
 
         [[nodiscard]] virtual bool isLoaded() const = 0;
+        [[nodiscard]] virtual const std::string& getName() const = 0;
         [[nodiscard]] virtual const std::filesystem::path& getPath() const = 0;
 
         virtual bool operator==(const Texture& other) const = 0;
@@ -24,7 +25,7 @@ namespace Bottleneck {
 
     class Texture2D : public Texture {
     public:
-        static Ref<Texture2D> Create(uint32_t width, uint32_t height);
+        static Ref<Texture2D> Create(const std::string& name, uint32_t width, uint32_t height);
         static Ref<Texture2D> Create(const std::filesystem::path& path);
     };
 
@@ -32,7 +33,9 @@ namespace Bottleneck {
         inline static std::unordered_map<std::string, Ref<Texture2D>> s_textures = {};
 
     public:
+        static void Add(const Ref<Texture2D>& texture);
         static Ref<Texture2D> Load(const std::filesystem::path& filepath);
+        static Ref<Texture2D> Get(const std::string& name);
         static void Clear();
     };
 }
