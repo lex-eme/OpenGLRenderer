@@ -105,7 +105,7 @@ namespace Bottleneck {
 
         ImGuiStyle& style = ImGui::GetStyle();
         const float minWinSizeX = style.WindowMinSize.x;
-        style.WindowMinSize.x = 370.0f;
+        style.WindowMinSize.x = 300.0f;
         ImGui::DockSpaceOverViewport();
         style.WindowMinSize.x = minWinSizeX;
 
