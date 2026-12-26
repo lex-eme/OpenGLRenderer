@@ -12,6 +12,7 @@ namespace Bottleneck {
         std::filesystem::path m_editorScenePath;
 
         Ref<Framebuffer> m_framebuffer;
+        Ref<Framebuffer> m_shadowMapFramebuffer;
 
         bool m_viewportFocused = false;
         bool m_viewportHovered = false;

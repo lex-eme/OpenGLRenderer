@@ -121,7 +121,6 @@ namespace Bottleneck {
         }
 
         m_minimized = false;
-        Renderer::OnWindowResize(event.getWidth(), event.getHeight());
 
         return false;
     }

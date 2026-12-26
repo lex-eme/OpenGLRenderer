@@ -359,6 +359,11 @@ namespace Bottleneck {
             ImGui::DragFloat("Ambient intensity", &component.Intensity.x, 0.01f, 0.0f, 1.0f);
             ImGui::DragFloat("Diffuse intensity", &component.Intensity.y, 0.01f, 0.0f, 1.0f);
             ImGui::DragFloat("Specular intensity", &component.Intensity.z, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat("Distance", &component.Distance, 1.0f);
+            ImGui::DragFloat("Left", &component.Right, 1.0f);
+            ImGui::DragFloat("Top", &component.Top, 1.0f);
+            ImGui::DragFloat("Near", &component.Near, 1.0f);
+            ImGui::DragFloat("Far", &component.Far, 1.0f);
         });
     }
 

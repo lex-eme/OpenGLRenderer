@@ -36,6 +36,17 @@ namespace Bottleneck {
         viewportSpec.Height = 720;
 
         m_framebuffer = Framebuffer::Create(viewportSpec);
+
+        FramebufferSpecification shadowSpec;
+        shadowSpec.Attachments = {
+            FramebufferTextureFormat::DEPTH_TEXTURE
+        };
+
+        shadowSpec.Width = 1024;
+        shadowSpec.Height = 1024;
+
+        m_shadowMapFramebuffer = Framebuffer::Create(shadowSpec);
+
         m_activeScene = CreateRef<Scene>();
 
         if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1) {
@@ -44,7 +55,7 @@ namespace Bottleneck {
             serializer.deserialize(sceneFilePath);
         }
 
-        m_editorCamera = EditorCamera(30.0f, 1.778f, 0.1f, 1000.0f);
+        m_editorCamera = EditorCamera(45.0f, 1.778f, 0.1f, 1000.0f);
         m_sceneHierarchyPanel.setContext(m_activeScene);
         m_contentBrowserPanel.setContext(&m_materialPanel);
     }
@@ -70,16 +81,25 @@ namespace Bottleneck {
         m_editorCamera.onUpdate(timestep);
 
         // Render
-        //Renderer2D::ResetStats();
         Renderer::ResetStats();
+
+        m_activeScene->onUpdateEditorBegin(m_editorCamera, m_shadowMapFramebuffer->getDepthAttachmentRendererID());
+
+        // Shadow pass
+        m_shadowMapFramebuffer->bind();
+        RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, false);
+        m_activeScene->onUpdateEditorShadow(timestep);
+        m_shadowMapFramebuffer->unbind();
+
+        // Color pass
         m_framebuffer->bind();
         RenderCommand::SetClearColor({0.1f, 0.2f, 0.5f, 1});
         RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, true);
 
         m_framebuffer->clearAttachment(1, -1);
-
-        // Update scene
-        m_activeScene->onUpdateEditor(timestep, m_editorCamera);
+        m_activeScene->onUpdateEditor(timestep);
 
         auto [mx, my] = ImGui::GetMousePos();
         mx -= m_viewportBounds[0].x;
@@ -129,7 +149,8 @@ namespace Bottleneck {
 
         if (ImGui::BeginDragDropTarget()) {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM")) {
-                const std::filesystem::path::value_type* pathString = static_cast<std::filesystem::path::value_type*>(payload->Data);
+                const std::filesystem::path::value_type* pathString = static_cast<std::filesystem::path::value_type*>(
+                    payload->Data);
                 std::filesystem::path relPath = std::filesystem::path(pathString);
                 const std::filesystem::path path = std::filesystem::path(g_AssetPath) / relPath;
 
@@ -172,8 +193,9 @@ namespace Bottleneck {
             const bool snap = Input::IsKeyPressed(Key::LeftControl);
             float snapValue = 0.5f; // Snap to 0.5m for translation/scale
             // Snap to 45 degrees for rotation
-            if (m_gizmoType == ImGuizmo::OPERATION::ROTATE)
+            if (m_gizmoType == ImGuizmo::OPERATION::ROTATE) {
                 snapValue = 45.0f;
+            }
 
             const float snapValues[3] = {snapValue, snapValue, snapValue};
 
@@ -235,12 +257,10 @@ namespace Bottleneck {
 
         ImGui::Text("Hovered Entity: %s", name.c_str());
 
-        //const auto stats = Renderer2D::GetStats();
-
         const auto stats = Renderer::GetStats();
         auto io = ImGui::GetIO();
         ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
-        ImGui::Text("Renderer2D Stats:");
+        ImGui::Text("Renderer Stats:");
         ImGui::Text("Draw Calls: %d", stats.DrawCalls);
         ImGui::Text("Vertices: %d", stats.GetTotalIndexCount());
         ImGui::Text("Triangles: %d", stats.GetTotalTriCount());
@@ -335,7 +355,6 @@ namespace Bottleneck {
 
     void EditorLayer::openScene() {
         BN_TRACE("Open scene");
-        //std::string filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         const std::filesystem::path filepath = FileDialogs::OpenFile("Bottle Scene (*.bottle)\0*.bottle\0");
         if (!filepath.empty()) {
             openScene(filepath);
@@ -370,7 +389,6 @@ namespace Bottleneck {
 
     void EditorLayer::saveSceneAs() {
         BN_TRACE("Save scene as");
-        //const std::string filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
         auto filepath = FileDialogs::SaveFile("Bottle Scene (*.bottle)\0*.bottle\0");
         if (!filepath.empty()) {
             filepath.replace_extension(".bottle");

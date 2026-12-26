@@ -82,6 +82,11 @@ namespace Bottleneck {
     struct DirectionalLightComponent {
         glm::vec3 Color {1.0f, 1.0f, 1.0f};
         glm::vec3 Intensity {0.2f, 0.5f, 1.0f};
+        float Distance = 10.0f;
+        float Right = 20.0f;
+        float Top = 20.0f;
+        float Near = 1.0f;
+        float Far = 200.0f;
 
         DirectionalLightComponent() = default;
         DirectionalLightComponent(const DirectionalLightComponent&) = default;

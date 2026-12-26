@@ -13,7 +13,8 @@ namespace Bottleneck {
         RED_INTEGER,
 
         // Depth/stencil
-        DEPTH24STENCIL8,
+        DEPTH_TEXTURE,      // stored in a texture
+        DEPTH24STENCIL8,    // stored in a renderbuffer
 
         // Defaults
         Depth = DEPTH24STENCIL8
@@ -63,10 +64,12 @@ namespace Bottleneck {
         virtual void blitFramebufferIn(const Ref<Framebuffer>& dst) = 0;
 
         virtual void clearAttachment(uint32_t attachmentIndex, int value) = 0;
+        virtual void bindColorAttachment(uint32_t attachmentIndex, uint32_t slot) = 0;
 
         [[nodiscard]] virtual uint32_t getRendererID() const = 0;
         [[nodiscard]] virtual uint32_t getColorAttachmentRendererID() const = 0;
         [[nodiscard]] virtual uint32_t getColorAttachmentRendererID(uint32_t index) const = 0;
+        [[nodiscard]] virtual uint32_t getDepthAttachmentRendererID() const = 0;
 
         [[nodiscard]] virtual const FramebufferSpecification& getSpecification() const = 0;
 

@@ -27,6 +27,7 @@ namespace Bottleneck {
         void blitFramebufferIn(const Ref<Framebuffer>& dst) override;
 
         void clearAttachment(uint32_t attachmentIndex, int value) override;
+        void bindColorAttachment(uint32_t attachmentIndex, uint32_t slot) override;
 
         [[nodiscard]] uint32_t getRendererID() const override { return m_rendererID; }
         [[nodiscard]] uint32_t getColorAttachmentRendererID() const override { return m_colorAttachments[0]; }
@@ -35,6 +36,8 @@ namespace Bottleneck {
             assert(index < m_colorAttachments.size());
             return m_colorAttachments[index];
         }
+
+        [[nodiscard]] uint32_t getDepthAttachmentRendererID() const override { return m_depthAttachment; }
 
         [[nodiscard]] const FramebufferSpecification& getSpecification() const override { return m_specification; }
     };

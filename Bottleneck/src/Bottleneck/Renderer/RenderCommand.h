@@ -14,6 +14,9 @@ namespace Bottleneck {
             s_RendererAPI->setViewport(x, y, width, height);
         }
 
+        static void SetFaceCulling(const bool active, const bool back) { s_RendererAPI->setFaceCulling(active, back); }
+        static void SetFramebufferSRGB(const bool active) { s_RendererAPI->setFramebufferSRGB(active); }
+
         static void SetClearColor(const glm::vec4& color) { s_RendererAPI->setClearColor(color); }
         static void Clear() { s_RendererAPI->clear(); }
 

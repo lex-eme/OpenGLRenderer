@@ -25,11 +25,36 @@ namespace Bottleneck {
         glCall(glClearColor(color.r, color.g, color.b, color.a));
     }
 
+    void OpenGLRendererAPI::setFaceCulling(const bool active, const bool backFace) {
+        BN_PROFILE_FUNCTION();
+
+        if (active) {
+            glCall(glEnable(GL_CULL_FACE));
+            glCall(glCullFace(backFace ? GL_BACK : GL_FRONT));
+        } else {
+            glCall(glDisable(GL_CULL_FACE));
+        }
+    }
+
+    void OpenGLRendererAPI::setFramebufferSRGB(const bool active) {
+        BN_PROFILE_FUNCTION();
+
+        if (active) {
+            glCall(glEnable(GL_FRAMEBUFFER_SRGB));
+        } else {
+            glCall(glDisable(GL_FRAMEBUFFER_SRGB));
+        }
+    }
+
     void OpenGLRendererAPI::clear() {
+        BN_PROFILE_FUNCTION();
+
         glCall(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
     }
 
     void OpenGLRendererAPI::drawIndexed(const Ref<VertexArray>& vertexArray, const uint32_t indexCount) {
+        BN_PROFILE_FUNCTION();
+
         const uint32_t count = indexCount == 0 ? vertexArray->getIndexBuffer()->getCount() : indexCount;
         glCall(glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, nullptr));
     }

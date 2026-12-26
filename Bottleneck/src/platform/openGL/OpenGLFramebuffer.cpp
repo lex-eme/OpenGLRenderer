@@ -28,7 +28,7 @@ namespace Bottleneck {
             glCall(glBindRenderbuffer(GL_RENDERBUFFER, id));
         }
 
-        static void AttachColorTexture(const uint32_t id, int samples, const GLenum internalFormat,
+        static void AttachColorTexture(const uint32_t id, const int samples, const GLenum internalFormat,
                                        const GLenum format, const uint32_t width, const uint32_t height,
                                        const int index) {
             const bool multisampled = samples > 1;
@@ -57,6 +57,32 @@ namespace Bottleneck {
                                        const GLenum attachmentType, const uint32_t width, const uint32_t height) {
             const bool multisampled = samples > 1;
             if (multisampled) {
+                glCall(
+                    glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, samples, format, width, height, GL_TRUE))
+                ;
+            } else {
+                glCall(
+                    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_FLOAT, nullptr))
+                ;
+
+                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST));
+                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST));
+                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER));
+                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER));
+                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER));
+                constexpr float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
+                glCall(glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor));
+            }
+
+            glCall(
+                glFramebufferTexture2D(GL_FRAMEBUFFER, attachmentType, TextureTarget(multisampled), id, 0
+                ));
+        }
+
+        static void AttachDepthRenderbuffer(const uint32_t id, const int samples, const GLenum format,
+                                            const GLenum attachmentType, const uint32_t width, const uint32_t height) {
+            const bool multisampled = samples > 1;
+            if (multisampled) {
                 glCall(glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, format, width, height));
             } else {
                 // Depth and stencil buffer as renderbuffer
@@ -70,6 +96,7 @@ namespace Bottleneck {
         static bool IsDepthFormat(const FramebufferTextureFormat format) {
             switch (format) {
                 case FramebufferTextureFormat::DEPTH24STENCIL8: return true;
+                case FramebufferTextureFormat::DEPTH_TEXTURE: return true;
             }
 
             return false;
@@ -128,18 +155,25 @@ namespace Bottleneck {
                     case FramebufferTextureFormat::RED_INTEGER:
                         Utils::AttachColorTexture(m_colorAttachments[i], m_specification.Samples, GL_R32I,
                                                   GL_RED_INTEGER, m_specification.Width, m_specification.Height, i);
+                        break;
                 }
             }
         }
 
         if (m_depthAttachmentSpecification.TextureFormat != FramebufferTextureFormat::None) {
-            Utils::CreateRenderBuffers(multisample, &m_depthAttachment, 1);
-            Utils::BindRenderbuffer(multisample, m_depthAttachment);
             switch (m_depthAttachmentSpecification.TextureFormat) {
                 case FramebufferTextureFormat::DEPTH24STENCIL8:
-                    Utils::AttachDepthTexture(m_depthAttachment, m_specification.Samples, GL_DEPTH24_STENCIL8,
-                                              GL_DEPTH_STENCIL_ATTACHMENT, m_specification.Width,
-                                              m_specification.Height);
+                    Utils::CreateRenderBuffers(multisample, &m_depthAttachment, 1);
+                    Utils::BindRenderbuffer(multisample, m_depthAttachment);
+                    Utils::AttachDepthRenderbuffer(m_depthAttachment, m_specification.Samples, GL_DEPTH24_STENCIL8,
+                                                   GL_DEPTH_STENCIL_ATTACHMENT, m_specification.Width,
+                                                   m_specification.Height);
+                    break;
+                case FramebufferTextureFormat::DEPTH_TEXTURE:
+                    Utils::CreateTextures(multisample, &m_depthAttachment, 1);
+                    Utils::BindTexture(multisample, m_depthAttachment);
+                    Utils::AttachDepthTexture(m_depthAttachment, m_specification.Samples, GL_DEPTH_COMPONENT,
+                                              GL_DEPTH_ATTACHMENT, m_specification.Width, m_specification.Height);
                     break;
             }
         }
@@ -257,5 +291,14 @@ namespace Bottleneck {
         };
         glCall(glDrawBuffers(m_colorAttachments.size(), buffers));
         glCall(glClearBufferiv(GL_COLOR, attachmentIndex, &value));
+    }
+
+    void OpenGLFramebuffer::bindColorAttachment(const uint32_t attachmentIndex, const uint32_t slot) {
+        assert(attachmentIndex < m_colorAttachments.size());
+
+        BN_PROFILE_FUNCTION();
+
+        glCall(glActiveTexture(GL_TEXTURE0 + slot));
+        glCall(glBindTexture(GL_TEXTURE_2D, m_colorAttachments[attachmentIndex]));
     }
 }

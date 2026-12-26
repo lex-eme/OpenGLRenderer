@@ -90,7 +90,7 @@ namespace Bottleneck {
         }
     }
 
-    void Scene::onUpdateEditor(Timestep ts, const EditorCamera& camera) {
+    void Scene::onUpdateEditorBegin(const EditorCamera& camera, const uint32_t shadowMapID) {
         const auto dirLightGroup = m_registry.group<DirectionalLightComponent>(entt::get<TransformComponent>);
 
         if (dirLightGroup.size() < 1) {
@@ -101,31 +101,34 @@ namespace Bottleneck {
 
                 const glm::vec3 direction = glm::normalize(
                     glm::quat(transform.Rotation) * glm::vec3(0.0f, 0.0f, -1.0f)); // local forward is -Z
-                Renderer::BeginScene(camera, dirLight, direction);
+                Renderer::BeginScene(camera, dirLight, direction, transform, shadowMapID);
                 break;
             }
         }
+    }
 
+    void Scene::onUpdateEditorShadow(Timestep ts) {
         const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
         for (const auto entity: group) {
             auto [transform, meshRenderer] = group.get<TransformComponent, MeshRendererComponent>(entity);
 
-            if (meshRenderer.Mesh)
+            if (meshRenderer.Mesh) {
+                Renderer::SubmitForShadow(meshRenderer, transform.getTransform());
+            }
+        }
+    }
+
+    void Scene::onUpdateEditor(Timestep ts) {
+        const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
+        for (const auto entity: group) {
+            auto [transform, meshRenderer] = group.get<TransformComponent, MeshRendererComponent>(entity);
+
+            if (meshRenderer.Mesh) {
                 Renderer::Submit(meshRenderer, transform.getTransform(), static_cast<int>(entity));
+            }
         }
 
         Renderer::EndScene();
-
-        // Renderer2D::BeginScene(camera);
-        //
-        // const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
-        // for (const auto entity: group) {
-        //     auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
-        //
-        //     Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
-        // }
-        //
-        // Renderer2D::EndScene();
     }
 
     void Scene::onViewportResize(const uint32_t width, const uint32_t height) {

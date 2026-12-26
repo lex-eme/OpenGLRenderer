@@ -2,6 +2,7 @@
 
 #include "Renderer.h"
 
+#include "Framebuffer.h"
 #include "RenderCommand.h"
 #include "Renderer2D.h"
 #include "Shader.h"
@@ -28,6 +29,10 @@ namespace Bottleneck {
 
         DirectionalLightData DirectionalLightBuffer;
         Ref<UniformBuffer> DirectionalLightUniformBuffer;
+
+        Ref<Shader> ShadowMapShader;
+        glm::mat4 LightSpaceMatrix;
+        uint32_t ShadowMapID;
     };
 
     static RendererData s_Data;
@@ -46,23 +51,21 @@ namespace Bottleneck {
         TextureLibrary::Add(blackTexture);
 
         RenderCommand::Init();
-        //Renderer2D::Init();
         s_Data.CameraUniformBuffer = UniformBuffer::Create(sizeof(RendererData::CameraData), 0);
         s_Data.DirectionalLightUniformBuffer = UniformBuffer::Create(sizeof(RendererData::DirectionalLightData), 1);
+
+        s_Data.ShadowMapShader = ShaderLibrary::Load("assets/shaders/ShadowMap.glsl");
+        s_Data.LightSpaceMatrix = glm::mat4(1.0f);
     }
 
     void Renderer::Shutdown() {
         BN_PROFILE_FUNCTION();
-
-        //Renderer2D::Shutdown();
         s_Data = RendererData();
     }
 
-    void Renderer::OnWindowResize(const uint32_t width, const uint32_t height) {
-        RenderCommand::SetViewport(0, 0, width, height);
-    }
-
     void Renderer::BeginScene(const EditorCamera& camera) {
+        BN_PROFILE_FUNCTION();
+
         s_Data.CameraBuffer.ViewProjection = camera.getViewProjection();
         s_Data.CameraBuffer.Position = glm::vec4(camera.getPosition(), 1.0f);
         s_Data.CameraUniformBuffer->setData(&s_Data.CameraBuffer, sizeof(RendererData::CameraData), 0);
@@ -75,7 +78,7 @@ namespace Bottleneck {
     }
 
     void Renderer::BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light,
-                              const glm::vec3& direction) {
+                              const glm::vec3& direction, TransformComponent& transform, const uint32_t shadowMapID) {
         BN_PROFILE_FUNCTION();
 
         s_Data.CameraBuffer.ViewProjection = camera.getViewProjection();
@@ -87,13 +90,40 @@ namespace Bottleneck {
         s_Data.DirectionalLightBuffer.Direction = glm::vec4(direction, 1.0f);
         s_Data.DirectionalLightUniformBuffer->setData(&s_Data.DirectionalLightBuffer,
                                                       sizeof(RendererData::DirectionalLightBuffer), 0);
+
+        const glm::mat4 lightProjection = glm::ortho(-light.Right, light.Right, -light.Right, light.Right, light.Near,
+                                                     light.Far);
+        transform.Translation = -direction * light.Distance;
+        const glm::mat4 lightView = glm::lookAt(transform.Translation,
+                                                glm::vec3(0.0f, 0.0f, 0.0f),
+                                                glm::vec3(0.0f, 1.0f, 0.0f));
+        s_Data.LightSpaceMatrix = lightProjection * lightView;
+
+        s_Data.ShadowMapID = shadowMapID;
     }
 
     void Renderer::EndScene() {
         BN_PROFILE_FUNCTION();
     }
 
-    void Renderer::Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform, int entityID) {
+    void Renderer::SubmitForShadow(const MeshRendererComponent& meshRenderer, const glm::mat4& transform) {
+        BN_PROFILE_FUNCTION();
+
+        auto& vertexArrays = meshRenderer.Mesh->getVertexArrays();
+
+        s_Data.ShadowMapShader->bind();
+        s_Data.ShadowMapShader->setMat4("u_Model", transform);
+        s_Data.ShadowMapShader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+
+        for (int i = 0; i < vertexArrays.size(); i += 1) {
+            vertexArrays[i]->bind();
+            RenderCommand::DrawIndexed(vertexArrays[i]);
+        }
+    }
+
+    void Renderer::Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform, const int entityID) {
+        BN_PROFILE_FUNCTION();
+
         auto& vertexArrays = meshRenderer.Mesh->getVertexArrays();
         auto& materialIndices = meshRenderer.Mesh->getMaterialIndices();
 
@@ -104,6 +134,11 @@ namespace Bottleneck {
             auto& shader = mat->getShader();
             shader->setMat4("u_Model", transform);
             shader->setInt("u_EntityID", entityID);
+            shader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+
+            shader->setInt("u_ShadowMap", 16);
+            glActiveTexture(GL_TEXTURE0 + 16);
+            glBindTexture(GL_TEXTURE_2D, s_Data.ShadowMapID);
 
             vertexArrays[i]->bind();
 
@@ -115,6 +150,8 @@ namespace Bottleneck {
     }
 
     void Renderer::ResetStats() {
+        BN_PROFILE_FUNCTION();
+
         memset(&s_Data.Stats, 0, sizeof(Renderer2D::Statistics));
     }
 

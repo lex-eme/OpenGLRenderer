@@ -156,6 +156,11 @@ namespace Bottleneck {
             const auto& directionalLightComponent = entity.getComponent<DirectionalLightComponent>();
             out << YAML::Key << "Color" << YAML::Value << directionalLightComponent.Color;
             out << YAML::Key << "Intensity" << YAML::Value << directionalLightComponent.Intensity;
+            out << YAML::Key << "Distance" << YAML::Value << directionalLightComponent.Distance;
+            out << YAML::Key << "Right" << YAML::Value << directionalLightComponent.Right;
+            out << YAML::Key << "Top" << YAML::Value << directionalLightComponent.Top;
+            out << YAML::Key << "Near" << YAML::Value << directionalLightComponent.Near;
+            out << YAML::Key << "Far" << YAML::Value << directionalLightComponent.Far;
 
             out << YAML::EndMap; // DirectionalLightComponent
         }
@@ -266,6 +271,11 @@ namespace Bottleneck {
                     auto& src = deserializedEntity.addComponent<DirectionalLightComponent>();
                     src.Color = directionalLightComponent["Color"].as<glm::vec3>();
                     src.Intensity = directionalLightComponent["Intensity"].as<glm::vec3>();
+                    src.Distance = directionalLightComponent["Distance"].as<float>();
+                    src.Right = directionalLightComponent["Right"].as<float>();
+                    src.Top = directionalLightComponent["Top"].as<float>();
+                    src.Near = directionalLightComponent["Near"].as<float>();
+                    src.Far = directionalLightComponent["Far"].as<float>();
                 }
             }
         }

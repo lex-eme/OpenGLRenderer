@@ -31,7 +31,11 @@ namespace Bottleneck {
         void meshRendererComponentAdded(entt::registry& reg, entt::entity entity);
 
         void onUpdateRuntime(Timestep ts);
-        void onUpdateEditor(Timestep ts, const EditorCamera& camera);
+
+        void onUpdateEditorBegin(const EditorCamera& camera, uint32_t shadowMapID);
+        void onUpdateEditorShadow(Timestep ts);
+        void onUpdateEditor(Timestep ts);
+
         void onViewportResize(uint32_t width, uint32_t height);
 
         Entity getPrimaryCameraEntity();
