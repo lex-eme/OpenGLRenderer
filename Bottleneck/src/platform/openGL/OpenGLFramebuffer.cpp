@@ -301,4 +301,13 @@ namespace Bottleneck {
         glCall(glActiveTexture(GL_TEXTURE0 + slot));
         glCall(glBindTexture(GL_TEXTURE_2D, m_colorAttachments[attachmentIndex]));
     }
+
+    void OpenGLFramebuffer::bindDepthAttachment(const uint32_t slot) {
+        // TODO: check that the depth attachment is a texture (and not a renderbuffer)
+
+        BN_PROFILE_FUNCTION();
+
+        glCall(glActiveTexture(GL_TEXTURE0 + slot));
+        glCall(glBindTexture(GL_TEXTURE_2D, m_depthAttachment));
+    }
 }

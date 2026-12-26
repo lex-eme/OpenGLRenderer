@@ -32,7 +32,18 @@ namespace Bottleneck {
 
         Ref<Shader> ShadowMapShader;
         glm::mat4 LightSpaceMatrix;
-        uint32_t ShadowMapID;
+
+        Ref<Framebuffer> FinalFramebuffer;
+        Ref<Framebuffer> ShadowMapFramebuffer;
+
+        struct Renderable {
+            glm::mat4 Transform;
+            Ref<VertexArray> VertexArray;
+            Ref<Material> Material;
+            uint32_t EntityID;
+        };
+
+        std::vector<Renderable> Renderables;
     };
 
     static RendererData s_Data;
@@ -60,10 +71,12 @@ namespace Bottleneck {
 
     void Renderer::Shutdown() {
         BN_PROFILE_FUNCTION();
+
         s_Data = RendererData();
     }
 
-    void Renderer::BeginScene(const EditorCamera& camera) {
+    void Renderer::BeginScene(const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
+                              const Ref<Framebuffer>& shadowMapFramebuffer) {
         BN_PROFILE_FUNCTION();
 
         s_Data.CameraBuffer.ViewProjection = camera.getViewProjection();
@@ -75,10 +88,14 @@ namespace Bottleneck {
         s_Data.DirectionalLightBuffer.Direction = glm::vec4(0.0f, -1.0f, 0.0f, 1.0f);
         s_Data.DirectionalLightUniformBuffer->setData(&s_Data.DirectionalLightBuffer,
                                                       sizeof(RendererData::DirectionalLightBuffer), 0);
+
+        s_Data.FinalFramebuffer = finalFramebuffer;
+        s_Data.ShadowMapFramebuffer = shadowMapFramebuffer;
     }
 
     void Renderer::BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light,
-                              const glm::vec3& direction, TransformComponent& transform, const uint32_t shadowMapID) {
+                              const glm::vec3& direction, TransformComponent& transform,
+                              const Ref<Framebuffer>& finalFramebuffer, const Ref<Framebuffer>& shadowMapFramebuffer) {
         BN_PROFILE_FUNCTION();
 
         s_Data.CameraBuffer.ViewProjection = camera.getViewProjection();
@@ -98,27 +115,54 @@ namespace Bottleneck {
                                                 glm::vec3(0.0f, 0.0f, 0.0f),
                                                 glm::vec3(0.0f, 1.0f, 0.0f));
         s_Data.LightSpaceMatrix = lightProjection * lightView;
-
-        s_Data.ShadowMapID = shadowMapID;
+        s_Data.FinalFramebuffer = finalFramebuffer;
+        s_Data.ShadowMapFramebuffer = shadowMapFramebuffer;
     }
 
     void Renderer::EndScene() {
         BN_PROFILE_FUNCTION();
-    }
 
-    void Renderer::SubmitForShadow(const MeshRendererComponent& meshRenderer, const glm::mat4& transform) {
-        BN_PROFILE_FUNCTION();
+        s_Data.ShadowMapFramebuffer->bind();
+        RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, false);
 
-        auto& vertexArrays = meshRenderer.Mesh->getVertexArrays();
-
+        // Render shadow map
         s_Data.ShadowMapShader->bind();
-        s_Data.ShadowMapShader->setMat4("u_Model", transform);
-        s_Data.ShadowMapShader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
-
-        for (int i = 0; i < vertexArrays.size(); i += 1) {
-            vertexArrays[i]->bind();
-            RenderCommand::DrawIndexed(vertexArrays[i]);
+        for (auto& renderable: s_Data.Renderables) {
+            s_Data.ShadowMapShader->setMat4("u_Model", renderable.Transform);
+            s_Data.ShadowMapShader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+            renderable.VertexArray->bind();
+            RenderCommand::DrawIndexed(renderable.VertexArray);
         }
+
+        // Bind base framebuffer
+        s_Data.FinalFramebuffer->bind();
+        RenderCommand::SetClearColor({0.1f, 0.2f, 0.5f, 1});
+        RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, true);
+        s_Data.FinalFramebuffer->clearAttachment(1, -1);
+
+        // Render objects
+        for (auto& [Transform, VertexArray, Material, EntityID]: s_Data.Renderables) {
+            Material->bind();
+
+            auto& shader = Material->getShader();
+            shader->setMat4("u_Model", Transform);
+            shader->setInt("u_EntityID", EntityID);
+            shader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+
+            shader->setInt("u_ShadowMap", 16);
+            s_Data.ShadowMapFramebuffer->bindDepthAttachment(16);
+
+            VertexArray->bind();
+
+            RenderCommand::DrawIndexed(VertexArray);
+
+            s_Data.Stats.DrawCalls += 1;
+            s_Data.Stats.IndexCount += VertexArray->getIndexBuffer()->getCount();
+        }
+
+        s_Data.Renderables.clear();
     }
 
     void Renderer::Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform, const int entityID) {
@@ -128,24 +172,8 @@ namespace Bottleneck {
         auto& materialIndices = meshRenderer.Mesh->getMaterialIndices();
 
         for (int i = 0; i < vertexArrays.size(); i += 1) {
-            auto& mat = meshRenderer.Materials[materialIndices[i]];
-            mat->bind();
-
-            auto& shader = mat->getShader();
-            shader->setMat4("u_Model", transform);
-            shader->setInt("u_EntityID", entityID);
-            shader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
-
-            shader->setInt("u_ShadowMap", 16);
-            glActiveTexture(GL_TEXTURE0 + 16);
-            glBindTexture(GL_TEXTURE_2D, s_Data.ShadowMapID);
-
-            vertexArrays[i]->bind();
-
-            RenderCommand::DrawIndexed(vertexArrays[i]);
-
-            s_Data.Stats.DrawCalls += 1;
-            s_Data.Stats.IndexCount += vertexArrays[i]->getIndexBuffer()->getCount();
+            s_Data.Renderables.emplace_back(transform, vertexArrays[i], meshRenderer.Materials[materialIndices[i]],
+                                            entityID);
         }
     }
 

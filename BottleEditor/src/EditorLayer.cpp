@@ -82,24 +82,7 @@ namespace Bottleneck {
 
         // Render
         Renderer::ResetStats();
-
-        m_activeScene->onUpdateEditorBegin(m_editorCamera, m_shadowMapFramebuffer->getDepthAttachmentRendererID());
-
-        // Shadow pass
-        m_shadowMapFramebuffer->bind();
-        RenderCommand::Clear();
-        RenderCommand::SetFaceCulling(true, false);
-        m_activeScene->onUpdateEditorShadow(timestep);
-        m_shadowMapFramebuffer->unbind();
-
-        // Color pass
-        m_framebuffer->bind();
-        RenderCommand::SetClearColor({0.1f, 0.2f, 0.5f, 1});
-        RenderCommand::Clear();
-        RenderCommand::SetFaceCulling(true, true);
-
-        m_framebuffer->clearAttachment(1, -1);
-        m_activeScene->onUpdateEditor(timestep);
+        m_activeScene->onUpdateEditor(timestep, m_editorCamera, m_framebuffer, m_shadowMapFramebuffer);
 
         auto [mx, my] = ImGui::GetMousePos();
         mx -= m_viewportBounds[0].x;

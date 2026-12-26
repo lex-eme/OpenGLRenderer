@@ -3,6 +3,7 @@
 #include "Bottleneck/Core/Core.h"
 #include "Bottleneck/Core/Timestep.h"
 #include "Bottleneck/Renderer/EditorCamera.h"
+#include "Bottleneck/Renderer/Framebuffer.h"
 #include "Bottleneck/Renderer/Material.h"
 #include "entt/entt.hpp"
 
@@ -32,9 +33,8 @@ namespace Bottleneck {
 
         void onUpdateRuntime(Timestep ts);
 
-        void onUpdateEditorBegin(const EditorCamera& camera, uint32_t shadowMapID);
-        void onUpdateEditorShadow(Timestep ts);
-        void onUpdateEditor(Timestep ts);
+        void onUpdateEditor(Timestep ts, const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
+                              const Ref<Framebuffer>& shadowMapFramebuffer);
 
         void onViewportResize(uint32_t width, uint32_t height);
 

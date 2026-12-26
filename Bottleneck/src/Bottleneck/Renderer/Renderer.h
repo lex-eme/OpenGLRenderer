@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EditorCamera.h"
+#include "Framebuffer.h"
 #include "Mesh.h"
 #include "Renderer2D.h"
 #include "RendererAPI.h"
@@ -19,11 +20,10 @@ namespace Bottleneck {
         static void Init();
         static void Shutdown();
 
-        static void BeginScene(const EditorCamera& camera); // set camera, lights, environments, etc
-        static void BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light, const glm::vec3& direction, TransformComponent& transform, uint32_t shadowMapID); // set camera, lights, environments, etc
+        static void BeginScene(const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer, const Ref<Framebuffer>& shadowMapFramebuffer); // set camera, lights, environments, etc
+        static void BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light, const glm::vec3& direction, TransformComponent& transform, const Ref<Framebuffer>& finalFramebuffer, const Ref<Framebuffer>& shadowMapFramebuffer); // set camera, lights, environments, etc
         static void EndScene();
 
-        static void SubmitForShadow(const MeshRendererComponent& meshRenderer, const glm::mat4& transform = glm::mat4(1.0f));
         static void Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform = glm::mat4(1.0f), int entityID = -1);
 
         static void ResetStats();

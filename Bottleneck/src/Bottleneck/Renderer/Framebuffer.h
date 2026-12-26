@@ -65,6 +65,7 @@ namespace Bottleneck {
 
         virtual void clearAttachment(uint32_t attachmentIndex, int value) = 0;
         virtual void bindColorAttachment(uint32_t attachmentIndex, uint32_t slot) = 0;
+        virtual void bindDepthAttachment(uint32_t slot) = 0;
 
         [[nodiscard]] virtual uint32_t getRendererID() const = 0;
         [[nodiscard]] virtual uint32_t getColorAttachmentRendererID() const = 0;
