@@ -3,7 +3,7 @@
 #include "VertexArray.h"
 
 #include "Renderer.h"
-#include "platform/openGL/OpenGLVertexArray.h"
+#include "Platform/OpenGL/OpenGLVertexArray.h"
 
 namespace Bottleneck {
     Ref<VertexArray> VertexArray::Create() {

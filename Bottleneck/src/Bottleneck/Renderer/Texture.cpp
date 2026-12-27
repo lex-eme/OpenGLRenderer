@@ -3,7 +3,7 @@
 #include "Texture.h"
 
 #include "Renderer.h"
-#include "platform/openGL/OpenGLTexture.h"
+#include "Platform/OpenGL/OpenGLTexture.h"
 
 namespace Bottleneck {
     Ref<Texture2D> Texture2D::Create(const std::string& name, uint32_t width, uint32_t height) {

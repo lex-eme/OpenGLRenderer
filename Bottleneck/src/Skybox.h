@@ -1,10 +1,8 @@
 #pragma once
-#include "shader/ShaderProgram.h"
 
 
 class Skybox {
 public:
-    ShaderProgram shader;
 
 private:
     unsigned int vao;

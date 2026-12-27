@@ -3,7 +3,7 @@
 #include "Shader.h"
 
 #include "Renderer.h"
-#include "platform/openGL/OpenGLShader.h"
+#include "Platform/OpenGL/OpenGLShader.h"
 
 namespace Bottleneck {
     Ref<Shader> Shader::Create(const std::filesystem::path& filepath) {

@@ -3,7 +3,7 @@
 #include "Framebuffer.h"
 
 #include "Renderer.h"
-#include "platform/openGL/OpenGLFramebuffer.h"
+#include "Platform/OpenGL/OpenGLFramebuffer.h"
 
 namespace Bottleneck {
     Ref<Framebuffer> Framebuffer::Create(const FramebufferSpecification& spec) {

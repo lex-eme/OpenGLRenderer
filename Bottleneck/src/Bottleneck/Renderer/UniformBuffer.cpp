@@ -3,7 +3,7 @@
 #include "UniformBuffer.h"
 
 #include "Renderer.h"
-#include "platform/openGL/OpenGLUniformBuffer.h"
+#include "Platform/OpenGL/OpenGLUniformBuffer.h"
 
 namespace Bottleneck {
     Ref<UniformBuffer> UniformBuffer::Create(uint32_t size, uint32_t binding) {

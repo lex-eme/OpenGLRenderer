@@ -1,139 +1,72 @@
 set(SOURCES
-        src/main.cpp
         src/glad.c
-        src/shader/ShaderProgram.cpp
-        src/shader/ShaderProgram.h
-        src/Transform.cpp
-        src/Transform.h
-        src/mesh/Mesh.cpp
-        src/mesh/Mesh.h
-        src/Model.cpp
-        src/Model.h
-        src/Image.cpp
-        src/Image.h
-        src/Texture.cpp
-        src/Texture.h
-        src/Camera.cpp
-        src/Camera.h
-        src/scene/Scene.cpp
-        src/scene/Scene.h
-        src/Sampler.cpp
-        src/Sampler.h
-        src/light/Light.cpp
-        src/light/Light.h
-        src/light/DirectionalLight.cpp
-        src/light/DirectionalLight.h
-        src/light/PointLight.cpp
-        src/light/PointLight.h
-        src/shader/LitShader.cpp
-        src/shader/LitShader.h
-        src/light/SpotLight.cpp
-        src/light/SpotLight.h
-        src/AssetManager.cpp
-        src/AssetManager.h
-        src/material/Material.cpp
-        src/material/Material.h
-        src/UniformBufferObject.cpp
-        src/UniformBufferObject.h
-        src/material/UnlitMaterial.cpp
-        src/material/UnlitMaterial.h
-        src/material/ColorMaterial.cpp
-        src/material/ColorMaterial.h
-        src/material/BatteryMaterial.cpp
-        src/material/BatteryMaterial.h
-        src/ImGuiUtils.cpp
-        src/ImGuiUtils.h
-        src/FrameBuffer.cpp
-        src/FrameBuffer.h
-        src/mesh/Grid.cpp
-        src/mesh/Grid.h
-        src/material/GridMaterial.cpp
-        src/material/GridMaterial.h
         src/pch.cpp
         src/pch.h
-        src/scene/SceneTree.cpp
-        src/scene/SceneTree.h
         src/Skybox.cpp
         src/Skybox.h
-        src/Bottleneck/event/Event.h
-        src/Bottleneck/event/ApplicationEvent.h
-        src/Bottleneck/event/KeyEvent.h
-        src/Bottleneck/core/KeyCodes.h
-        src/Bottleneck/core/MouseCodes.h
-        src/Bottleneck/event/MouseEvent.h
-        src/Bottleneck/core/Window.cpp
-        src/Bottleneck/core/Window.h
-        src/Bottleneck/core/Application.cpp
-        src/Bottleneck/core/Application.h
-        src/Bottleneck/core/Core.h
         src/Bottleneck.h
-        src/Bottleneck/core/EntryPoint.h
-        src/Bottleneck/core/Log.cpp
-        src/Bottleneck/core/Log.h
-        src/Bottleneck/core/Layer.cpp
-        src/Bottleneck/core/Layer.h
-        src/Bottleneck/core/LayerStack.cpp
-        src/Bottleneck/core/LayerStack.h
-        src/Bottleneck/imgui/ImGuiLayer.cpp
-        src/Bottleneck/imgui/ImGuiLayer.h
-        src/Bottleneck/core/Input.h
-        src/Bottleneck/Renderer/GraphicsContext.cpp
-        src/Bottleneck/Renderer/GraphicsContext.h
-        src/platform/openGL/OpenGLContext.cpp
-        src/platform/openGL/OpenGLContext.h
-        src/Bottleneck/Renderer/Shader.cpp
-        src/Bottleneck/Renderer/Shader.h
-        src/Bottleneck/Renderer/Buffer.cpp
-        src/Bottleneck/Renderer/Buffer.h
-        src/platform/openGL/OpenGLBuffer.cpp
-        src/platform/openGL/OpenGLBuffer.h
-        src/Bottleneck/Renderer/Renderer.cpp
-        src/Bottleneck/Renderer/Renderer.h
-        src/platform/openGL/OpenGLShader.cpp
-        src/platform/openGL/OpenGLShader.h
-        src/Bottleneck/Renderer/VertexArray.cpp
-        src/Bottleneck/Renderer/VertexArray.h
-        src/platform/openGL/OpenGLVertexArray.cpp
-        src/platform/openGL/OpenGLVertexArray.h
-        src/Bottleneck/Renderer/RendererAPI.cpp
-        src/Bottleneck/Renderer/RendererAPI.h
-        src/Bottleneck/Renderer/RenderCommand.cpp
-        src/Bottleneck/Renderer/RenderCommand.h
-        src/platform/openGL/OpenGLRendererAPI.cpp
-        src/platform/openGL/OpenGLRendererAPI.h
-        src/Bottleneck/core/Timestep.cpp
-        src/Bottleneck/core/Timestep.h
-        src/Bottleneck/Renderer/Texture.cpp
-        src/Bottleneck/Renderer/Texture.h
-        src/platform/openGL/OpenGLTexture.cpp
-        src/platform/openGL/OpenGLTexture.h
-        src/Bottleneck/Renderer/Renderer2D.cpp
-        src/Bottleneck/Renderer/Renderer2D.h
+        src/Bottleneck/Event/Event.h
+        src/Bottleneck/Event/ApplicationEvent.h
+        src/Bottleneck/Event/KeyEvent.h
+        src/Bottleneck/Event/MouseEvent.h
+        src/Bottleneck/Core/KeyCodes.h
+        src/Bottleneck/Core/MouseCodes.h
+        src/Bottleneck/Core/Window.cpp
+        src/Bottleneck/Core/Window.h
+        src/Bottleneck/Core/Application.cpp
+        src/Bottleneck/Core/Application.h
+        src/Bottleneck/Core/Core.h
+        src/Bottleneck/Core/EntryPoint.h
+        src/Bottleneck/Core/Log.cpp
+        src/Bottleneck/Core/Log.h
+        src/Bottleneck/Core/Layer.cpp
+        src/Bottleneck/Core/Layer.h
+        src/Bottleneck/Core/LayerStack.cpp
+        src/Bottleneck/Core/LayerStack.h
+        src/Bottleneck/Core/Input.h
+        src/Bottleneck/Core/Timestep.cpp
+        src/Bottleneck/Core/Timestep.h
+        src/Bottleneck/Core/Timer.h
         src/Bottleneck/Debug/Instrumentor.h
-        src/Bottleneck/Renderer/Framebuffer.cpp
-        src/Bottleneck/Renderer/Framebuffer.h
-        src/platform/openGL/OpenGLFramebuffer.cpp
-        src/platform/openGL/OpenGLFramebuffer.h
+        src/Bottleneck/Imgui/ImGuiLayer.cpp
+        src/Bottleneck/Imgui/ImGuiLayer.h
+        src/Bottleneck/Utils/PlatformUtils.h
+        src/Bottleneck/Math/Math.cpp
+        src/Bottleneck/Math/Math.h
         src/Bottleneck/Scene/Scene.cpp
         src/Bottleneck/Scene/Scene.h
         src/Bottleneck/Scene/Components.h
         src/Bottleneck/Scene/Entity.cpp
         src/Bottleneck/Scene/Entity.h
-        src/Bottleneck/Renderer/Camera.h
         src/Bottleneck/Scene/SceneCamera.cpp
         src/Bottleneck/Scene/SceneCamera.h
         src/Bottleneck/Scene/SceneSerializer.cpp
         src/Bottleneck/Scene/SceneSerializer.h
-        src/Bottleneck/Utils/PlatformUtils.h
-        src/Bottleneck/Math/Math.cpp
-        src/Bottleneck/Math/Math.h
+        src/Bottleneck/Renderer/GraphicsContext.cpp
+        src/Bottleneck/Renderer/GraphicsContext.h
+        src/Bottleneck/Renderer/Shader.cpp
+        src/Bottleneck/Renderer/Shader.h
+        src/Bottleneck/Renderer/Buffer.cpp
+        src/Bottleneck/Renderer/Buffer.h
+        src/Bottleneck/Renderer/Renderer.cpp
+        src/Bottleneck/Renderer/Renderer.h
+        src/Bottleneck/Renderer/VertexArray.cpp
+        src/Bottleneck/Renderer/VertexArray.h
+        src/Bottleneck/Renderer/RendererAPI.cpp
+        src/Bottleneck/Renderer/RendererAPI.h
+        src/Bottleneck/Renderer/RenderCommand.cpp
+        src/Bottleneck/Renderer/RenderCommand.h
+        src/Bottleneck/Renderer/Texture.cpp
+        src/Bottleneck/Renderer/Texture.h
+        src/Bottleneck/Renderer/Renderer2D.cpp
+        src/Bottleneck/Renderer/Renderer2D.h
+        src/Bottleneck/Renderer/Framebuffer.cpp
+        src/Bottleneck/Renderer/Framebuffer.h
+        src/Bottleneck/Renderer/Camera.h
         src/Bottleneck/Renderer/EditorCamera.cpp
         src/Bottleneck/Renderer/EditorCamera.h
         src/Bottleneck/Renderer/UniformBuffer.cpp
         src/Bottleneck/Renderer/UniformBuffer.h
-        src/platform/openGL/OpenGLUniformBuffer.cpp
-        src/platform/openGL/OpenGLUniformBuffer.h
-        src/Bottleneck/Core/Timer.h
         src/Bottleneck/Renderer/Mesh.cpp
         src/Bottleneck/Renderer/Mesh.h
         src/Bottleneck/Renderer/Material.cpp
@@ -142,24 +75,40 @@ set(SOURCES
         src/Bottleneck/Renderer/MeshImporter.h
         src/Bottleneck/Renderer/MaterialSerializer.cpp
         src/Bottleneck/Renderer/MaterialSerializer.h
-        src/platform/openGL/OpenGLUtils.h
+        src/Platform/OpenGL/OpenGLContext.cpp
+        src/Platform/OpenGL/OpenGLContext.h
+        src/Platform/OpenGL/OpenGLBuffer.cpp
+        src/Platform/OpenGL/OpenGLBuffer.h
+        src/Platform/OpenGL/OpenGLShader.cpp
+        src/Platform/OpenGL/OpenGLShader.h
+        src/Platform/OpenGL/OpenGLVertexArray.cpp
+        src/Platform/OpenGL/OpenGLVertexArray.h
+        src/Platform/OpenGL/OpenGLRendererAPI.cpp
+        src/Platform/OpenGL/OpenGLRendererAPI.h
+        src/Platform/OpenGL/OpenGLTexture.cpp
+        src/Platform/OpenGL/OpenGLTexture.h
+        src/Platform/OpenGL/OpenGLFramebuffer.cpp
+        src/Platform/OpenGL/OpenGLFramebuffer.h
+        src/Platform/OpenGL/OpenGLUniformBuffer.cpp
+        src/Platform/OpenGL/OpenGLUniformBuffer.h
+        src/Platform/OpenGL/OpenGLUtils.h
 )
 
 if (APPLE)
     list(APPEND SOURCES
-            src/platform/macOS/MacInput.cpp
-            src/platform/macOS/MacWindow.cpp
-            src/platform/macOS/MacWindow.h
-            src/platform/macOS/MacPlatformUtils.cpp
-            src/platform/macOS/FileDialog.mm
-            src/platform/macOS/FileDialog.h
+            src/Platform/MacOS/MacInput.cpp
+            src/Platform/MacOS/MacWindow.cpp
+            src/Platform/MacOS/MacWindow.h
+            src/Platform/MacOS/MacPlatformUtils.cpp
+            src/Platform/MacOS/FileDialog.mm
+            src/Platform/MacOS/FileDialog.h
     )
 elseif (WIN32)
     list(APPEND SOURCES
-            src/platform/Windows/WindowsPlatformUtils.cpp
-            src/platform/Windows/WindowsWindow.cpp
-            src/platform/Windows/WindowsWindow.h
-            src/platform/Windows/WindowsInput.cpp
+            src/Platform/Windows/WindowsPlatformUtils.cpp
+            src/Platform/Windows/WindowsWindow.cpp
+            src/Platform/Windows/WindowsWindow.h
+            src/Platform/Windows/WindowsInput.cpp
     )
 endif ()
 

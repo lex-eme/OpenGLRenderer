@@ -6,7 +6,7 @@
 #include "Bottleneck/Event/ApplicationEvent.h"
 #include "Bottleneck/Event/KeyEvent.h"
 #include "Bottleneck/Event/MouseEvent.h"
-#include "platform/openGL/OpenGLContext.h"
+#include "Platform/OpenGL/OpenGLContext.h"
 
 static uint8_t s_GLFWWindowCount = 0;
 

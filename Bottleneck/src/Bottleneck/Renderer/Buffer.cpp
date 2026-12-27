@@ -2,7 +2,7 @@
 
 #include "Buffer.h"
 
-#include "platform/openGL/OpenGLBuffer.h"
+#include "Platform/OpenGL/OpenGLBuffer.h"
 #include "Renderer.h"
 
 namespace Bottleneck {

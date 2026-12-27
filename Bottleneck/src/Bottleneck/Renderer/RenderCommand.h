@@ -1,7 +1,7 @@
 #pragma once
 
 #include "RendererAPI.h"
-#include "platform/openGL/OpenGLRendererAPI.h"
+#include "Platform/OpenGL/OpenGLRendererAPI.h"
 
 namespace Bottleneck {
     class RenderCommand {
