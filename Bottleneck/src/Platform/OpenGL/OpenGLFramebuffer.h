@@ -25,6 +25,7 @@ namespace Bottleneck {
         int readPixel(uint32_t attachmentIndex, int x, int y) override;
 
         void blitFramebufferIn(const Ref<Framebuffer>& dst) override;
+        void blitFramebufferInWindowFramebuffer() override;
 
         void clearAttachment(uint32_t attachmentIndex, int value) override;
         void bindColorAttachment(uint32_t attachmentIndex, uint32_t slot) override;

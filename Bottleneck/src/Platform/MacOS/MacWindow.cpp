@@ -34,8 +34,8 @@ namespace Bottleneck {
     void MacWindow::onUpdate() {
         BN_PROFILE_FUNCTION();
 
-        glfwPollEvents();
         m_context->swapBuffers();
+        glfwPollEvents();
     }
 
     void MacWindow::setEventCallback(const EventCallbackFn& callback) {
@@ -57,9 +57,9 @@ namespace Bottleneck {
         BN_CORE_INFO("Initialization of MacOS window");
         BN_PROFILE_FUNCTION();
 
-        m_data.title = props.title;
-        m_data.width = props.width;
-        m_data.height = props.height;
+        m_data.Title = props.title;
+        m_data.Width = props.width;
+        m_data.Height = props.height;
 
         if (s_GLFWWindowCount == 0) {
             BN_PROFILE_SCOPE("glfwInit");
@@ -73,12 +73,13 @@ namespace Bottleneck {
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); // Apple only (MacWindow)
+        glfwWindowHintString(GLFW_COCOA_FRAME_NAME, props.title.c_str());
 
         {
             BN_PROFILE_SCOPE("glfwCreateWindow");
 
             m_window = glfwCreateWindow(static_cast<int>(props.width), static_cast<int>(props.height),
-                                        m_data.title.c_str(),
+                                        m_data.Title.c_str(),
                                         nullptr, nullptr);
         }
 
@@ -88,6 +89,12 @@ namespace Bottleneck {
             assert(0);
         }
 
+        int framebufferWidth, framebufferHeight;
+        glfwGetFramebufferSize(m_window, &framebufferWidth, &framebufferHeight);
+
+        m_data.FramebufferWidth = framebufferWidth;
+        m_data.FramebufferHeight = framebufferHeight;
+
         m_context = new OpenGLContext(m_window);
         m_context->init();
 
@@ -95,13 +102,39 @@ namespace Bottleneck {
         glfwSetWindowUserPointer(m_window, &m_data);
         setVSync(true);
 
+        glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow* window, const int width, const int height) {
+            WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+            data.FramebufferWidth = width;
+            data.FramebufferHeight = height;
+
+            WindowFramebufferResizeEvent event(width, height);
+            data.EventCallback(event);
+        });
+
         glfwSetWindowSizeCallback(m_window, [](GLFWwindow* window, const int width, const int height) {
             WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
-            data.width = width;
-            data.height = height;
+            data.Width = width;
+            data.Height = height;
 
             WindowResizeEvent event(width, height);
             data.EventCallback(event);
+        });
+
+        glfwSetMonitorCallback([](GLFWmonitor* monitor, const int event) {
+            // TODO: test on Windows
+            switch (event) {
+                case GLFW_CONNECTED:
+                    BN_INFO("Monitor connected");
+                    break;
+                case GLFW_DISCONNECTED:
+                    BN_INFO("Monitor disconnected");
+                    break;
+            }
+        });
+
+        glfwSetWindowContentScaleCallback(m_window, [](GLFWwindow* window, float xscale, float yscale) {
+            // TODO: test on Windows
+            BN_CORE_INFO("New content scale: {0}, {1}", xscale, yscale);
         });
 
         glfwSetWindowCloseCallback(m_window, [](GLFWwindow* window) {

@@ -24,8 +24,10 @@ namespace Bottleneck {
 
         virtual void onUpdate() = 0;
 
-        [[nodiscard]] virtual unsigned int getWidth() const = 0;
-        [[nodiscard]] virtual unsigned int getHeight() const = 0;
+        [[nodiscard]] virtual uint32_t getWidth() const = 0;
+        [[nodiscard]] virtual uint32_t getHeight() const = 0;
+        [[nodiscard]] virtual uint32_t getFramebufferWidth() const = 0;
+        [[nodiscard]] virtual uint32_t getFramebufferHeight() const = 0;
 
         virtual void setEventCallback(const EventCallbackFn& callback) = 0;
         virtual void setVSync(bool enabled) = 0;

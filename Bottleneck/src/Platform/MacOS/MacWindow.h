@@ -8,8 +8,9 @@
 namespace Bottleneck {
     class MacWindow final : public Window {
         struct WindowData {
-            std::string title;
-            unsigned int width, height;
+            std::string Title;
+            uint32_t Width, Height;
+            uint32_t FramebufferWidth, FramebufferHeight;
             bool VSync;
 
             EventCallbackFn EventCallback;
@@ -25,13 +26,10 @@ namespace Bottleneck {
 
         void onUpdate() override;
 
-        [[nodiscard]] unsigned getWidth() const override {
-            return m_data.width;
-        }
-
-        [[nodiscard]] unsigned getHeight() const override {
-            return m_data.height;
-        }
+        [[nodiscard]] uint32_t getWidth() const override { return m_data.Width; }
+        [[nodiscard]] uint32_t getHeight() const override { return m_data.Height; }
+        [[nodiscard]] uint32_t getFramebufferWidth() const override { return m_data.FramebufferWidth; }
+        [[nodiscard]] uint32_t getFramebufferHeight() const override { return m_data.FramebufferHeight; }
 
         void setEventCallback(const EventCallbackFn& callback) override;
         void setVSync(bool enabled) override;

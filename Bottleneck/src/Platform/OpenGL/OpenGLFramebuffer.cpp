@@ -274,11 +274,19 @@ namespace Bottleneck {
     }
 
     void OpenGLFramebuffer::blitFramebufferIn(const Ref<Framebuffer>& dst) {
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, m_rendererID);
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dst->getRendererID());
-        glBlitFramebuffer(0, 0, m_specification.Width, m_specification.Height, 0, 0,
-                          dst->getSpecification().Width, dst->getSpecification().Height, GL_COLOR_BUFFER_BIT,
-                          GL_NEAREST);
+        glCall(glBindFramebuffer(GL_READ_FRAMEBUFFER, m_rendererID));
+        glCall(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dst->getRendererID()));
+        glCall(
+            glBlitFramebuffer(0, 0, m_specification.Width, m_specification.Height, 0, 0,dst->getSpecification().Width,
+                dst->getSpecification().Height, GL_COLOR_BUFFER_BIT,GL_NEAREST));
+    }
+
+    void OpenGLFramebuffer::blitFramebufferInWindowFramebuffer() {
+        glCall(glBindFramebuffer(GL_READ_FRAMEBUFFER, m_rendererID));
+        glCall(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0));
+        glCall(
+            glBlitFramebuffer(0, 0, m_specification.Width, m_specification.Height, 0, 0, m_specification.Width,
+                m_specification.Height,GL_COLOR_BUFFER_BIT, GL_NEAREST));
     }
 
     void OpenGLFramebuffer::clearAttachment(const uint32_t attachmentIndex, const int value) {

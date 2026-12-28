@@ -62,6 +62,7 @@ namespace Bottleneck {
         virtual int readPixel(uint32_t attachmentIndex, int x, int y) = 0;
 
         virtual void blitFramebufferIn(const Ref<Framebuffer>& dst) = 0;
+        virtual void blitFramebufferInWindowFramebuffer() = 0;
 
         virtual void clearAttachment(uint32_t attachmentIndex, int value) = 0;
         virtual void bindColorAttachment(uint32_t attachmentIndex, uint32_t slot) = 0;

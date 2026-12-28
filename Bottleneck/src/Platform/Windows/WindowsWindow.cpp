@@ -33,8 +33,8 @@ namespace Bottleneck {
     void WindowsWindow::onUpdate() {
         BN_PROFILE_FUNCTION();
 
-        glfwPollEvents();
         m_context->swapBuffers();
+        glfwPollEvents();
     }
 
     void WindowsWindow::setEventCallback(const EventCallbackFn& callback) {
