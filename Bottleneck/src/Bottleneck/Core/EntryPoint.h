@@ -21,8 +21,6 @@ int main(int argc, char** argv) {
     delete app;
     BN_PROFILE_END_SESSION();
 
-    BN_CORE_INFO("Last line of main()");
-
     return 0;
 }
 #endif

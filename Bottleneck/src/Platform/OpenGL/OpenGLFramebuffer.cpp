@@ -3,6 +3,13 @@
 #include "OpenGLUtils.h"
 #include "OpenGLFramebuffer.h"
 
+/*
+ * glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, nullptr)
+ * internalFormat is how the data is stored in the GPU
+ * format is how the data is stored on the CPU ("the pixel data"). format determines the composition of each element in data
+ * type is the data type of the pixel data
+ */
+
 namespace Bottleneck {
     static constexpr uint32_t s_MaxFramebufferSize = 8192;
 
@@ -43,7 +50,6 @@ namespace Bottleneck {
 
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
-                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
             }
@@ -67,7 +73,6 @@ namespace Bottleneck {
 
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST));
-                glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_BORDER));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER));
                 glCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER));
                 constexpr float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -120,10 +125,12 @@ namespace Bottleneck {
     OpenGLFramebuffer::~OpenGLFramebuffer() {
         glCall(glDeleteFramebuffers(1, &m_rendererID));
         glCall(glDeleteTextures(m_colorAttachments.size(), m_colorAttachments.data()));
-        glCall(glDeleteTextures(1, &m_depthAttachment));
+        glCall(glDeleteTextures(1, &m_depthAttachment)); // TODO: m_depthAttachment can be a RenderBuffer or a Texture
     }
 
     void OpenGLFramebuffer::Invalidate() {
+        assert(m_specification.Width > 0 && m_specification.Height > 0);
+
         BN_PROFILE_FUNCTION();
 
         if (m_rendererID) {

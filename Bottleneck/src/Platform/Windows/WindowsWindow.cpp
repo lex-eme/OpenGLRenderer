@@ -53,12 +53,12 @@ namespace Bottleneck {
     }
 
     void WindowsWindow::init(const WindowProps& props) {
-        BN_CORE_INFO("Initialization of MacOS window");
+        BN_CORE_INFO("Initialization of Windows window");
         BN_PROFILE_FUNCTION();
 
-        m_data.title = props.title;
-        m_data.width = props.width;
-        m_data.height = props.height;
+        m_data.Title = props.title;
+        m_data.Width = props.width;
+        m_data.Height = props.height;
 
         if (s_GLFWWindowCount == 0) {
             BN_PROFILE_SCOPE("glfwInit");
@@ -76,7 +76,7 @@ namespace Bottleneck {
             BN_PROFILE_SCOPE("glfwCreateWindow");
 
             m_window = glfwCreateWindow(static_cast<int>(props.width), static_cast<int>(props.height),
-                                        m_data.title.c_str(),
+                                        m_data.Title.c_str(),
                                         nullptr, nullptr);
         }
 
@@ -86,6 +86,12 @@ namespace Bottleneck {
             assert(0);
         }
 
+        int framebufferWidth, framebufferHeight;
+        glfwGetFramebufferSize(m_window, &framebufferWidth, &framebufferHeight);
+
+        m_data.FramebufferWidth = framebufferWidth;
+        m_data.FramebufferHeight = framebufferHeight;
+
         m_context = new OpenGLContext(m_window);
         m_context->init();
 
@@ -93,10 +99,19 @@ namespace Bottleneck {
         glfwSetWindowUserPointer(m_window, &m_data);
         setVSync(true);
 
+        glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow* window, const int width, const int height) {
+            WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+            data.FramebufferWidth = width;
+            data.FramebufferHeight = height;
+
+            WindowFramebufferResizeEvent event(width, height);
+            data.EventCallback(event);
+        });
+
         glfwSetWindowSizeCallback(m_window, [](GLFWwindow* window, const int width, const int height) {
             WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
-            data.width = width;
-            data.height = height;
+            data.Width = width;
+            data.Height = height;
 
             WindowResizeEvent event(width, height);
             data.EventCallback(event);
