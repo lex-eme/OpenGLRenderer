@@ -23,7 +23,7 @@ out vec4 v_FragPosLightSpace;
 void main() {
     v_TexCoord = a_TexCoord;
     //v_Normal = u_ModelNormal * a_Normal; // TODO: compute ModelNormal on the CPU
-    v_Normal = transpose(inverse(mat3(u_Model))) * a_Normal;
+    v_Normal = normalize(transpose(inverse(mat3(u_Model))) * a_Normal);
     v_WorldPosition = vec3(u_Model * vec4(a_Position, 1.0));
     v_FragPosLightSpace = u_LightSpaceMatrix * vec4(v_WorldPosition, 1.0);
     gl_Position = u_ViewProjection * vec4(v_WorldPosition, 1.0);
@@ -93,7 +93,6 @@ void main() {
     }
 
     vec3 color = texture(u_Material.albedo, v_TexCoord).rgb;
-    vec3 normal = normalize(v_Normal);
 
     vec3 ambient = dirIntensity.x * dirColor;
     vec3 lightDir = normalize(-dirDirection);
@@ -102,7 +101,7 @@ void main() {
 
     vec3 viewDir = normalize(u_CameraPos - v_WorldPosition);
     vec3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0), u_Material.shininess);
+    float spec = pow(max(dot(v_Normal, halfwayDir), 0.0), u_Material.shininess);
     vec3 specular = dirIntensity.z * spec * dirColor * vec3(texture(u_Material.specular, v_TexCoord));
 
     float shadow = ShadowCalculation(v_FragPosLightSpace, 0.00005);
@@ -111,7 +110,6 @@ void main() {
     vec3 lighting = (ambient + (1.0 - shadow) * (diffuse + specular)) * color + emission;
 
     fragColor = vec4(lighting, opacity);
-    //fragColor = vec4(1 - shadow, 1 - shadow, 1 - shadow, opacity);
 
     float gamma = 2.2;
     fragColor.rgb = pow(fragColor.rgb, vec3(1.0 / gamma));
