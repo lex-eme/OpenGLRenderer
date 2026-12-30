@@ -1,0 +1,6 @@
+Material:
+  Name: M_Environment
+  Type: 1
+  Shininess: 32
+  Albedo: assets/models/Fortress/Textures/texture_environment.jpg
+  Opacity: assets/models/Fortress/Textures/texture_environment_opacity.jpeg

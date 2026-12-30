@@ -1,0 +1,85 @@
+Scene: Untitled
+Entities:
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Barrel
+    TransformComponent:
+      Translation: [15.5732155, -11.234258, -9.002794]
+      Rotation: [-1.3237216, 0, 0]
+      Scale: [1, 0.9999987, 0.9999987]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Barrel.fbx
+      Materials:
+        - assets/models/Fortress/M_Fortress.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Directional Light
+    TransformComponent:
+      Translation: [-6.3257813, 20.253513, -37.400265]
+      Rotation: [-0.49043757, 3.3091443, 0]
+      Scale: [1, 1, 1]
+    DirectionalLightComponent:
+      Color: [1, 1, 1]
+      Intensity: [0.15, 1, 1]
+      Distance: 43
+      Right: 40
+      Top: 20
+      Near: 1
+      Far: 100
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Fortress
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Fortress.fbx
+      Materials:
+        - assets/models/Fortress/M_Sand.mat
+        - assets/models/Fortress/M_Fortress.mat
+        - assets/models/Fortress/M_Environment.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Sky
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Sky.fbx
+      Materials:
+        - assets/models/Fortress/M_Sky.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Sea
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Sea.fbx
+      Materials:
+        - assets/models/Fortress/M_Sea.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Bridge
+    TransformComponent:
+      Translation: [23.320349, -12.445232, -16.69458]
+      Rotation: [3.1415923, 1.1869029, 3.1415923]
+      Scale: [1, 1, 1]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Bridge.fbx
+      Materials:
+        - assets/models/Fortress/M_Fortress.mat
+  - Entity: 12837192831273
+    TagComponent:
+      Tag: Crate
+    TransformComponent:
+      Translation: [0.380921, -11.285411, -20.422592]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    MeshRendererComponent:
+      Mesh: assets/models/Fortress/Crate.fbx
+      Materials:
+        - assets/models/Fortress/M_Fortress.mat

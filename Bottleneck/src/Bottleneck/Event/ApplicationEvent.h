@@ -49,8 +49,21 @@ namespace Bottleneck {
         EVENT_CLASS_CATEGORY(EventCategoryApplication)
     };
 
-    class WindowCloseEvent final : public Event
-    {
+    class WindowFocusEvent final : public Event {
+        bool m_hasFocus;
+
+    public:
+        explicit WindowFocusEvent(const bool focus)
+            : m_hasFocus(focus) {
+        }
+
+        [[nodiscard]] unsigned int hasFocus() const { return m_hasFocus; }
+
+        EVENT_CLASS_TYPE(WindowFocus)
+        EVENT_CLASS_CATEGORY(EventCategoryApplication)
+    };
+
+    class WindowCloseEvent final : public Event {
     public:
         WindowCloseEvent() = default;
 

@@ -25,6 +25,7 @@ namespace Bottleneck {
 
         int m_gizmoType = -1;
         bool m_gizmoLocal = true;
+        bool m_mustRender = true;
 
         SceneHierarchyPanel m_sceneHierarchyPanel;
         ContentBrowserPanel m_contentBrowserPanel;
@@ -42,6 +43,7 @@ namespace Bottleneck {
     private:
         bool onKeyPressed(const KeyPressedEvent& event);
         bool onMouseButtonPressed(const MouseButtonPressedEvent& event);
+        bool onWindowFocus(const WindowFocusEvent& event);
 
         void newScene();
         void openScene();

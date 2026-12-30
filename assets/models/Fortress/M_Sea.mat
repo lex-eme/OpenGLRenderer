@@ -1,0 +1,6 @@
+Material:
+  Name: M_Sea
+  Type: 1
+  Shininess: 32
+  Albedo: assets/models/Fortress/Textures/texture_sea.jpeg
+  Opacity: assets/models/Fortress/Textures/texture_sea_opacity.jpeg

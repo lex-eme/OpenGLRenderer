@@ -4,7 +4,7 @@
 namespace Bottleneck {
     enum class EventType {
         None = 0,
-        WindowClose, WindowResize, WindowFramebufferResize, WindowLostFocus, WindowMoved,
+        WindowClose, WindowResize, WindowFramebufferResize, WindowFocus,
         KeyPressed, KeyReleased,
         MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseScrolled
     };

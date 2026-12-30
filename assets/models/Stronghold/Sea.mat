@@ -1,6 +1,0 @@
-Material:
-  Name: Sea
-  Type: 1
-  Shininess: 32
-  Albedo: assets/models/Stronghold/texture_sea.jpeg
-  Opacity: assets/models/Stronghold/texture_sea_opacity.jpeg

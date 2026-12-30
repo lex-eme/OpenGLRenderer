@@ -1,0 +1,8 @@
+Material:
+  Name: M_Fortress
+  Type: 1
+  Shininess: 128
+  Albedo: assets/models/Fortress/Textures/texture_building.jpeg
+  Opacity: assets/models/Fortress/Textures/texture_building_opacity.jpeg
+  Emissive: assets/models/Fortress/Textures/texture_building_emission.jpg
+  Specular: assets/models/Fortress/Textures/texture_building_specular.jpg

@@ -1,0 +1,5 @@
+Material:
+  Name: M_Sand
+  Type: 1
+  Shininess: 32
+  Albedo: assets/models/Fortress/Textures/texture_sand.jpeg

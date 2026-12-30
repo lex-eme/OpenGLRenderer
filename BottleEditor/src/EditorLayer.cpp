@@ -80,6 +80,10 @@ namespace Bottleneck {
 
         m_editorCamera.onUpdate(timestep);
 
+        if (!m_mustRender) {
+            return;
+        }
+
         // Render
         Renderer::ResetStats();
         m_activeScene->onUpdateEditor(timestep, m_editorCamera, m_framebuffer, m_shadowMapFramebuffer);
@@ -257,6 +261,7 @@ namespace Bottleneck {
         EventDispatcher dispatcher(event);
         dispatcher.dispatch<KeyPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onKeyPressed));
         dispatcher.dispatch<MouseButtonPressedEvent>(BN_BIND_EVENT_FN(EditorLayer::onMouseButtonPressed));
+        dispatcher.dispatch<WindowFocusEvent>(BN_BIND_EVENT_FN(EditorLayer::onWindowFocus));
     }
 
     bool EditorLayer::onKeyPressed(const KeyPressedEvent& event) {
@@ -318,6 +323,12 @@ namespace Bottleneck {
                 m_sceneHierarchyPanel.setSelectedEntity(m_hoveredEntity);
         }
 
+        return false;
+    }
+
+    bool EditorLayer::onWindowFocus(const WindowFocusEvent& event) {
+        m_mustRender = event.hasFocus();
+        BN_CORE_INFO("Must render {0}", m_mustRender);
         return false;
     }
 

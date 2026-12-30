@@ -1,6 +1,0 @@
-Material:
-  Name: Environment
-  Type: 1
-  Shininess: 32
-  Albedo: assets/models/Stronghold/texture_environment.jpg
-  Opacity: assets/models/Stronghold/texture_environment_opacity.jpeg
