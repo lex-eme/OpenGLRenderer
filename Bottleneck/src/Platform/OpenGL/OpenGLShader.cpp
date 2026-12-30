@@ -24,7 +24,7 @@ namespace Bottleneck {
         const std::string source = readFile(filepath);
         const auto shaderSources = preProcess(source);
         compile(shaderSources);
-        m_name = filepath.filename().replace_extension().string();
+        m_name = filepath.stem().string();
     }
 
     OpenGLShader::~OpenGLShader() {

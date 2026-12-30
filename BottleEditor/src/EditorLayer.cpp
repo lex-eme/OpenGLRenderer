@@ -47,12 +47,11 @@ namespace Bottleneck {
 
         m_shadowMapFramebuffer = Framebuffer::Create(shadowSpec);
 
-        m_activeScene = CreateRef<Scene>();
-
         if (const auto commandLineArgs = Application::get().GetCommandLineArgs(); commandLineArgs.Count > 1) {
             const auto sceneFilePath = commandLineArgs[1];
-            SceneSerializer serializer(m_activeScene);
-            serializer.deserialize(sceneFilePath);
+            openScene(sceneFilePath);
+        } else {
+            newScene();
         }
 
         m_editorCamera = EditorCamera(45.0f, 1.778f, 0.1f, 1000.0f);
@@ -142,7 +141,7 @@ namespace Bottleneck {
                 const std::filesystem::path path = std::filesystem::path(g_AssetPath) / relPath;
 
                 if (IsMeshExtension(path.extension())) {
-                    Entity entity = m_activeScene->createEntity(path.filename().replace_extension().string());
+                    Entity entity = m_activeScene->createEntity(path.stem().string());
                     auto mesh = MeshImporter::Import(path);
                     entity.addComponent<MeshRendererComponent>(mesh);
                     m_sceneHierarchyPanel.setSelectedEntity(entity);
@@ -370,6 +369,8 @@ namespace Bottleneck {
 
             m_editorScenePath = path;
         }
+
+        m_hoveredEntity = Entity();
     }
 
     void EditorLayer::SaveScene() {
