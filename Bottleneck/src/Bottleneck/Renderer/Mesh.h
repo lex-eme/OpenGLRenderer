@@ -19,6 +19,7 @@ namespace Bottleneck {
         friend class MeshImporter;
 
         std::filesystem::path m_path;
+        std::string m_name;
 
         std::vector<Ref<VertexArray>> m_vertexArrays;
         std::vector<uint32_t> m_materialIndices;
@@ -28,7 +29,8 @@ namespace Bottleneck {
         Mesh(const std::filesystem::path& path);
         ~Mesh() = default;
 
-        const std::filesystem::path getPath() const { return m_path; }
+        const std::filesystem::path& getPath() const { return m_path; }
+        const std::string& getName() const { return m_name; }
         const std::vector<Ref<VertexArray>>& getVertexArrays() const { return m_vertexArrays; }
         const std::vector<uint32_t>& getMaterialIndices() const { return m_materialIndices; }
         const std::vector<std::string>& getMaterialNames() const { return m_materialNames; }
@@ -37,5 +39,15 @@ namespace Bottleneck {
             m_vertexArrays.push_back(vertexArray);
             m_materialIndices.push_back(materialIndex);
         }
+    };
+
+    class MeshLibrary {
+        inline static std::unordered_map<std::string, Ref<Mesh>> s_meshes = {};
+
+    public:
+        static void Add(const Ref<Mesh>& mesh);
+        static Ref<Mesh> Load(const std::filesystem::path& filepath);
+        static Ref<Mesh> Get(const std::string& name);
+        static void Clear();
     };
 }

@@ -323,7 +323,7 @@ namespace Bottleneck {
                         payload->Data);
                     std::filesystem::path relPath = std::filesystem::path(path);
                     const std::filesystem::path texturePath = std::filesystem::path(g_AssetPath) / relPath;
-                    component.Mesh = MeshImporter::Import(texturePath.string());
+                    component.Mesh = MeshLibrary::Load(texturePath.string());
                 }
                 ImGui::EndDragDropTarget();
             }

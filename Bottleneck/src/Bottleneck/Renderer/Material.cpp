@@ -79,7 +79,6 @@ namespace Bottleneck {
         }
 
         if (s_materials.contains(filepath.filename().string())) {
-            BN_CORE_INFO("Material '{0}' is already loaded", filepath.string());
             return s_materials[filepath.filename().string()];
         }
 
@@ -95,7 +94,6 @@ namespace Bottleneck {
             return nullptr;
         }
 
-        BN_CORE_INFO("Add material '{0}' to library", material->getName());
         s_materials[filepath.filename().string()] = material;
         return material;
     }

@@ -254,7 +254,7 @@ namespace Bottleneck {
 
                 auto meshRendererComponent = entity["MeshRendererComponent"];
                 if (meshRendererComponent) {
-                    auto mesh = MeshImporter::Import(meshRendererComponent["Mesh"].as<std::string>());
+                    auto mesh = MeshLibrary::Load(meshRendererComponent["Mesh"].as<std::string>());
                     auto& src = deserializedEntity.addComponent<MeshRendererComponent>(mesh);
 
                     if (meshRendererComponent["Materials"].size() == mesh->getMaterialIndices().size()) {

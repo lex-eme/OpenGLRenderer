@@ -144,7 +144,7 @@ namespace Bottleneck {
 
                 if (IsMeshExtension(path.extension())) {
                     Entity entity = m_activeScene->createEntity(path.stem().string());
-                    auto mesh = MeshImporter::Import(path);
+                    auto mesh = MeshLibrary::Load(path);
                     entity.addComponent<MeshRendererComponent>(mesh);
                     m_sceneHierarchyPanel.setSelectedEntity(entity);
                 } else if (path.extension() == ".mat") {
