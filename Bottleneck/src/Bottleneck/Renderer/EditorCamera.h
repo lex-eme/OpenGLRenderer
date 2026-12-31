@@ -48,6 +48,11 @@ namespace Bottleneck {
         float getPitch() const { return m_pitch; }
         float getYaw() const { return m_yaw; }
 
+        void setFocusPoint(const glm::vec3 position) {
+            m_focalPoint = position;
+            m_distance = 10.0f;
+        }
+
     private:
         void updateProjection();
         void updateView();

@@ -15,8 +15,8 @@ Entities:
     TagComponent:
       Tag: Directional Light
     TransformComponent:
-      Translation: [6.779947, 9.420237, -16.287771]
-      Rotation: [-0.49043757, 2.747148, 0]
+      Translation: [2.058368, 9.4202385, -17.52205]
+      Rotation: [-0.49043757, 3.0246556, 0]
       Scale: [1, 1, 1]
     DirectionalLightComponent:
       Color: [1, 1, 1]
@@ -76,7 +76,7 @@ Entities:
     TagComponent:
       Tag: Crate
     TransformComponent:
-      Translation: [0.380921, -11.285411, -20.422592]
+      Translation: [-0.66015315, -11.285411, -19.916485]
       Rotation: [0, 0, 0]
       Scale: [1, 1, 1]
     MeshRendererComponent:

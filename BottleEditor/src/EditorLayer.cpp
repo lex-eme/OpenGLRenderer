@@ -309,9 +309,16 @@ namespace Bottleneck {
                 m_gizmoType = ImGuizmo::OPERATION::SCALE;
                 break;
             case Key::Tab:
-                m_gizmoLocal = !m_gizmoLocal;
                 BN_TRACE("Gizmo switched to {0}", m_gizmoLocal ? "LOCAL" : "WORLD");
+                m_gizmoLocal = !m_gizmoLocal;
                 break;
+            case Key::F: {
+                BN_TRACE("Camera set focal point");
+                if (auto selection = m_sceneHierarchyPanel.getSelectedEntity()) {
+                    m_editorCamera.setFocusPoint(selection.getComponent<TransformComponent>().Translation);
+                }
+                break;
+            }
             default: break;
         }
 
