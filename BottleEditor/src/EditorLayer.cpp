@@ -77,7 +77,9 @@ namespace Bottleneck {
                                             static_cast<uint32_t>(m_viewportSize.y));
         }
 
-        m_editorCamera.onUpdate(timestep);
+        if (m_viewportHovered) {
+            m_editorCamera.onUpdate(timestep);
+        }
 
         if (!m_mustRender) {
             return;
@@ -125,7 +127,7 @@ namespace Bottleneck {
 
         m_viewportFocused = ImGui::IsWindowFocused();
         m_viewportHovered = ImGui::IsWindowHovered();
-        Application::get().getImGuiLayer()->blockEvents(!m_viewportFocused && !m_viewportHovered);
+        Application::get().getImGuiLayer()->blockEvents(!m_viewportHovered);
 
         ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
         m_viewportSize = {viewportPanelSize.x, viewportPanelSize.y};

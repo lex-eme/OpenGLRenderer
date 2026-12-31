@@ -15,14 +15,14 @@ Entities:
     TagComponent:
       Tag: Directional Light
     TransformComponent:
-      Translation: [-6.3257813, 20.253513, -37.400265]
-      Rotation: [-0.49043757, 3.3091443, 0]
+      Translation: [6.779947, 9.420237, -16.287771]
+      Rotation: [-0.49043757, 2.747148, 0]
       Scale: [1, 1, 1]
     DirectionalLightComponent:
       Color: [1, 1, 1]
-      Intensity: [0.15, 1, 1]
-      Distance: 43
-      Right: 40
+      Intensity: [0.25, 1, 1]
+      Distance: 20
+      Right: 35
       Top: 20
       Near: 1
       Far: 100
