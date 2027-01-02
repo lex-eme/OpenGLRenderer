@@ -2,8 +2,6 @@ set(SOURCES
         src/glad.c
         src/pch.cpp
         src/pch.h
-        src/Skybox.cpp
-        src/Skybox.h
         src/Bottleneck.h
         src/Bottleneck/Event/Event.h
         src/Bottleneck/Event/ApplicationEvent.h
