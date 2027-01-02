@@ -313,8 +313,8 @@ namespace Bottleneck {
                 m_gizmoLocal = !m_gizmoLocal;
                 break;
             case Key::F: {
-                BN_TRACE("Camera set focal point");
                 if (auto selection = m_sceneHierarchyPanel.getSelectedEntity()) {
+                    BN_TRACE("Camera set focal point to {0}", selection.getComponent<TagComponent>().Tag);
                     m_editorCamera.setFocusPoint(selection.getComponent<TransformComponent>().Translation);
                 }
                 break;
