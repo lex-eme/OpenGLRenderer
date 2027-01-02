@@ -58,40 +58,37 @@ namespace Bottleneck {
         }
     }
 
-    void Scene::onUpdateRuntime(Timestep timestep) {
-        BN_PROFILE_FUNCTION();
+    void Scene::onUpdateRuntime(Timestep timestep, const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
+                                const Ref<Framebuffer>& shadowMapFramebuffer) {
+        const auto dirLightGroup = m_registry.group<DirectionalLightComponent>(entt::get<TransformComponent>);
 
-        // Render 2D
-        const Camera* mainCamera = nullptr;
-        glm::mat4 cameraTransform; {
-            const auto view = m_registry.view<CameraComponent, TransformComponent>();
-            for (const auto entity: view) {
-                auto [transform, camera] = view.get<TransformComponent, CameraComponent>(entity);
+        if (dirLightGroup.size() < 1) {
+            Renderer::BeginScene(camera, finalFramebuffer, shadowMapFramebuffer);
+        } else {
+            for (const auto entity: dirLightGroup) {
+                const auto& [dirLight, transform] = dirLightGroup.get(entity);
 
-                if (camera.Primary) {
-                    mainCamera = &camera.Camera;
-                    cameraTransform = transform.getTransform();
-                    break;
-                }
+                const glm::vec3 direction = glm::normalize(
+                    glm::quat(transform.Rotation) * glm::vec3(0.0f, 0.0f, -1.0f)); // local forward is -Z
+                Renderer::BeginScene(camera, dirLight, direction, transform, finalFramebuffer, shadowMapFramebuffer);
+                break;
             }
         }
 
-        if (mainCamera) {
-            Renderer2D::BeginScene(*mainCamera, cameraTransform);
+        const auto group = m_registry.group<TransformComponent>(entt::get<MeshRendererComponent>);
+        for (const auto entity: group) {
+            auto [transform, meshRenderer] = group.get<TransformComponent, MeshRendererComponent>(entity);
 
-            const auto group = m_registry.group<TransformComponent>(entt::get<SpriteRendererComponent>);
-            for (const auto entity: group) {
-                auto [transform, sprite] = group.get<TransformComponent, SpriteRendererComponent>(entity);
-
-                Renderer2D::DrawSprite(transform.getTransform(), sprite, static_cast<int>(entity));
+            if (meshRenderer.Mesh) {
+                Renderer::Submit(meshRenderer, transform.getTransform(), static_cast<int>(entity));
             }
-
-            Renderer2D::EndScene();
         }
+
+        Renderer::EndRuntimeScene();
     }
 
     void Scene::onUpdateEditor(Timestep ts, const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
-                              const Ref<Framebuffer>& shadowMapFramebuffer) {
+                               const Ref<Framebuffer>& shadowMapFramebuffer) {
         const auto dirLightGroup = m_registry.group<DirectionalLightComponent>(entt::get<TransformComponent>);
 
         if (dirLightGroup.size() < 1) {

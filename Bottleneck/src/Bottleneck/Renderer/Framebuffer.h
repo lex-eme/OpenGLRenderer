@@ -5,7 +5,7 @@
 #include "Bottleneck/Core/Core.h"
 
 namespace Bottleneck {
-    enum class FramebufferTextureFormat {
+    enum class FramebufferTextureFormat : uint8_t {
         None = 0,
 
         // Color
@@ -23,7 +23,7 @@ namespace Bottleneck {
     struct FramebufferTextureSpecification {
         FramebufferTextureSpecification() = default;
 
-        FramebufferTextureSpecification(FramebufferTextureFormat format)
+        FramebufferTextureSpecification(const FramebufferTextureFormat format)
             : TextureFormat(format) {
         }
 

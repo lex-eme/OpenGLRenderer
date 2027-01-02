@@ -23,6 +23,7 @@ namespace Bottleneck {
         static void BeginScene(const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer, const Ref<Framebuffer>& shadowMapFramebuffer); // set camera, lights, environments, etc
         static void BeginScene(const EditorCamera& camera, const DirectionalLightComponent& light, const glm::vec3& direction, TransformComponent& transform, const Ref<Framebuffer>& finalFramebuffer, const Ref<Framebuffer>& shadowMapFramebuffer); // set camera, lights, environments, etc
         static void EndScene();
+        static void EndRuntimeScene();
 
         static void Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform = glm::mat4(1.0f), int entityID = -1);
 

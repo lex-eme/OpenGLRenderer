@@ -31,10 +31,11 @@ namespace Bottleneck {
         void cameraComponentAdded(entt::registry& reg, entt::entity entity);
         void meshRendererComponentAdded(entt::registry& reg, entt::entity entity);
 
-        void onUpdateRuntime(Timestep ts);
+        void onUpdateRuntime(Timestep ts, const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
+                             const Ref<Framebuffer>& shadowMapFramebuffer);
 
         void onUpdateEditor(Timestep ts, const EditorCamera& camera, const Ref<Framebuffer>& finalFramebuffer,
-                              const Ref<Framebuffer>& shadowMapFramebuffer);
+                            const Ref<Framebuffer>& shadowMapFramebuffer);
 
         void onViewportResize(uint32_t width, uint32_t height);
 

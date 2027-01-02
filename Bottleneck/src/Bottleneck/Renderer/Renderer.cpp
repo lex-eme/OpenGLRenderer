@@ -165,6 +165,51 @@ namespace Bottleneck {
         s_Data.Renderables.clear();
     }
 
+    void Renderer::EndRuntimeScene() {
+        BN_PROFILE_FUNCTION();
+
+        s_Data.ShadowMapFramebuffer->bind();
+        RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, false);
+
+        // Render shadow map
+        s_Data.ShadowMapShader->bind();
+        for (auto& renderable: s_Data.Renderables) {
+            s_Data.ShadowMapShader->setMat4("u_Model", renderable.Transform);
+            s_Data.ShadowMapShader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+            renderable.VertexArray->bind();
+            RenderCommand::DrawIndexed(renderable.VertexArray);
+        }
+
+        // Bind base framebuffer
+        s_Data.FinalFramebuffer->bind();
+        RenderCommand::SetClearColor({0.1f, 0.2f, 0.5f, 1});
+        RenderCommand::Clear();
+        RenderCommand::SetFaceCulling(true, true);
+
+        // Render objects
+        for (auto& [Transform, VertexArray, Material, EntityID]: s_Data.Renderables) {
+            Material->bind();
+
+            auto& shader = Material->getShader();
+            shader->setMat4("u_Model", Transform);
+            shader->setInt("u_EntityID", EntityID);
+            shader->setMat4("u_LightSpaceMatrix", s_Data.LightSpaceMatrix);
+
+            shader->setInt("u_ShadowMap", 16);
+            s_Data.ShadowMapFramebuffer->bindDepthAttachment(16);
+
+            VertexArray->bind();
+
+            RenderCommand::DrawIndexed(VertexArray);
+
+            s_Data.Stats.DrawCalls += 1;
+            s_Data.Stats.IndexCount += VertexArray->getIndexBuffer()->getCount();
+        }
+
+        s_Data.Renderables.clear();
+    }
+
     void Renderer::Submit(const MeshRendererComponent& meshRenderer, const glm::mat4& transform, const int entityID) {
         BN_PROFILE_FUNCTION();
 

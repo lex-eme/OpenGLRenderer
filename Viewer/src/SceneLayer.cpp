@@ -61,7 +61,7 @@ void SceneLayer::onUpdate(const Bottleneck::Timestep timestep) {
 
     m_editorCamera.onUpdate(timestep);
 
-    m_activeScene->onUpdateEditor(timestep, m_editorCamera, m_framebuffer, m_shadowMapFramebuffer);
+    m_activeScene->onUpdateRuntime(timestep, m_editorCamera, m_framebuffer, m_shadowMapFramebuffer);
 
     m_framebuffer->blitFramebufferInWindowFramebuffer();
 }
