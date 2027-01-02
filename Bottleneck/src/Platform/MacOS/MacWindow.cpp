@@ -102,9 +102,7 @@ namespace Bottleneck {
         glfwSetWindowUserPointer(m_window, &m_data);
         setVSync(true);
 
-        glfwSetWindowFocusCallback(m_window, [](GLFWwindow* window, int focused) {
-            BN_CORE_INFO("Window has focus {0}", focused);
-
+        glfwSetWindowFocusCallback(m_window, [](GLFWwindow* window, const int focused) {
             const WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
             WindowFocusEvent event(focused == 1);
             data.EventCallback(event);

@@ -99,6 +99,12 @@ namespace Bottleneck {
         glfwSetWindowUserPointer(m_window, &m_data);
         setVSync(true);
 
+        glfwSetWindowFocusCallback(m_window, [](GLFWwindow* window, const int focused) {
+            const WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+            WindowFocusEvent event(focused == 1);
+            data.EventCallback(event);
+        });
+
         glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow* window, const int width, const int height) {
             WindowData& data = *static_cast<WindowData*>(glfwGetWindowUserPointer(window));
             data.FramebufferWidth = width;

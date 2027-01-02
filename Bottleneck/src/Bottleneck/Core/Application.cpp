@@ -38,6 +38,7 @@ namespace Bottleneck {
         MaterialLibrary::Clear();
         TextureLibrary::Clear();
         ShaderLibrary::Clear();
+        MeshLibrary::Clear();
     }
 
     void Application::run() {
